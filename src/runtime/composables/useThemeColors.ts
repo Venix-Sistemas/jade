@@ -23,6 +23,7 @@ export const useThemeColors = (
         icon: resolveThemeIcon(group.icon, iconFormat),
         custom: group.custom === true,
         accessibility: group.accessibility === true,
+        seasonal: group.seasonal === true,
       }))
 
     // "Automatic" picks a seasonal theme by date; with none available it
@@ -36,6 +37,7 @@ export const useThemeColors = (
         icon: resolveThemeIcon(systemTheme.icon, iconFormat),
         custom: false,
         accessibility: false,
+        seasonal: false,
       })
     }
 

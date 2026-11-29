@@ -148,6 +148,44 @@ describe('theme in a browser', async () => {
     })
   })
 
+  describe('tela dos temas sazonais', () => {
+    /** The menu, open, on a given day. */
+    const openOn = async (time: string) => {
+      const context = await newContext({ colorScheme: 'light' })
+      await followSystem(context)
+      const page = await context.newPage()
+      await page.clock.install({ time: new Date(time) })
+      await page.goto('/')
+      await openMenu(page)
+      return page
+    }
+    const entry = (page: Awaited<ReturnType<typeof openOn>>) => page.getByRole('menuitem', { name: /Seasonal themes/ })
+
+    it('deve anunciar, no menu principal, o tema da estação com a cor e as datas dele', async () => {
+      const page = await openOn('2025-12-10T12:00:00')
+
+      expect(await entry(page).locator('.venix-theme-switcher__item-current').textContent()).toBe('Christmas')
+      expect(await entry(page).locator('.venix-theme-switcher__item-current').getAttribute('style')).toContain('--venix-switcher-theme')
+      expect(await entry(page).locator('.venix-theme-switcher__item-season').textContent()).toMatch(/12.*12/)
+      expect(await page.getByRole('menuitemradio', { name: /Christmas/ }).count()).toBe(0)
+    })
+
+    it('fora de estação não anuncia nada, e nomeia o tema sazonal escolhido, sem datas', async () => {
+      const page = await openOn('2025-07-10T12:00:00')
+      const current = entry(page).locator('.venix-theme-switcher__item-current')
+      const dates = entry(page).locator('.venix-theme-switcher__item-season')
+      expect(await current.count()).toBe(0)
+
+      await entry(page).click()
+      await page.getByRole('menuitemradio', { name: /Christmas/ }).click()
+      await page.getByRole('menuitem', { name: 'Back' }).click()
+
+      expect(await current.textContent()).toBe('Christmas')
+      expect(await dates.count()).toBe(0)
+      expect(await entry(page).evaluate(element => element === document.activeElement)).toBe(true)
+    })
+  })
+
   describe('seletor pelo teclado', () => {
     it('deve abrir, andar pelas opções com as setas e devolver o foco ao botão com Escape', async () => {
       const context = await newContext()

@@ -135,7 +135,7 @@
                 </button>
               </div>
 
-              <!-- Built-in themes, the ones this project adds in `color.themes`, then the accessibility ones -->
+              <!-- Built-in themes, the ones this project adds in `color.themes`, then the seasonal and the accessibility ones -->
               <template
                 v-for="group in themeGroups"
                 :key="group.key"
@@ -1006,8 +1006,9 @@ watch([theme.preference, mode.preference], async () => {
 
 // The chosen theme and mode, e.g. "Natal · Claro".
 const themeGroups = computed(() => [
-  { key: 'built-in', label: t('color.theme'), items: themes.value.filter(item => !item.custom && !item.accessibility) },
-  { key: 'custom', label: t('color.customTheme'), items: themes.value.filter(item => item.custom && !item.accessibility) },
+  { key: 'built-in', label: t('color.theme'), items: themes.value.filter(item => !item.custom && !item.seasonal && !item.accessibility) },
+  { key: 'custom', label: t('color.customTheme'), items: themes.value.filter(item => item.custom && !item.seasonal && !item.accessibility) },
+  { key: 'seasonal', label: t('color.seasonalTheme'), items: themes.value.filter(item => item.seasonal && !item.accessibility) },
   { key: 'accessibility', label: t('color.accessibilityTheme'), items: themes.value.filter(item => item.accessibility) },
 ].filter(group => group.items.length > 0))
 

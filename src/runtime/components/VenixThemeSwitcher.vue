@@ -149,11 +149,11 @@
           v-else
           :key="view"
           class="venix-theme-switcher__view"
-          :class="{ 'venix-theme-switcher__view--accessibility': view === 'accessibility' }"
+          :class="view === 'main' ? undefined : `venix-theme-switcher__view--${view}`"
         >
           <div class="venix-theme-switcher__header">
             <button
-              v-if="view === 'accessibility'"
+              v-if="view !== 'main'"
               type="button"
               role="menuitem"
               class="venix-theme-switcher__icon-button"
@@ -199,7 +199,7 @@
               class="venix-theme-switcher__heading"
               aria-hidden="true"
             >
-              {{ view === 'accessibility' ? accessibilityHeading : resolvedLabel }}
+              {{ viewHeading }}
             </div>
             <button
               v-if="view === 'main' && settingsOptions.length > 0"
@@ -316,46 +316,57 @@
                 />
                 <span class="venix-theme-switcher__item-name">{{ item.name }}</span>
                 <span
-                  v-if="seasonLabels[item.value]"
+                  v-if="seasons[item.value]"
                   class="venix-theme-switcher__item-season"
-                >{{ seasonLabels[item.value] }}</span>
+                >{{ seasons[item.value]!.label }}</span>
               </button>
             </div>
           </template>
 
-          <!-- The accessibility themes have a screen of their own -->
-          <template v-if="view === 'main' && accessibilityThemes.length > 0">
+          <!-- The seasonal and the accessibility themes have screens of their own -->
+          <template v-if="view === 'main' && sectionEntries.length > 0">
             <div
               class="venix-theme-switcher__separator"
               role="separator"
             />
             <button
+              v-for="entry in sectionEntries"
+              :key="entry.view"
               type="button"
               role="menuitem"
               class="venix-theme-switcher__item venix-theme-switcher__item--theme venix-theme-switcher__item--section"
-              :class="{ 'venix-theme-switcher__item--active': activeAccessibilityTheme }"
+              :class="[`venix-theme-switcher__item--${entry.view}`, { 'venix-theme-switcher__item--active': entry.active }]"
               aria-haspopup="true"
-              @click="showView('accessibility')"
+              @click="showView(entry.view)"
             >
               <span
-                v-if="icons.accessibility?.format === 'emote'"
+                v-if="entry.icon?.format === 'emote'"
                 class="venix-icon venix-icon--emoji venix-theme-switcher__item-icon"
                 aria-hidden="true"
-              >{{ icons.accessibility.value }}</span>
+              >{{ entry.icon.value }}</span>
               <JadeIcon
-                v-else-if="icons.accessibility"
+                v-else-if="entry.icon"
                 class="venix-theme-switcher__item-icon"
-                :icon="icons.accessibility.value"
-                :mode="icons.accessibility.format"
+                :icon="entry.icon.value"
+                :mode="entry.icon.format"
                 aria-hidden="true"
               />
               <span class="venix-theme-switcher__item-text">
-                <span class="venix-theme-switcher__item-name">{{ accessibilityEntryLabel }}</span>
-                <!-- Which one is on, without opening the screen -->
+                <span class="venix-theme-switcher__item-name">{{ entry.label }}</span>
+                <!-- Which one is on (or in season), without opening the screen -->
                 <span
-                  v-if="activeAccessibilityTheme"
-                  class="venix-theme-switcher__item-description"
-                >{{ activeAccessibilityTheme.name }}</span>
+                  v-if="entry.theme"
+                  class="venix-theme-switcher__item-detail"
+                >
+                  <span
+                    class="venix-theme-switcher__item-name venix-theme-switcher__item-current"
+                    :style="entry.color"
+                  >{{ entry.theme.name }}</span>
+                  <span
+                    v-if="entry.dates"
+                    class="venix-theme-switcher__item-season"
+                  >{{ entry.dates }}</span>
+                </span>
               </span>
               <span
                 v-if="icons.forward?.format === 'emote'"
@@ -564,6 +575,18 @@ const ACCESSIBILITY_HEADING_TRANSLATIONS: Record<string, string> = {
   'ja-JP': 'アクセシビリティ',
   'ko-KR': '접근성',
   'zh-CN': '无障碍',
+}
+
+const SEASONAL_ENTRY_TRANSLATIONS: Record<string, string> = {
+  'pt-BR': 'Temas sazonais',
+  'en-US': 'Seasonal themes',
+  'es-ES': 'Temas de temporada',
+  'fr-FR': 'Thèmes saisonniers',
+  'de-DE': 'Saisonale Themen',
+  'it-IT': 'Temi stagionali',
+  'ja-JP': '季節のテーマ',
+  'ko-KR': '시즌 테마',
+  'zh-CN': '季节主题',
 }
 
 const MODE_CHANGED_ANNOUNCEMENT_TRANSLATIONS: Record<string, string> = {
@@ -813,18 +836,27 @@ const modeHeading = computed(() => locale.translate(MODE_HEADING_TRANSLATIONS, '
 const themeHeading = computed(() => locale.translate(THEME_HEADING_TRANSLATIONS, 'Theme'))
 const accessibilityEntryLabel = computed(() => locale.translate(ACCESSIBILITY_ENTRY_TRANSLATIONS, 'Accessibility themes'))
 const accessibilityHeading = computed(() => locale.translate(ACCESSIBILITY_HEADING_TRANSLATIONS, 'Accessibility'))
-// The accessibility themes (the project's own too) are listed apart
+const seasonalLabel = computed(() => locale.translate(SEASONAL_ENTRY_TRANSLATIONS, 'Seasonal themes'))
+// The seasonal and the accessibility themes (the project's own too) are
+// listed apart, each on its screen
 const accessibilityThemes = computed(() => themes.value.filter(item => item.accessibility))
-const activeAccessibilityTheme = computed(() => accessibilityThemes.value.find(item => item.value === theme.preference.value))
+const seasonalThemes = computed(() => themes.value.filter(item => item.seasonal && !item.accessibility))
+const regularThemes = computed(() => themes.value.filter(item => !item.seasonal && !item.accessibility))
 // Built-in themes (and "Automatic") first; the project's own themes, if
 // any, below a divider under their own heading.
-const themeSections = computed(() => (view.value === 'accessibility'
-  ? [{ key: 'accessibility', heading: accessibilityEntryLabel.value, items: accessibilityThemes.value }]
-  : [
-      { key: 'built-in', heading: themeHeading.value, items: themes.value.filter(item => !item.custom && !item.accessibility) },
-      { key: 'custom', heading: locale.translate(CUSTOM_HEADING_TRANSLATIONS, 'Custom theme'), items: themes.value.filter(item => item.custom && !item.accessibility) },
-    ]
-).filter(section => section.items.length > 0))
+const themeSections = computed(() => {
+  if (view.value === 'seasonal') return [{ key: 'seasonal', heading: seasonalLabel.value, items: seasonalThemes.value }]
+  if (view.value === 'accessibility') return [{ key: 'accessibility', heading: accessibilityEntryLabel.value, items: accessibilityThemes.value }]
+  return [
+    { key: 'built-in', heading: themeHeading.value, items: regularThemes.value.filter(item => !item.custom) },
+    { key: 'custom', heading: locale.translate(CUSTOM_HEADING_TRANSLATIONS, 'Custom theme'), items: regularThemes.value.filter(item => item.custom) },
+  ].filter(section => section.items.length > 0)
+})
+const viewHeading = computed(() => {
+  if (view.value === 'seasonal') return seasonalLabel.value
+  if (view.value === 'accessibility') return accessibilityHeading.value
+  return resolvedLabel.value
+})
 // Each theme's own `primary`, in the mode in effect, for its name and icon:
 // what the theme looks like before picking it, toned to stay legible on the
 // menu. "Automatic", which has no colors of its own, stays neutral.
@@ -845,8 +877,9 @@ const triggerLabel = computed(() => [theme.data.value?.name, mode.data.value?.na
 // depend on which year it is.
 const today = ref<Date | null>(null)
 
-// Each seasonal theme's running or next dates, e.g. "01/10 a 31/10".
-const seasonLabels = computed<Record<string, string>>(() => {
+// Each seasonal theme's running or next dates, e.g. "01/10 a 31/10", and
+// whether they are running today.
+const seasons = computed<Record<string, { label: string, running: boolean }>>(() => {
   if (!today.value) return {}
   const now = today.value
 
@@ -859,13 +892,51 @@ const seasonLabels = computed<Record<string, string>>(() => {
   }
   const template = locale.translate(SEASON_RANGE_TRANSLATIONS, '{start} – {end}')
 
-  const labels: Record<string, string> = {}
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const result: Record<string, { label: string, running: boolean }> = {}
   for (const item of themes.value) {
     const group = theme.colors.groups[item.value]
     const dates = group && getSeasonDates(group, now)
-    if (dates) labels[item.value] = template.replace('{start}', format.format(dates.start)).replace('{end}', format.format(dates.end))
+    if (!dates) continue
+    result[item.value] = {
+      label: template.replace('{start}', format.format(dates.start)).replace('{end}', format.format(dates.end)),
+      running: dates.start <= startOfToday,
+    }
   }
-  return labels
+  return result
+})
+
+// The way to each screen, at the bottom of the main one. It names the theme in
+// use there; the seasonal one, without one, the theme in season today. Dates
+// only during the season itself.
+const sectionEntries = computed(() => {
+  const inUse = (list: typeof themes.value) => list.find(item => item.value === theme.preference.value)
+  const seasonal = inUse(seasonalThemes.value)
+  const shown = seasonal ?? seasonalThemes.value.find(item => seasons.value[item.value]?.running)
+  const accessibility = inUse(accessibilityThemes.value)
+
+  return [
+    {
+      view: 'seasonal' as const,
+      available: seasonalThemes.value.length > 0,
+      label: seasonalLabel.value,
+      icon: icons.seasonal,
+      active: !!seasonal,
+      theme: shown,
+      color: shown && themeColors.value[shown.value],
+      dates: shown && seasons.value[shown.value]?.running ? seasons.value[shown.value]!.label : undefined,
+    },
+    {
+      view: 'accessibility' as const,
+      available: accessibilityThemes.value.length > 0,
+      label: accessibilityEntryLabel.value,
+      icon: icons.accessibility,
+      active: !!accessibility,
+      theme: accessibility,
+      color: undefined,
+      dates: undefined,
+    },
+  ].filter(entry => entry.available)
 })
 const settingsHeading = computed(() => locale.translate(SETTINGS_HEADING_TRANSLATIONS, 'Settings'))
 const backLabel = computed(() => locale.translate(BACK_TRANSLATIONS, 'Back'))
@@ -877,6 +948,7 @@ const icons = {
   back: resolveThemeIcon(SWITCHER_ICONS.back, iconFormat),
   accessibility: resolveThemeIcon(SWITCHER_ICONS.accessibility, iconFormat),
   forward: resolveThemeIcon(SWITCHER_ICONS.forward, iconFormat),
+  seasonal: resolveThemeIcon(SWITCHER_ICONS.seasonal, iconFormat),
   customize: resolveThemeIcon(SWITCHER_ICONS.customize, iconFormat),
 }
 
@@ -1021,7 +1093,7 @@ const settingsOptions = computed(() => {
 const baseTheme = getDefaultSelection(theme.colors).fallbackTheme
 
 const open = ref(false)
-type View = 'main' | 'settings' | 'accessibility'
+type View = 'main' | 'settings' | 'seasonal' | 'accessibility'
 const view = ref<View>('main')
 const visible = ref(false)
 const announcement = ref('')
@@ -1123,8 +1195,8 @@ const toggleOpen = async () => {
   ;(items.find(el => el.getAttribute('aria-checked') === 'true') ?? items[0])?.focus()
 }
 
-// Settings: focus goes to the first option; accessibility: to the theme in use
-// (else the first); back: to the button that led there.
+// Settings: focus goes to the first option; a screen of themes: to the one in
+// use (else the first); back: to the button that led there.
 const showView = async (next: View) => {
   const previous = view.value
   // The clicked button leaves the DOM with its view: without moving focus to
@@ -1136,8 +1208,8 @@ const showView = async (next: View) => {
   await nextTick()
   const items = getMenuItems()
   if (next === 'settings') items[1]?.focus()
-  else if (next === 'accessibility') (items.find(el => el.getAttribute('aria-checked') === 'true') ?? items[1])?.focus()
-  else if (previous === 'accessibility') rootRef.value?.querySelector<HTMLButtonElement>('.venix-theme-switcher__item--section')?.focus()
+  else if (next !== 'main') (items.find(el => el.getAttribute('aria-checked') === 'true') ?? items[1])?.focus()
+  else if (previous !== 'settings') rootRef.value?.querySelector<HTMLButtonElement>(`.venix-theme-switcher__item--${previous}`)?.focus()
   // Back to the button that led there, next to the title
   else rootRef.value?.querySelector<HTMLButtonElement>('.venix-theme-switcher__heading + .venix-theme-switcher__icon-button')?.focus()
 }
@@ -1498,6 +1570,7 @@ onUnmounted(() => {
 }
 
 .venix-theme-switcher__view--settings,
+.venix-theme-switcher__view--seasonal,
 .venix-theme-switcher__view--accessibility {
   --venix-switcher-view-from: 0.5rem;
 }
@@ -1683,7 +1756,33 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 
-/* The way to the accessibility themes: the arrow at the end of the row */
+/* The way to a screen of themes: the arrow at the end of the row, and under
+   its title the theme in use or in season, then the season's dates, each on a
+   line of its own */
+.venix-theme-switcher__item-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.venix-theme-switcher__item-detail .venix-theme-switcher__item-season {
+  margin-left: 0;
+  padding-left: 0;
+}
+
+/* The two entries are centered between the icon and the arrow */
+.venix-theme-switcher__item--section .venix-theme-switcher__item-text {
+  text-align: center;
+}
+
+/* A season's name stays beside its dates */
+.venix-theme-switcher__view--seasonal .venix-theme-switcher__item-name {
+  white-space: nowrap;
+}
+
 .venix-theme-switcher__item-forward {
   flex-shrink: 0;
   margin-left: auto;
