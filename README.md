@@ -87,7 +87,7 @@ See [Modules](#modules) for what each one does.
 
 ### 2. Add the theme switcher
 
-`<JadeThemeSwitcher>` is an auto-imported dropdown with a **Mode** section (Automatic, Dark, Light) and a **Theme** section (Automatic, Venix and the seasonal themes), followed, below a divider, by the themes your project adds itself. It has no dependency on Vuetify or any other UI kit:
+`<JadeThemeSwitcher>` is an auto-imported dropdown with a **Mode** section (Automatic, Dark, Light) and a **Theme** section (Automatic, Venix, Neutral and the seasonal themes), followed, below a divider, by the themes your project adds itself. It has no dependency on Vuetify or any other UI kit:
 
 <p align="center">
   <picture>
@@ -188,7 +188,7 @@ Every theme has a light and a dark palette, exposed as CSS variables (`--jade-pr
 
 ### Themes
 
-Each theme has a `light` and a `dark` variant, plus a name (`translations`) and an `icon` shared by both. The module ships with **Venix** (`venix`) and the [seasonal themes](#seasonal-themes), all in both modes. `color.themes` extends that set:
+Each theme has a `light` and a `dark` variant, plus a name (`translations`) and an `icon` shared by both. The module ships with **Venix** (`venix`), **Neutral** (`neutral`: black, white and grays, with color only on the error, warning, success and info roles) and the [seasonal themes](#seasonal-themes), all in both modes. To start new visitors on Neutral, set `color.defaultColor: 'neutral'`. `color.themes` extends that set:
 
 - An **existing** name overrides only the properties you set; the rest of the theme (the other variant, other colors, translations, icon) stays as shipped. Venix's colors are the exception: they're the Venix Sistemas brand, so overriding them warns at build time unless `allowVenixOverride` is `true`. Add your own theme instead.
 - A **new** name adds a theme that works like a built-in one: its own CSS variables, an entry in `useJade().themes` (so it appears in `<JadeThemeSwitcher>`), and UnoCSS/Vuetify support when enabled. A theme with only one variant uses it in both modes.
@@ -453,7 +453,7 @@ The tokens are generated at build time with [Adobe Leonardo](https://github.com/
 
 #### Built-in themes and `experimental`
 
-Venix and the four seasonal themes ship with `tokens: true`, **next to** the old model: `--jade-primary`, `--jade-background2`… keep the values they had (the light Venix red is the one change: `#d80000`, so the text on it is white). Their light variants are bold, as any light variant is by default: the page keeps its `background`, cards, borders and text take the hue of the theme's `primary`, and elements with `data-jade-surface="bold"` are painted in it. The dark Venix has vivid neutrals (`neutralTint: 'vivid'`): cards, borders and text take its red over the gray page; the dark seasonal themes keep the hue of their own `background`. Set `surfaces: 'soft'` on a theme to give its light variant the subtle tint too, or `surfaces: 'bold'` to make the dark one bold.
+Venix, Neutral and the four seasonal themes ship with `tokens: true`, **next to** the old model: `--jade-primary`, `--jade-background2`… keep the values they had (the light Venix red is the one change: `#d80000`, so the text on it is white). Their light variants are bold, as any light variant is by default: the page keeps its `background`, cards, borders and text take the hue of the theme's `primary`, and elements with `data-jade-surface="bold"` are painted in it. The dark Venix has vivid neutrals (`neutralTint: 'vivid'`): cards, borders and text take its red over the gray page; the dark seasonal themes keep the hue of their own `background`. Set `surfaces: 'soft'` on a theme to give its light variant the subtle tint too, or `surfaces: 'bold'` to make the dark one bold. Neutral keeps plain grays in both modes (`neutralTint: false`), with a `'soft'` side menu.
 
 Two things are left as they were for projects that already exist:
 

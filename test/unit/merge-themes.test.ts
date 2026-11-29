@@ -92,7 +92,7 @@ describe('normalizeColorThemes', () => {
   })
 
   it('gives every built-in theme both a light and a dark variant', () => {
-    for (const name of ['venix', 'carnaval', 'pascoa', 'natal', 'halloween']) {
+    for (const name of ['venix', 'neutral', 'carnaval', 'pascoa', 'natal', 'halloween']) {
       expect(base.colors.groups[name]?.variants.light, name).toBeTruthy()
       expect(base.colors.groups[name]?.variants.dark, name).toBeTruthy()
     }
@@ -206,8 +206,8 @@ describe('color.seasonal: false', () => {
   const noSeasonal = buildResolvedTheme({ seasonal: false, colorThemes: { feriado: { seasonal: true, dateRange: { start: '01-01', end: '12-31' }, dark: { primary: '#000001' } } } })
 
   it('removes every seasonal theme, built-in and custom, with its variants', () => {
-    expect(Object.keys(noSeasonal.colors.groups)).toEqual(['system', 'venix'])
-    expect(Object.keys(noSeasonal.colors.themes).sort()).toEqual(['dark', 'light'])
+    expect(Object.keys(noSeasonal.colors.groups)).toEqual(['system', 'venix', 'neutral'])
+    expect(Object.keys(noSeasonal.colors.themes).sort()).toEqual(['dark', 'light', 'neutral-dark', 'neutral-light'])
   })
 
   it('matches the build-time result, so no CSS or Vuetify theme is generated for them', () => {
@@ -217,7 +217,7 @@ describe('color.seasonal: false', () => {
 
   it('leaves "Automatic" out of the theme list', () => {
     const translate = (translations?: Record<string, string>, fallback = '') => translations?.['pt-BR'] ?? fallback
-    expect(useThemeColors(noSeasonal, translate).themes.value.map(t => t.value)).toEqual(['venix'])
+    expect(useThemeColors(noSeasonal, translate).themes.value.map(t => t.value)).toEqual(['venix', 'neutral'])
   })
 })
 
@@ -227,8 +227,8 @@ describe('useVenixTheme().themes / modes', () => {
   it('lists the themes, "Automático" first, without separate light/dark entries', () => {
     const { themes } = useThemeColors(buildResolvedTheme({ colorThemes: overrides }), translate)
 
-    expect(themes.value.map(t => t.value)).toEqual(['system', 'venix', 'carnaval', 'pascoa', 'natal', 'halloween'])
-    expect(themes.value.map(t => t.name)).toEqual(['Automático', 'Venix', 'Carnaval', 'Páscoa', 'Natal', 'Dia das Bruxas'])
+    expect(themes.value.map(t => t.value)).toEqual(['system', 'venix', 'neutral', 'carnaval', 'pascoa', 'natal', 'halloween'])
+    expect(themes.value.map(t => t.name)).toEqual(['Automático', 'Venix', 'Neutro', 'Carnaval', 'Páscoa', 'Natal', 'Dia das Bruxas'])
     expect(themes.value.every(t => !!t.icon)).toBe(true)
   })
 

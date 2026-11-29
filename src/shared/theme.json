@@ -142,6 +142,47 @@
                     "background3": "#E6E6E6"
                 }
             },
+            "neutral": {
+                "tokens": true,
+                "translations": {
+                    "pt-BR": "Neutro",
+                    "en-US": "Neutral"
+                },
+                "icon": {
+                    "emote": "🌗",
+                    "css": "mdi:circle-half-full",
+                    "svg": "line-md:circle-twotone"
+                },
+                "dark": {
+                    "menu": "soft",
+                    "neutralTint": false,
+                    "primary": "#EDEDED",
+                    "secondary": "#A3A3A3",
+                    "accent": "#D4D4D4",
+                    "error": "#FF5252",
+                    "info": "#2196F3",
+                    "success": "#4CAF50",
+                    "warning": "#FCCF3D",
+                    "background": "#0C0C0C",
+                    "background2": "#191919",
+                    "background3": "#282828"
+                },
+                "light": {
+                    "surfaces": "bold",
+                    "menu": "soft",
+                    "neutralTint": false,
+                    "primary": "#171717",
+                    "secondary": "#525252",
+                    "accent": "#404040",
+                    "error": "#FF5252",
+                    "info": "#2196F3",
+                    "success": "#4CAF50",
+                    "warning": "#FCCF3D",
+                    "background": "#FAFAFA",
+                    "background2": "#F0F0F0",
+                    "background3": "#E6E6E6"
+                }
+            },
             "carnaval": {
                 "tokens": true,
                 "seasonal": true,

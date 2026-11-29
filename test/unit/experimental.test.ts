@@ -15,13 +15,13 @@ const customize = (options: ModuleOptions = {}) => customizeTheme(base, options)
 const tokenIds = (theme: ReturnType<typeof customizeTheme>) =>
   Object.entries(theme.colors.themes).filter(([, colors]) => colors.tokens !== undefined && colors.tokens !== false).map(([id]) => id)
 
-const BUILT_IN = ['light', 'dark', 'carnaval-light', 'carnaval', 'pascoa-light', 'pascoa-dark', 'natal-light', 'natal', 'halloween-light', 'halloween']
+const BUILT_IN = ['light', 'dark', 'neutral-light', 'neutral-dark', 'carnaval-light', 'carnaval', 'pascoa-light', 'pascoa-dark', 'natal-light', 'natal', 'halloween-light', 'halloween']
 const OWN = { light: { primary: '#1D4ED8', background: '#FFFFFF' } }
 
 describe('tokens nos temas embutidos', () => {
   const theme = customize()
 
-  it('deve ligar os tokens nas dez variantes dos cinco temas', () => {
+  it('deve ligar os tokens nas doze variantes dos seis temas', () => {
     expect(tokenIds(theme).sort()).toEqual([...BUILT_IN].sort())
   })
 
@@ -47,6 +47,14 @@ describe('tokens nos temas embutidos', () => {
     expect(chromaOf(tokens.bg!)).toBeLessThan(0.002)
     expect(chromaOf(tokens['bg-subtle']!)).toBeGreaterThan(0.01)
     expect(chromaOf(tokens['bg-muted']!)).toBeGreaterThan(0.01)
+  })
+
+  it.each(['neutral-light', 'neutral-dark'])('deve manter o tema %s sem nenhuma cor nos neutros e no primary', (id) => {
+    const tokens = generateTokens(theme.colors.themes[id]!)
+    const gray = tokens.filter(([name]) => /^(?:bg|text|border|neutral|fill-primary|on-primary)(?:-|$)/.test(name) && !/secondary|accent|error|info|success|warning/.test(name))
+
+    expect(gray.length).toBeGreaterThan(10)
+    for (const [name, value] of gray) expect(chromaOf(value), name).toBeLessThan(0.002)
   })
 
   it('deve dar o tom do vermelho às superfícies do Venix claro', () => {
