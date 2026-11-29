@@ -1527,6 +1527,13 @@ onUnmounted(() => {
   }
 }
 
+/* The list of themes is what grows with a project: its rows are tighter than
+   the other items. Before the touch rule, which still wins on a touch
+   screen. */
+.venix-theme-switcher__item--theme {
+  padding-block: 0.3125rem;
+}
+
 /* Touch screens: bigger targets for a finger (about 40px tall, from 36px),
    and a header button you can actually hit (40px, from 28px). */
 @media (pointer: coarse) {
