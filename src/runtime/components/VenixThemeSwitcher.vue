@@ -1621,7 +1621,9 @@ onUnmounted(() => {
   padding: 0;
   border: none;
   border-radius: 0.5rem;
-  background: transparent;
+  background: var(--venix-switcher-hover);
+  /* Soft outline, inside the button's size */
+  box-shadow: inset 0 0 0 1px var(--venix-switcher-separator);
   color: var(--venix-switcher-text);
   font-size: 1rem;
   cursor: pointer;
@@ -1636,7 +1638,7 @@ onUnmounted(() => {
 
 @media (hover: hover) {
   .venix-theme-switcher__icon-button:hover {
-    background: var(--venix-switcher-hover);
+    background: var(--venix-switcher-active);
   }
 }
 
@@ -1742,6 +1744,27 @@ onUnmounted(() => {
 .venix-theme-switcher__item-name,
 .venix-theme-switcher__item--theme .venix-theme-switcher__item-icon {
   color: var(--venix-switcher-theme);
+}
+
+/* The entries to the other screens look like the buttons they are: a faint
+   gray with a soft outline, apart from each other, and a title in the full
+   text color. Before the selected rule, which still wins. */
+.venix-theme-switcher__item--section {
+  background: var(--venix-switcher-hover);
+  box-shadow: inset 0 0 0 1px var(--venix-switcher-separator);
+  color: var(--venix-switcher-text);
+  font-weight: 600;
+}
+
+.venix-theme-switcher__item--section + .venix-theme-switcher__item--section {
+  margin-top: 0.25rem;
+}
+
+/* A step darker (lighter in dark mode) than the resting gray */
+@media (hover: hover) {
+  .venix-theme-switcher__item--section:hover {
+    background: var(--venix-switcher-active);
+  }
 }
 
 /* Outlined too: the gray alone is too faint to tell what is selected. */
