@@ -39,7 +39,7 @@ export function generateCustomScrollbarCSS(theme: ThemeConfig): string {
     if (value.startsWith('var(--') || value.startsWith('#') || value.startsWith('rgb')) {
       return value
     }
-    // A theme with tokens may leave out the old model's surfaces (the README
+    // A theme with tokens may leave out the old model's surfaces (docs/guide/semantic-tokens.md
     // says it needn't set `background2`/`3`). An undefined variable would
     // drop the whole declaration (the thumb's `border` with it, so it would
     // look thicker, and the track would turn transparent): fall back to the

@@ -42,7 +42,8 @@ custom property that reads a token (`--title: var(--jade-text)`) must be declare
 - `opacity` to make text lighter: use `--jade-text-muted`.
 - `color-mix()` of tokens: the result has no guaranteed contrast.
 - A separate set of colors for dark mode: the tokens already change with the mode.
-- A `--jade-*` name that isn't in this file or the README: it won't exist.
+- A `--jade-*` name that isn't in this file or in the semantic tokens guide
+  (<https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/semantic-tokens.md>): it won't exist.
 
 ## Recipes
 

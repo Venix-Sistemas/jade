@@ -1,0 +1,76 @@
+[← Jade documentation](../../README.md#documentation)
+
+# Colors
+
+<p align="center">
+  <img alt="venixJade: color" src="https://img.shields.io/badge/venixJade-color-00A86B?style=for-the-badge">
+  <img alt="default: on" src="https://img.shields.io/badge/default-on-2EA44F?style=for-the-badge">
+  <img alt="third-party: none" src="https://img.shields.io/badge/third--party-none-6E7781?style=for-the-badge">
+</p>
+
+Every theme has a light and a dark palette, exposed as CSS variables (`--jade-primary`, `--jade-background2`…):
+
+<p align="center">
+  <img src="../images/readme/palettes.png" alt="Color palettes: Venix dark and light, Halloween dark, Christmas light" width="800">
+</p>
+
+| Option           | Type                        | Default  | Description                                                   |
+| ---------------- | --------------------------- | -------- | ------------------------------------------------------------- |
+| `apply`          | `boolean`                   | `true`   | Apply the resolved theme to `<html>` (`data-jade-theme` and class) |
+| `defaultColor`   | `string`                    | `'dark'` | Initial choice with no saved preference: a theme (mode follows the OS), a variant id like `'dark'` (that theme in that mode) or `'system'`. A value that matches no available theme warns at build time and falls back to `'system'` |
+| `themes`         | `object`                    | `{}`     | Override or add themes — see [Themes](#themes)                |
+| `iconFormat`     | `'emote' \| 'css' \| 'svg'` | `'svg'`  | Preferred theme icon variant — see [Theme icons](icons.md#theme-icons) |
+| `requireConsent` | `boolean`                   | `true`   | Only save the chosen theme after cookie consent — see [Saving preferences](saving-preferences.md) |
+| `seasonal`       | `boolean`                   | `true`   | Seasonal themes — `false` removes them entirely, see [Seasonal themes](seasonal-themes.md) |
+| `accessibility`  | `boolean`                   | `true`   | Accessibility themes — `false` removes them entirely, see [Accessibility themes](accessibility-themes.md) |
+| `allowVenixOverride` | `boolean`               | `false`  | Override the colors of the Venix brand theme without the build warning — see [Themes](#themes) |
+| `contrast`       | `'AA' \| 'AAA' \| false`    | `'AA'`   | Experimental. Contrast the [semantic tokens](semantic-tokens.md) aim for, and what the build warns about; `false` skips the warning |
+| `highContrast`   | `boolean`                   | `false`  | Experimental. Also write the AAA token values (text 7:1) inside `@media (prefers-contrast: more)`, so visitors who ask their system for more contrast get them with no setting on the site — see [Contrast](semantic-tokens.md) |
+| `themeColorMeta` | `boolean \| string`      | `false`  | Keep `<meta name="theme-color">` in step with the theme, so the browser bar on phones and installed apps follows it: `true` uses the variant's `background`, a color name (`'primary'`, `'background2'`…) uses that one. Written before the first paint and updated on each switch; remove a `theme-color` of your own, or there will be two |
+| `lab`            | `boolean`                | `false`  | Experimental. A pencil in the switcher, where the visitor changes the style and colors of the theme — see [Theme lab](theme-lab.md) |
+
+## Themes
+
+Each theme has a `light` and a `dark` variant, plus a name (`translations`) and an `icon` shared by both. The module ships with **Venix** (`venix`), **Neutral** (`neutral`: black, white and grays, with color only on the error, warning, success and info roles), the [seasonal themes](seasonal-themes.md) and the [accessibility themes](accessibility-themes.md), all in both modes. To start new visitors on Neutral, set `color.defaultColor: 'neutral'`. `color.themes` extends that set:
+
+- An **existing** name overrides only the properties you set; the rest of the theme (the other variant, other colors, translations, icon) stays as shipped. Venix's colors are the exception: they're the Venix Sistemas brand, so overriding them warns at build time unless `allowVenixOverride` is `true`. Add your own theme instead.
+- A **new** name adds a theme that works like a built-in one: its own CSS variables, an entry in `useJade().themes` (so it appears in `<JadeThemeSwitcher>`), and UnoCSS/Vuetify support when enabled. A theme with only one variant uses it in both modes.
+
+```typescript
+color: {
+  themes: {
+    // Overrides only the name of a built-in seasonal theme
+    natal: {
+      translations: { 'en-US': 'Holidays', 'pt-BR': 'Festas' },
+    },
+
+    // Adds a project-specific theme
+    summerSale: {
+      translations: { 'en-US': 'Summer sale', 'pt-BR': 'Liquidação de verão' },
+      icon: '🏖️',
+      light: { primary: '#FF8A00', background: '#FFF8EE' },
+      dark: { primary: '#FFB04C', background: '#1A1206' },
+    },
+  },
+}
+```
+
+Available colors: `primary`, `secondary`, `accent`, `error`, `info`, `success`, `warning`, `background`, `background2`, `background3`. Each becomes a `--jade-<name>` CSS variable, plus `--jade-inverse` (white on dark variants, black on light ones). For colors that meet WCAG contrast by construction, the built-in themes also ship [semantic tokens](semantic-tokens.md) (experimental), and your own themes can opt in.
+
+Each variant is applied as `<html data-jade-theme="<id>">`, and the id is also its Vuetify theme name. It defaults to `<theme>-<mode>` (`summerSale-light`); set `id` on a variant to choose it. The built-in themes keep the ids they had before light/dark became separate: `dark` and `light` for Venix, `carnaval`, `natal` and `halloween` for the dark seasonal variants (their light ones are `carnaval-light` and so on). Easter and Valentine's Day, added later, use the default ids (`pascoa-light`, `namorados-dark`…).
+
+## Theme transition
+
+Every theme switch — manual, through the switcher, or an automatic system/seasonal change — cross-fades using the browser's native [View Transitions API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transitions_API), with no setup. Browsers without support switch instantly, and the animation is skipped for users with `prefers-reduced-motion: reduce`.
+
+## Flat format (deprecated)
+
+Before themes had two variants, each one was a single flat set of colors with a `dark` flag (`summerSale: { dark: false, primary: '#FF8A00' }`), and built-in themes were overridden by variant name (`dark: { primary: '#FF6B6B' }`). Both still work: a flat theme becomes a theme with only that variant (same `data-jade-theme` id as before), and an override by variant name lands on that variant. Each one logs a `[jade]` warning at build time pointing at the new format; the flat format will be removed in 2.0.
+
+## Related
+
+- [Seasonal themes](seasonal-themes.md): themes that take over by date.
+- [Accessibility themes](accessibility-themes.md): high contrast, color blindness, photophobia and dyslexia.
+- [Semantic tokens](semantic-tokens.md) (experimental): colors named for where they go, built for WCAG contrast.
+- [Checking colors](color-audit.md): the `venix-jade audit` command.
+- [Theme switcher](theme-switcher.md), [theme lab](theme-lab.md), [`useJade()`](use-jade.md) and [saving preferences](saving-preferences.md).

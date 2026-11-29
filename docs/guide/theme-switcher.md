@@ -1,0 +1,88 @@
+[← Jade documentation](../../README.md#documentation)
+
+# Theme switcher
+
+<p align="center">
+  <img alt="component: &lt;JadeThemeSwitcher&gt;" src="https://img.shields.io/badge/component-%3CJadeThemeSwitcher%3E-00A86B?style=for-the-badge">
+  <img alt="UI kit: none needed" src="https://img.shields.io/badge/UI_kit-none_needed-2EA44F?style=for-the-badge">
+</p>
+
+`<JadeThemeSwitcher>` is an auto-imported dropdown with a **Mode** section (Automatic, Dark, Light) and a **Theme** section (Automatic, Venix and Neutral), followed, below a divider, by the themes your project adds itself (**Custom theme**). The [seasonal themes](seasonal-themes.md) and the [accessibility themes](accessibility-themes.md) are each on a screen of its own, opened from the bottom of the menu. It has no dependency on Vuetify or any other UI kit:
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="../images/readme/switcher-light.png">
+    <img src="../images/readme/switcher-dark.png" alt="JadeThemeSwitcher open next to the page: the theme lab's pencil and the settings gear, then the Mode, Theme (each name in its color, with the seasonal dates) and Custom theme sections" width="800">
+  </picture>
+</p>
+
+```vue
+<template>
+  <JadeThemeSwitcher label="Website color" />
+</template>
+```
+
+Visitors can pick a theme and a mode, and turn the custom scrollbar, cursor and font off. To build your own controls instead, use [`useJade()`](use-jade.md).
+
+## Props, events and settings
+
+It takes these props:
+
+| Prop        | Type      | Default                 | Description                                         |
+| ----------- | --------- | ----------------------- | --------------------------------------------------- |
+| `label`     | `string`  | translated, per locale  | Accessible label for the button and the menu        |
+| `showLabel` | `boolean` | `false`                 | Show the theme and mode names next to the icon      |
+| `hideConsent` | `boolean` | `false`               | Leave "Save changes" and the save reminder out, when your own cookie banner already asks |
+| `buttonColors` | `{ light?, dark? }` | black, white and grays | Colors of the button that opens the menu — see [Button colors](#button-colors) |
+| `exportConfig` | `boolean` | `false` | With [`color.lab`](theme-lab.md): the editor also offers "Copy configuration" |
+
+<a id="button-colors"></a>**Button colors.** By default the button is white with a dark icon in light mode, and the other way around in dark mode. `buttonColors` changes it, per mode; each takes `background`, `icon` (the icon and the label), `border` and `hover` (the fill under the pointer or keyboard focus, `background` when left out), as any CSS color:
+
+```vue
+<JadeThemeSwitcher
+  :button-colors="{
+    light: { background: '#0B6E8A', icon: '#FFFFFF', border: '#0B6E8A', hover: '#095A71' },
+    dark: { background: '#0E1E26', icon: '#4FC3D9', border: '#2A4A57' },
+  }"
+/>
+```
+
+Only the button changes: the menu stays neutral. A mode or a color you leave out keeps the standard one. The contrast of the colors you pick is yours to check (3:1 or more between the icon and the background, 4.5:1 with `showLabel`). Colored icons, such as emoji, keep their own colors.
+
+And emits one event:
+
+| Event            | When                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------ |
+| `consent-needed` | The visitor's first change on this visit that won't be remembered (no consent yet, with `color.requireConsent`) |
+
+With your own cookie banner, use it to bring the banner up at the moment it matters:
+
+```vue
+<JadeThemeSwitcher hide-consent @consent-needed="openCookieBanner()" />
+```
+
+The gear next to the title opens the **settings**, a few switches for the visitor:
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="../images/readme/switcher-settings-light.png">
+    <img src="../images/readme/switcher-settings-dark.png" alt="JadeThemeSwitcher settings: Save changes, Custom scrollbar, Custom cursor and Custom font switches" width="800">
+  </picture>
+</p>
+
+- **Save changes** — whether their choices are remembered on the next visit: it grants or revokes [cookie consent](saving-preferences.md) (`persistence.grant()`/`revoke()`). Shown only while `color.requireConsent` is on, and not with `hideConsent`.
+- **Custom scrollbar**, **Custom cursor** and **Custom font** — turn the module's [scrollbar](scrollbar.md), [cursor](cursor.md) or [custom fonts](typography.md) off and back on (`scrollbar.set()`/`cursor.set()`/`font.set()`). Each shown only when the project has it on (for the font: `typography` with at least one `customFonts` entry).
+
+Without any of them, the gear isn't shown. At the bottom, in small faint print, the settings credit the module with a link to its repository.
+
+Since "Save changes" is easy to miss, a change that won't be remembered (a theme, a mode or one of the switches, without consent yet) opens a small reminder at the bottom of the menu: **Remember your choices? · Uses cookies**, with **Save** and **×** (not now). **Save** grants consent right there (`persistence.grant()`) and briefly confirms; **×** hides the reminder for the rest of the visit. Nothing is stored for "not now" (that would itself need consent), so it can come back on the next visit after another change. It never shows with `hideConsent`, once consent is recorded, or after the visitor revoked it on this visit.
+
+- **Accessible:** arrow keys, Home/End and Esc navigate the menu, focus returns to the button on close, and each change is announced to screen readers.
+- **Always legible:** the button and the menu are black, white and grays, never the theme's colors, so a visitor can always get out of a theme that is hard to read. The only thing they follow is the light or dark mode, and their text reaches WCAG AA (4.5:1) in both. The button's colors can be changed on purpose, with [`buttonColors`](#button-colors).
+- **A preview of each theme:** each theme's name and icon are in its `primary`, in the mode in effect, toned when needed to stay at AA on the menu. Everything else stays neutral.
+- **Seasons at a glance:** the seasonal themes have a screen of their own, opened from the bottom of the menu. During a season, the way to it already names that theme, in its color, with its dates below; outside one, it names only the seasonal theme in use, if any, without dates. On the screen, each theme shows its dates in small faint print beside its name (e.g. `01/10 a 31/10` in Portuguese, `10/01 – 10/31` in English) — the running occurrence, or the next one once this year's is over, so themes relative to Easter show the right year's dates.
+- **Lively:** animated icons (e.g. `line-md`) replay on every switch, and the button fades in on mount. The button shows the mode's icon on the base theme, and the theme's own icon when a seasonal or other theme is in effect.
+- **Quick:** picking a mode or a theme keeps the menu open, so both can be set in one go; it closes on the button, a click or tap outside, or Esc.
+- **Fits on phones:** the menu always stays on screen: it opens upward when there's more room above the button, shifts sideways near an edge, and scrolls inside itself when it's taller than the space left (refitted when the screen rotates). On touch screens its targets are bigger, hover highlights are off, and the custom cursor's switch is hidden, since there's no cursor to show.
+
+It ships with minimal CSS of its own. To restyle it, target `.venix-theme-switcher`, `.venix-theme-switcher__trigger`, `.venix-theme-switcher__menu`, `.venix-theme-switcher__subheading`, `.venix-theme-switcher__item` (`--mode` for the mode buttons, `--toggle` for the settings), `.venix-theme-switcher__icon-button` (the gear and back buttons), `.venix-theme-switcher__prompt` (the save reminder) and `.venix-theme-switcher__switch` (see [`VenixThemeSwitcher.vue`](../../src/runtime/components/VenixThemeSwitcher.vue)).

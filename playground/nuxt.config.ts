@@ -143,7 +143,7 @@ export default defineNuxtConfig({
     experimental: false,
 
     // Vuetify: enable with `vuetify: true` in projects using vuetify-nuxt-module
-    // (must come before it in `modules`). See the "Vuetify integration" section in the README.
+    // (must come before it in `modules`). See docs/guide/vuetify.md.
     vuetify: true,
 
     // Icons: <JadeIcon icon="..." /> accepts an emoji, an Iconify name (e.g.
