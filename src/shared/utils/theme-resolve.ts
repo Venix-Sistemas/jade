@@ -13,6 +13,7 @@ export const {
   isColorTheme,
   getEasterSunday,
   parseDatePart,
+  getDateRange,
   isModePreference,
   isSelectableGroup,
   findVariantOwner,
@@ -27,11 +28,13 @@ export const {
 /**
  * When a seasonal theme is on: the occurrence of its `dateRange` that's
  * running or comes next from `now` (next year's once this year's is over,
- * which moves for ranges relative to Easter). `null` without a valid range.
+ * which moves for ranges relative to Easter). In `locale`, its own dates if
+ * it has them. `null` without a valid range.
  */
-export function getSeasonDates(meta: ThemeMeta, now: Date = new Date()): { start: Date, end: Date } | null {
-  if (meta.seasonal !== true || !meta.dateRange) return null
-  const { start, end } = meta.dateRange
+export function getSeasonDates(meta: ThemeMeta, now: Date = new Date(), locale?: string): { start: Date, end: Date } | null {
+  const range = getDateRange(meta, locale)
+  if (meta.seasonal !== true || !range) return null
+  const { start, end } = range
 
   const toDate = (bound: string, year: number): Date | null => {
     const value = parseDatePart(bound, year)
@@ -85,8 +88,9 @@ export function resolveServerTheme(
   resolvedHint: string | null | undefined,
   colors: ColorModel,
   now: Date = new Date(),
+  locale?: string,
 ): string {
   const hinted = resolvedHint ? colors.themes[resolvedHint] : undefined
   const prefersDark = hinted && isColorTheme(hinted) ? hinted.dark !== false : true
-  return resolveThemePreference(themePreference, modePreference, colors, prefersDark, now)
+  return resolveThemePreference(themePreference, modePreference, colors, prefersDark, now, locale)
 }

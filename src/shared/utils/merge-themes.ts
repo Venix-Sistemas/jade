@@ -4,7 +4,7 @@ import { COLOR_PROPERTIES, THEME_MODES } from '../constants'
 import { tokensEnabled } from '../token-names'
 import { toneBackground } from './background-tone'
 
-const META_PROPERTIES = ['seasonal', 'accessibility', 'prefersContrast', 'contrast', 'dateRange', 'translations', 'icon', 'tokens', 'neutralTint', 'surfaces', 'borders', 'menu', 'backgroundTone'] as const
+const META_PROPERTIES = ['seasonal', 'accessibility', 'prefersContrast', 'contrast', 'dateRange', 'localeDateRanges', 'translations', 'icon', 'tokens', 'neutralTint', 'surfaces', 'borders', 'menu', 'backgroundTone'] as const
 
 /** Grouped format: at least one `light`/`dark` variant object. */
 export function isThemeDefinition(entry: Partial<ThemeEntry> | undefined): entry is ThemeDefinition {
@@ -125,6 +125,8 @@ export function mergeColorThemes(
 
     if (existing && isThemeDefinition(existing)) {
       const next: ThemeDefinition = { ...existing, ...pickMeta(override) }
+      // New dates are meant for everyone: the built-in ones by language go too
+      if (override.dateRange && !override.localeDateRanges) delete next.localeDateRanges
       if (isThemeDefinition(override)) {
         for (const mode of THEME_MODES) {
           if (override[mode]) next[mode] = { ...existing[mode], ...override[mode] }
@@ -288,7 +290,13 @@ export function findThemeConfigIssues(
 
     if (!projectThemes.has(themeName)) continue
 
-    const { seasonal, dateRange } = entry
+    const { seasonal, dateRange, localeDateRanges } = entry
+    for (const [locale, range] of Object.entries(localeDateRanges ?? {})) {
+      for (const bound of ['start', 'end'] as const) {
+        if (isValidDateBound(range?.[bound])) continue
+        messages.push(`\`color.themes.${themeName}.localeDateRanges.${locale}.${bound}\` is \`${JSON.stringify(range?.[bound])}\`, which is not a date, so the theme never turns on in that language. Use \`'MM-DD'\`, \`'easter'\`, \`'easter-47'\` or \`'easter+1'\`.`)
+      }
+    }
     if (seasonal === true && !dateRange) {
       messages.push(`\`color.themes.${themeName}\` is \`seasonal\` but has no \`dateRange\`, so it never turns on. Add \`dateRange: { start: 'MM-DD', end: 'MM-DD' }\`.`)
     }

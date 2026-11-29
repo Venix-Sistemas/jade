@@ -87,19 +87,31 @@ export function createThemeResolver() {
     return month * 100 + day
   }
 
-  function isDateInSeasonalRange(themeConfig: ThemeMeta, now: Date): boolean {
-    if (themeConfig.seasonal !== true || !themeConfig.dateRange) return false
+  /** The theme's dates in `locale`: those of the locale or of its language, else `dateRange`. */
+  function getDateRange(themeConfig: ThemeMeta, locale?: string): ThemeMeta['dateRange'] {
+    const byLocale = themeConfig.localeDateRanges
+    const language = locale?.split('-')[0] ?? ''
+    return (locale ? byLocale?.[locale] ?? byLocale?.[language] : undefined) ?? themeConfig.dateRange
+  }
+
+  /** How many days the season lasts when `now` is inside it, else `null`. */
+  function activeSeasonLength(themeConfig: ThemeMeta, now: Date, locale?: string): number | null {
+    const range = getDateRange(themeConfig, locale)
+    if (themeConfig.seasonal !== true || !range) return null
 
     const year = now.getFullYear()
-    const startNum = parseDatePart(themeConfig.dateRange.start, year)
-    const endNum = parseDatePart(themeConfig.dateRange.end, year)
-    if (startNum === null || endNum === null) return false
+    const startNum = parseDatePart(range.start, year)
+    const endNum = parseDatePart(range.end, year)
+    if (startNum === null || endNum === null) return null
 
     const current = (now.getMonth() + 1) * 100 + now.getDate()
-
-    return startNum <= endNum
+    const active = startNum <= endNum
       ? current >= startNum && current <= endNum
       : current >= startNum || current <= endNum
+    if (!active) return null
+
+    const day = (value: number) => Date.UTC(year, Math.floor(value / 100) - 1, value % 100) / 86400000
+    return (day(endNum) - day(startNum) + 365) % 365
   }
 
   function isModePreference(value: unknown): value is ThemeModePreference {
@@ -192,22 +204,29 @@ export function createThemeResolver() {
   /**
    * Active seasonal theme for today. When `mode` is given, only returns themes
    * that have a variant for that mode; when omitted, returns the first active
-   * seasonal theme regardless of mode.
+   * seasonal theme regardless of mode. When two seasons overlap, the shorter
+   * one wins (Valentine's Day inside the Carnival weeks).
    */
   function getActiveSeasonalTheme(
     groups: Record<string, ResolvedThemeGroup>,
     mode?: ThemeMode,
     now: Date = new Date(),
+    locale?: string,
   ): string | null {
+    let found: string | null = null
+    let shortest = Infinity
+
     for (const [name, group] of Object.entries(groups)) {
       if (name === SYSTEM_THEME) continue
       if (!group.variants.dark && !group.variants.light) continue
-      if (!isDateInSeasonalRange(group, now)) continue
       if (mode !== undefined && !group.variants[mode]) continue
-      return name
+      const length = activeSeasonLength(group, now, locale)
+      if (length === null || length >= shortest) continue
+      found = name
+      shortest = length
     }
 
-    return null
+    return found
   }
 
   /** Resolves `'system'` mode to a concrete one. */
@@ -227,12 +246,13 @@ export function createThemeResolver() {
     colors: ColorModel,
     prefersDark: boolean,
     now: Date = new Date(),
+    locale?: string,
   ): string {
     const mode = resolveMode(selection.mode, prefersDark)
     const { fallbackTheme } = getDefaultSelection(colors)
 
     const theme = selection.theme === SYSTEM_THEME
-      ? getActiveSeasonalTheme(colors.groups, mode, now) ?? fallbackTheme
+      ? getActiveSeasonalTheme(colors.groups, mode, now, locale) ?? fallbackTheme
       : selection.theme
 
     const pick = (name: string): string | null => {
@@ -254,8 +274,9 @@ export function createThemeResolver() {
     colors: ColorModel,
     prefersDark: boolean,
     now: Date = new Date(),
+    locale?: string,
   ): string {
-    return resolveThemeSelection(normalizeThemeSelection(themePreference, modePreference, colors), colors, prefersDark, now)
+    return resolveThemeSelection(normalizeThemeSelection(themePreference, modePreference, colors), colors, prefersDark, now, locale)
   }
 
   return {
@@ -264,6 +285,7 @@ export function createThemeResolver() {
     isColorTheme,
     getEasterSunday,
     parseDatePart,
+    getDateRange,
     isModePreference,
     isSelectableGroup,
     findVariantOwner,

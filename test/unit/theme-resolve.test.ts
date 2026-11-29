@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   isColorTheme,
   getActiveSeasonalTheme,
+  getDateRange,
   getEasterSunday,
   getSeasonDates,
   getDefaultSelection,
@@ -232,6 +233,42 @@ describe('temas sazonais embutidos', () => {
     ['2026-02-17', 'carnaval'],
   ])('%s → %s', (date, expected) => {
     expect(getActiveSeasonalTheme(builtIn.groups, 'light', new Date(`${date}T12:00:00`))).toBe(expected)
+  })
+
+  it.each([
+    // Em português do Brasil, de 01/06 ao dia 12
+    ['pt-BR', '2026-05-31', null],
+    ['pt-BR', '2026-06-01', 'namorados'],
+    ['pt-BR', '2026-06-12', 'namorados'],
+    ['pt-BR', '2026-06-13', null],
+    ['pt-BR', '2027-02-14', null],
+    // Nos outros idiomas (e sem idioma), a semana do 14 de fevereiro
+    ['en-US', '2027-02-14', 'namorados'],
+    ['pt-PT', '2027-02-14', 'namorados'],
+    [undefined, '2027-02-14', 'namorados'],
+    ['en-US', '2026-06-12', null],
+    // Dentro do Carnaval de 2026 (30/01 a 18/02), a estação mais curta vence
+    ['en-US', '2026-02-06', 'carnaval'],
+    ['en-US', '2026-02-10', 'namorados'],
+    ['en-US', '2026-02-15', 'carnaval'],
+    ['pt-BR', '2026-02-10', 'carnaval'],
+  ])('namorados em %s: %s → %s', (locale, date, expected) => {
+    expect(getActiveSeasonalTheme(builtIn.groups, 'light', new Date(`${date}T12:00:00`), locale)).toBe(expected)
+  })
+
+  it('deve aceitar o idioma sem a região como chave', () => {
+    const range = { start: '06-01', end: '06-12' }
+    const meta = { dateRange: { start: '02-07', end: '02-14' }, localeDateRanges: { pt: range } }
+    expect(getDateRange(meta, 'pt-PT')).toBe(range)
+    expect(getDateRange(meta, 'en-US')).toBe(meta.dateRange)
+  })
+
+  it('deve trocar as datas por idioma pelas do projeto quando ele define só `dateRange`', () => {
+    const dateRange = { start: '09-01', end: '09-20' }
+    const own = buildResolvedTheme({ colorThemes: { namorados: { dateRange } } }).colors.groups.namorados!
+    expect(getDateRange(own, 'pt-BR')).toEqual(dateRange)
+    const kept = buildResolvedTheme({ colorThemes: { namorados: { translations: { 'en-US': 'Love' } } } }).colors.groups.namorados!
+    expect(getDateRange(kept, 'pt-BR')).toEqual({ start: '06-01', end: '06-12' })
   })
 
   it('a Páscoa resolve para a variante do modo escolhido', () => {

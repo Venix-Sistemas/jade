@@ -86,7 +86,7 @@ export default defineNuxtConfig({
       // The pencil in the theme switcher: the visitor changes the style and the colors
       lab: true,
 
-      // seasonal: false, // removes Carnival, Easter, Halloween and Christmas
+      // seasonal: false, // removes every seasonal theme, such as Carnival or Christmas
       themes: {
         // `venix` is the Venix Sistemas brand theme: overriding its colors
         // warns at build time (unless `allowVenixOverride: true`). For another

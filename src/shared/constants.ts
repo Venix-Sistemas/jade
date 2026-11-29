@@ -155,6 +155,7 @@ export const NON_COLOR_PROPERTIES = [
   'prefersContrast',
   'contrast',
   'dateRange',
+  'localeDateRanges',
   'translations',
   'icon',
   'tokens',

@@ -52,7 +52,7 @@ function createThemeCore() {
     canPersist: cookies.canPersist,
   })
 
-  const seasonal = useThemeSeasonal(theme)
+  const seasonal = useThemeSeasonal(theme, locale.currentLocale)
 
   const colors = useThemeColors(theme, locale.translate, (themeConfig?.iconFormat as ThemeIconFormat) || 'svg')
 
@@ -122,7 +122,7 @@ function createThemeCore() {
     : true
 
   const getResolvedTheme = (selection: ThemeSelection = currentSelection()): string =>
-    resolveThemeSelection(selection, theme.colors, getPrefersDark())
+    resolveThemeSelection(selection, theme.colors, getPrefersDark(), new Date(), locale.currentLocale.value)
 
   // `color.themeColorMeta`: the browser bar follows the theme. The pre-hydration
   // script wrote the tag; this keeps it in step on each switch (and writes it
@@ -579,6 +579,11 @@ function installThemeEffects(core: ThemeCore) {
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
       environmentVersion.value++
       if (modePreference.value === 'system') core.applyWithTransition(core.currentSelection())
+    })
+
+    // A season can have other dates in another language
+    watch(locale.currentLocale, () => {
+      if (preference.value === SYSTEM_THEME) core.applyWithTransition(core.currentSelection())
     })
 
     // Re-arms itself every midnight, so 'system' (by date) picks up a season

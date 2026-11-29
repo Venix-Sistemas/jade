@@ -266,6 +266,53 @@
                     "background3": "#FDE2ED"
                 }
             },
+            "namorados": {
+                "tokens": true,
+                "seasonal": true,
+                "dateRange": {
+                    "start": "02-07",
+                    "end": "02-14"
+                },
+                "localeDateRanges": {
+                    "pt-BR": {
+                        "start": "06-01",
+                        "end": "06-12"
+                    }
+                },
+                "translations": {
+                    "pt-BR": "Dia dos Namorados",
+                    "en-US": "Valentine's Day"
+                },
+                "icon": {
+                    "emote": "💘",
+                    "css": "mdi:heart-multiple",
+                    "svg": "line-md:heart-twotone"
+                },
+                "dark": {
+                    "primary": "#FF6B81",
+                    "secondary": "#F0A6CA",
+                    "accent": "#F4C177",
+                    "error": "#FF5A4C",
+                    "info": "#64B5F6",
+                    "success": "#66BB6A",
+                    "warning": "#FFCA28",
+                    "background": "#1C0B10",
+                    "background2": "#281118",
+                    "background3": "#371922"
+                },
+                "light": {
+                    "primary": "#B80F3E",
+                    "secondary": "#8E2C6B",
+                    "accent": "#A4661B",
+                    "error": "#D32F2F",
+                    "info": "#1976D2",
+                    "success": "#2E7D32",
+                    "warning": "#E08700",
+                    "background": "#FFF6F7",
+                    "background2": "#FDE8EC",
+                    "background3": "#F8D5DD"
+                }
+            },
             "natal": {
                 "tokens": true,
                 "seasonal": true,

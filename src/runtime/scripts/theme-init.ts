@@ -44,6 +44,24 @@ export interface InitThemeOptions {
   legacy: { theme: string, scrollbar: string, cursor: string, font: string } | null
   /** The color of each variant that drives `<meta name="theme-color">` (`color.themeColorMeta`), or `null` to leave the tag alone. */
   themeColor: string | null
+  /**
+   * How to tell the site's language, for a season with dates of its own in
+   * some (`localeDateRanges`); `null` when no theme has them.
+   */
+  locale: InitLocaleOptions | null
+}
+
+export interface InitLocaleOptions {
+  /** `translation.locale`, which wins over everything. */
+  forced: string
+  /** Whether the translation module detects the visitor's language. */
+  enabled: boolean
+  fallback: string
+  cookie: string
+  /** The locales the theme names are translated to. */
+  available: string[]
+  /** `app.baseURL`, left out of the URL's language prefix. */
+  base: string
 }
 
 /**
@@ -99,6 +117,29 @@ export default function initTheme(
     }
   }
 
+  // The same steps as `useThemeLocale`: forced, cookie, URL prefix, browser
+  function siteLocale(): string | undefined {
+    const config = options.locale
+    if (!config) return undefined
+    const { forced, enabled, fallback, available } = config
+
+    const match = (requested: string | null | undefined): string | undefined => {
+      if (!requested) return undefined
+      const wanted = requested.toLowerCase()
+      return available.find(name => name.toLowerCase() === wanted)
+        ?? available.find(name => name.toLowerCase().split('-')[0] === wanted.split('-')[0])
+    }
+
+    if (forced) return match(forced) ?? fallback
+    if (!enabled) return fallback
+    const saved = getCookie(config.cookie)
+    if (saved) return match(saved) ?? fallback
+
+    const path = typeof location === 'undefined' ? '' : location.pathname.slice(config.base.length)
+    const browser = typeof navigator === 'undefined' ? '' : navigator.language
+    return match(path.split('/').find(Boolean)) ?? match(browser) ?? fallback
+  }
+
   const colors = {
     themes: themeData.colors?.themes || {},
     groups: themeData.colors?.groups || {},
@@ -122,7 +163,7 @@ export default function initTheme(
   // Always recomputed, never taken from the resolved cookie: with theme or
   // mode 'system' that cookie can be from another season or from before the
   // OS switched modes. The cookie is only refreshed below.
-  const theme = resolver.resolveThemeSelection(selection, colors, systemPrefersDark)
+  const theme = resolver.resolveThemeSelection(selection, colors, systemPrefersDark, new Date(), siteLocale())
 
   html.classList.add(classPrefix + theme)
   html.setAttribute(attributes.theme, theme)
@@ -163,10 +204,11 @@ export default function initTheme(
   }
 }
 
-export function createInitThemeOptions(requireConsent: boolean, themeColor: string | null = null, legacyNames = true): InitThemeOptions {
+export function createInitThemeOptions(requireConsent: boolean, themeColor: string | null = null, legacyNames = true, locale: InitLocaleOptions | null = null): InitThemeOptions {
   return {
     requireConsent,
     themeColor,
+    locale,
     cookies: {
       preference: THEME_PREFERENCE_COOKIE,
       mode: THEME_MODE_COOKIE,
@@ -188,7 +230,7 @@ export function createInitThemeOptions(requireConsent: boolean, themeColor: stri
 /**
  * Only what the script's theme resolution reads, so the HTML doesn't carry
  * every color, translation and icon of every theme on each response: the
- * name, variants, `seasonal`, `dateRange` and accessibility flags of each group, and per variant
+ * name, variants, `seasonal`, its dates and accessibility flags of each group, and per variant
  * whether it is a color theme (`isColorTheme` looks at `primary` and
  * `background`). `defaultColor` stays as is.
  */
@@ -204,8 +246,8 @@ export function toInitThemeData(themeData: ResolvedTheme, themeColor: string | n
   }
 
   const slimGroups: ResolvedTheme['colors']['groups'] = {}
-  for (const [name, { variants, seasonal, dateRange, accessibility, prefersContrast }] of Object.entries(groups)) {
-    slimGroups[name] = { variants, ...(seasonal !== undefined && { seasonal }), ...(dateRange && { dateRange }), ...(accessibility && { accessibility }), ...(prefersContrast && { prefersContrast }) }
+  for (const [name, { variants, seasonal, dateRange, localeDateRanges, accessibility, prefersContrast }] of Object.entries(groups)) {
+    slimGroups[name] = { variants, ...(seasonal !== undefined && { seasonal }), ...(dateRange && { dateRange }), ...(localeDateRanges && { localeDateRanges }), ...(accessibility && { accessibility }), ...(prefersContrast && { prefersContrast }) }
   }
 
   return { colors: { themes: slimThemes, groups: slimGroups, defaultColor } } as ResolvedTheme

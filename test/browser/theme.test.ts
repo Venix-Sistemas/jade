@@ -148,6 +148,29 @@ describe('theme in a browser', async () => {
     })
   })
 
+  describe('datas por idioma', () => {
+    const open = async (locale: string, time: string) => {
+      const context = await newContext({ colorScheme: 'light', locale })
+      await followSystem(context)
+      const page = await context.newPage()
+      await page.clock.install({ time: new Date(time) })
+      await page.goto('/')
+      return page
+    }
+
+    it.each([
+      ['pt-BR', '2025-06-12T12:00:00', true],
+      ['pt-BR', '2027-02-14T12:00:00', false],
+      ['en-US', '2027-02-14T12:00:00', true],
+      ['en-US', '2025-06-12T12:00:00', false],
+    ])('deve seguir o idioma do navegador (%s em %s)', async (locale, time, on) => {
+      const page = await open(locale, time)
+      await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false)
+
+      expect(((await dataTheme(page))!).startsWith('namorados')).toBe(on)
+    })
+  })
+
   describe('tela dos temas sazonais', () => {
     /** The menu, open, on a given day. */
     const openOn = async (time: string) => {

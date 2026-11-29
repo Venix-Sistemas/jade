@@ -77,6 +77,12 @@ export interface ThemeMeta {
     start: string
     end: string
   }
+  /**
+   * Other dates for visitors who see the site in a given language, for a
+   * holiday that isn't on the same day everywhere. Keys are locales
+   * (`'pt-BR'`) or languages (`'pt'`); `dateRange` serves the others.
+   */
+  localeDateRanges?: Record<string, { start: string, end: string }>
   translations?: ThemeTranslations
   /** A plain emoji ('🎨') or an object with per-format variants — see `ThemeIconFormats`. */
   icon?: string | ThemeIconFormats

@@ -896,7 +896,7 @@ const seasons = computed<Record<string, { label: string, running: boolean }>>(()
   const result: Record<string, { label: string, running: boolean }> = {}
   for (const item of themes.value) {
     const group = theme.colors.groups[item.value]
-    const dates = group && getSeasonDates(group, now)
+    const dates = group && getSeasonDates(group, now, locale.current.value)
     if (!dates) continue
     result[item.value] = {
       label: template.replace('{start}', format.format(dates.start)).replace('{end}', format.format(dates.end)),

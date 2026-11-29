@@ -38,7 +38,7 @@ export interface ColorOptions {
    */
   requireConsent: boolean
   /**
-   * Seasonal themes (Carnival, Easter, Halloween, Christmas and any custom
+   * Seasonal themes (Carnival, Easter, Valentine's Day, Halloween, Christmas and any custom
    * one with `seasonal: true`). Default: `true`. With `false` they're
    * removed entirely: not listed in pickers and never applied by date.
    */

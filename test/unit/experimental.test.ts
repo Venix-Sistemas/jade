@@ -15,7 +15,7 @@ const customize = (options: ModuleOptions = {}) => customizeTheme(base, options)
 const tokenIds = (theme: ReturnType<typeof customizeTheme>) =>
   Object.entries(theme.colors.themes).filter(([, colors]) => colors.tokens !== undefined && colors.tokens !== false).map(([id]) => id)
 
-const BUILT_IN = [...['highContrast', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia', 'photophobia', 'dyslexia'].flatMap(name => [`${name}-light`, `${name}-dark`]), 'light', 'dark', 'neutral-light', 'neutral-dark', 'carnaval-light', 'carnaval', 'pascoa-light', 'pascoa-dark', 'natal-light', 'natal', 'halloween-light', 'halloween']
+const BUILT_IN = [...['highContrast', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia', 'photophobia', 'dyslexia'].flatMap(name => [`${name}-light`, `${name}-dark`]), 'light', 'dark', 'neutral-light', 'neutral-dark', 'carnaval-light', 'carnaval', 'pascoa-light', 'pascoa-dark', 'namorados-light', 'namorados-dark', 'natal-light', 'natal', 'halloween-light', 'halloween']
 const OWN = { light: { primary: '#1D4ED8', background: '#FFFFFF' } }
 
 describe('tokens nos temas embutidos', () => {
