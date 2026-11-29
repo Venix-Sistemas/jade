@@ -57,6 +57,18 @@ export interface ThemeVariant extends ThemePalette {
 export interface ThemeMeta {
   seasonal?: boolean
   /**
+   * An accessibility theme (high contrast, color blindness): pickers list it
+   * in a section of its own, and `color.accessibility: false` removes it.
+   */
+  accessibility?: boolean
+  /**
+   * The theme a visitor who never picked one gets while their system asks for
+   * more contrast (`prefers-contrast: more`).
+   */
+  prefersContrast?: boolean
+  /** `'AAA'` places this theme's tokens at 7:1, whatever `color.contrast` says. */
+  contrast?: 'AAA'
+  /**
    * Inclusive range, wrapping across year-end when `end` < `start`. Each bound
    * is a fixed `MM-DD` date or a movable one relative to Easter Sunday
    * (`easter`, `easter-47`, `easter+1`).

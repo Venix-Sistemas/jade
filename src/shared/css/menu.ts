@@ -1,7 +1,7 @@
 // src/shared/css/menu.ts
 import type { ContrastLevel, ThemeColors, ThemeMenu } from '../types'
 import { contrastRatio } from '../utils/contrast'
-import { surfacesOf, tokensEnabled } from '../token-names'
+import { levelOf, surfacesOf, tokensEnabled } from '../token-names'
 import { generateBoldSurface } from './bold'
 import { generateFaintMenu } from './faint-menu'
 import { generateTokens } from './tokens'
@@ -45,8 +45,9 @@ function softVars(colors: ThemeColors, level: ContrastLevel): string | null {
 }
 
 /** The CSS of the menu of a variant, or an empty string without the semantic tokens or a `primary`. */
-export function generateMenuCss(mode: string, colors: ThemeColors, level: ContrastLevel = 'AA', highContrast = false, vuetify0 = false, lab?: LabSelector): string {
+export function generateMenuCss(mode: string, colors: ThemeColors, requested: ContrastLevel = 'AA', highContrast = false, vuetify0 = false, lab?: LabSelector): string {
   if (!tokensEnabled(colors)) return ''
+  const level = levelOf(colors, requested)
   const selector = `${themeSelector(mode, lab, true)} [data-jade-surface='menu']`
   const bold = generateMenuSurface(colors, level)
   const kind = menuOf(colors)

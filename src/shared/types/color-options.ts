@@ -44,6 +44,13 @@ export interface ColorOptions {
    */
   seasonal: boolean
   /**
+   * Accessibility themes (high contrast, protanopia, deuteranopia,
+   * tritanopia, achromatopsia and any custom one with `accessibility: true`).
+   * Default: `true`. With `false` they're removed entirely, and the system's
+   * request for more contrast picks no theme.
+   */
+  accessibility: boolean
+  /**
    * Override the colors of the `venix` theme without the build warning.
    * Default: `false`. Venix is the Venix Sistemas brand theme, so a project
    * with its own identity should add a theme instead (see `themes`).

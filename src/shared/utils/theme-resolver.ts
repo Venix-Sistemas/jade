@@ -130,7 +130,7 @@ export function createThemeResolver() {
    */
   function getDefaultSelection(colors: ColorModel): ThemeSelection & { fallbackTheme: string } {
     const selectable = Object.keys(colors.groups).filter(name => isSelectableGroup(colors, name))
-    const firstRegular = selectable.find(name => colors.groups[name]?.seasonal !== true) ?? selectable[0] ?? ''
+    const firstRegular = selectable.find(name => colors.groups[name]?.seasonal !== true && colors.groups[name]?.accessibility !== true) ?? selectable[0] ?? ''
 
     const defaultColor = colors.defaultColor || DEFAULT_THEME
     if (isSelectableGroup(colors, defaultColor)) {
@@ -150,14 +150,20 @@ export function createThemeResolver() {
    * split) into a valid selection. A legacy theme preference holding a variant
    * id (`'dark'`, `'light'`, `'carnaval'`) maps to its theme and, when no mode
    * was saved, to that variant's mode; a legacy `'system'` meant both automatic.
+   * Without a saved theme, `prefersContrast` (the system asks for more
+   * contrast) picks the theme marked for it.
    */
   function normalizeThemeSelection(
     themePreference: string | null | undefined,
     modePreference: string | null | undefined,
     colors: ColorModel,
+    prefersContrast: boolean = false,
   ): ThemeSelection {
     const defaults = getDefaultSelection(colors)
-    let theme = defaults.theme
+    const contrastTheme = prefersContrast && !themePreference
+      ? Object.keys(colors.groups).find(name => colors.groups[name]?.prefersContrast === true && isSelectableGroup(colors, name))
+      : undefined
+    let theme = contrastTheme ?? defaults.theme
     let impliedMode: ThemeModePreference = defaults.mode
 
     if (themePreference === SYSTEM_THEME) {

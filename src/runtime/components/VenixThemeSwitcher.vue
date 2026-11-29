@@ -147,12 +147,34 @@
 
         <div
           v-else
-          key="main"
+          :key="view"
           class="venix-theme-switcher__view"
+          :class="{ 'venix-theme-switcher__view--accessibility': view === 'accessibility' }"
         >
           <div class="venix-theme-switcher__header">
             <button
-              v-if="labAvailable"
+              v-if="view === 'accessibility'"
+              type="button"
+              role="menuitem"
+              class="venix-theme-switcher__icon-button"
+              :aria-label="backLabel"
+              :title="backLabel"
+              @click="showView('main')"
+            >
+              <span
+                v-if="icons.back?.format === 'emote'"
+                class="venix-icon venix-icon--emoji"
+                aria-hidden="true"
+              >{{ icons.back.value }}</span>
+              <JadeIcon
+                v-else-if="icons.back"
+                :icon="icons.back.value"
+                :mode="icons.back.format"
+                aria-hidden="true"
+              />
+            </button>
+            <button
+              v-else-if="labAvailable"
               type="button"
               role="menuitem"
               class="venix-theme-switcher__icon-button venix-theme-switcher__lab-button"
@@ -177,10 +199,10 @@
               class="venix-theme-switcher__heading"
               aria-hidden="true"
             >
-              {{ resolvedLabel }}
+              {{ view === 'accessibility' ? accessibilityHeading : resolvedLabel }}
             </div>
             <button
-              v-if="settingsOptions.length > 0"
+              v-if="view === 'main' && settingsOptions.length > 0"
               type="button"
               role="menuitem"
               class="venix-theme-switcher__icon-button"
@@ -203,11 +225,13 @@
           </div>
 
           <div
+            v-if="view === 'main'"
             class="venix-theme-switcher__separator"
             role="separator"
           />
 
           <div
+            v-if="view === 'main'"
             class="venix-theme-switcher__group"
             role="group"
             :aria-label="modeHeading"
@@ -261,6 +285,7 @@
               :aria-label="section.heading"
             >
               <div
+                v-if="view === 'main'"
                 class="venix-theme-switcher__subheading"
                 aria-hidden="true"
               >
@@ -296,6 +321,55 @@
                 >{{ seasonLabels[item.value] }}</span>
               </button>
             </div>
+          </template>
+
+          <!-- The accessibility themes have a screen of their own -->
+          <template v-if="view === 'main' && accessibilityThemes.length > 0">
+            <div
+              class="venix-theme-switcher__separator"
+              role="separator"
+            />
+            <button
+              type="button"
+              role="menuitem"
+              class="venix-theme-switcher__item venix-theme-switcher__item--theme venix-theme-switcher__item--section"
+              :class="{ 'venix-theme-switcher__item--active': activeAccessibilityTheme }"
+              aria-haspopup="true"
+              @click="showView('accessibility')"
+            >
+              <span
+                v-if="icons.accessibility?.format === 'emote'"
+                class="venix-icon venix-icon--emoji venix-theme-switcher__item-icon"
+                aria-hidden="true"
+              >{{ icons.accessibility.value }}</span>
+              <JadeIcon
+                v-else-if="icons.accessibility"
+                class="venix-theme-switcher__item-icon"
+                :icon="icons.accessibility.value"
+                :mode="icons.accessibility.format"
+                aria-hidden="true"
+              />
+              <span class="venix-theme-switcher__item-text">
+                <span class="venix-theme-switcher__item-name">{{ accessibilityEntryLabel }}</span>
+                <!-- Which one is on, without opening the screen -->
+                <span
+                  v-if="activeAccessibilityTheme"
+                  class="venix-theme-switcher__item-description"
+                >{{ activeAccessibilityTheme.name }}</span>
+              </span>
+              <span
+                v-if="icons.forward?.format === 'emote'"
+                class="venix-icon venix-icon--emoji venix-theme-switcher__item-forward"
+                aria-hidden="true"
+              >{{ icons.forward.value }}</span>
+              <JadeIcon
+                v-else-if="icons.forward"
+                class="venix-theme-switcher__item-forward"
+                :icon="icons.forward.value"
+                :mode="icons.forward.format"
+                aria-hidden="true"
+              />
+            </button>
           </template>
 
           <!-- After a change that won't be remembered (no consent yet): a
@@ -466,6 +540,30 @@ const CUSTOM_HEADING_TRANSLATIONS: Record<string, string> = {
   'ja-JP': 'カスタムテーマ',
   'ko-KR': '사용자 지정 테마',
   'zh-CN': '自定义主题',
+}
+
+const ACCESSIBILITY_ENTRY_TRANSLATIONS: Record<string, string> = {
+  'pt-BR': 'Temas de acessibilidade',
+  'en-US': 'Accessibility themes',
+  'es-ES': 'Temas de accesibilidad',
+  'fr-FR': 'Thèmes d’accessibilité',
+  'de-DE': 'Barrierefreie Themen',
+  'it-IT': 'Temi di accessibilità',
+  'ja-JP': 'アクセシビリティテーマ',
+  'ko-KR': '접근성 테마',
+  'zh-CN': '无障碍主题',
+}
+
+const ACCESSIBILITY_HEADING_TRANSLATIONS: Record<string, string> = {
+  'pt-BR': 'Acessibilidade',
+  'en-US': 'Accessibility',
+  'es-ES': 'Accesibilidad',
+  'fr-FR': 'Accessibilité',
+  'de-DE': 'Barrierefreiheit',
+  'it-IT': 'Accessibilità',
+  'ja-JP': 'アクセシビリティ',
+  'ko-KR': '접근성',
+  'zh-CN': '无障碍',
 }
 
 const MODE_CHANGED_ANNOUNCEMENT_TRANSLATIONS: Record<string, string> = {
@@ -713,12 +811,20 @@ const buttonStyle = computed(() => {
 const resolvedLabel = computed(() => props.label ?? locale.translate(LABEL_TRANSLATIONS, 'Website color'))
 const modeHeading = computed(() => locale.translate(MODE_HEADING_TRANSLATIONS, 'Mode'))
 const themeHeading = computed(() => locale.translate(THEME_HEADING_TRANSLATIONS, 'Theme'))
+const accessibilityEntryLabel = computed(() => locale.translate(ACCESSIBILITY_ENTRY_TRANSLATIONS, 'Accessibility themes'))
+const accessibilityHeading = computed(() => locale.translate(ACCESSIBILITY_HEADING_TRANSLATIONS, 'Accessibility'))
+// The accessibility themes (the project's own too) are listed apart
+const accessibilityThemes = computed(() => themes.value.filter(item => item.accessibility))
+const activeAccessibilityTheme = computed(() => accessibilityThemes.value.find(item => item.value === theme.preference.value))
 // Built-in themes (and "Automatic") first; the project's own themes, if
 // any, below a divider under their own heading.
-const themeSections = computed(() => [
-  { key: 'built-in', heading: themeHeading.value, items: themes.value.filter(item => !item.custom) },
-  { key: 'custom', heading: locale.translate(CUSTOM_HEADING_TRANSLATIONS, 'Custom theme'), items: themes.value.filter(item => item.custom) },
-].filter(section => section.items.length > 0))
+const themeSections = computed(() => (view.value === 'accessibility'
+  ? [{ key: 'accessibility', heading: accessibilityEntryLabel.value, items: accessibilityThemes.value }]
+  : [
+      { key: 'built-in', heading: themeHeading.value, items: themes.value.filter(item => !item.custom && !item.accessibility) },
+      { key: 'custom', heading: locale.translate(CUSTOM_HEADING_TRANSLATIONS, 'Custom theme'), items: themes.value.filter(item => item.custom && !item.accessibility) },
+    ]
+).filter(section => section.items.length > 0))
 // Each theme's own `primary`, in the mode in effect, for its name and icon:
 // what the theme looks like before picking it, toned to stay legible on the
 // menu. "Automatic", which has no colors of its own, stays neutral.
@@ -769,6 +875,8 @@ const iconFormat = (useRuntimeConfig().public.venixTheme?.iconFormat ?? 'svg') a
 const icons = {
   settings: resolveThemeIcon(SWITCHER_ICONS.settings, iconFormat),
   back: resolveThemeIcon(SWITCHER_ICONS.back, iconFormat),
+  accessibility: resolveThemeIcon(SWITCHER_ICONS.accessibility, iconFormat),
+  forward: resolveThemeIcon(SWITCHER_ICONS.forward, iconFormat),
   customize: resolveThemeIcon(SWITCHER_ICONS.customize, iconFormat),
 }
 
@@ -796,7 +904,7 @@ let justSavedTimer: ReturnType<typeof setTimeout> | undefined
 let consentNeededEmitted = false
 
 const showSavePrompt = computed(() =>
-  needsConsent.value && unsavedChange.value && !promptDismissed.value && !props.hideConsent && view.value === 'main',
+  needsConsent.value && unsavedChange.value && !promptDismissed.value && !props.hideConsent && view.value !== 'settings',
 )
 
 const markChanged = () => {
@@ -913,7 +1021,8 @@ const settingsOptions = computed(() => {
 const baseTheme = getDefaultSelection(theme.colors).fallbackTheme
 
 const open = ref(false)
-const view = ref<'main' | 'settings'>('main')
+type View = 'main' | 'settings' | 'accessibility'
+const view = ref<View>('main')
 const visible = ref(false)
 const announcement = ref('')
 const rootRef = ref<HTMLElement | null>(null)
@@ -1014,8 +1123,10 @@ const toggleOpen = async () => {
   ;(items.find(el => el.getAttribute('aria-checked') === 'true') ?? items[0])?.focus()
 }
 
-// Settings: focus goes to the first option; back: to the settings button.
-const showView = async (next: 'main' | 'settings') => {
+// Settings: focus goes to the first option; accessibility: to the theme in use
+// (else the first); back: to the button that led there.
+const showView = async (next: View) => {
+  const previous = view.value
   // The clicked button leaves the DOM with its view: without moving focus to
   // the menu first, it would fall to <body> and close the menu (see
   // handleFocusOut).
@@ -1023,7 +1134,10 @@ const showView = async (next: 'main' | 'settings') => {
   view.value = next
 
   await nextTick()
-  if (next === 'settings') getMenuItems()[1]?.focus()
+  const items = getMenuItems()
+  if (next === 'settings') items[1]?.focus()
+  else if (next === 'accessibility') (items.find(el => el.getAttribute('aria-checked') === 'true') ?? items[1])?.focus()
+  else if (previous === 'accessibility') rootRef.value?.querySelector<HTMLButtonElement>('.venix-theme-switcher__item--section')?.focus()
   // Back to the button that led there, next to the title
   else rootRef.value?.querySelector<HTMLButtonElement>('.venix-theme-switcher__heading + .venix-theme-switcher__icon-button')?.focus()
 }
@@ -1383,7 +1497,8 @@ onUnmounted(() => {
   --venix-switcher-view-from: -0.5rem;
 }
 
-.venix-theme-switcher__view--settings {
+.venix-theme-switcher__view--settings,
+.venix-theme-switcher__view--accessibility {
   --venix-switcher-view-from: 0.5rem;
 }
 
@@ -1566,6 +1681,12 @@ onUnmounted(() => {
 
 .venix-theme-switcher__item-icon {
   flex-shrink: 0;
+}
+
+/* The way to the accessibility themes: the arrow at the end of the row */
+.venix-theme-switcher__item-forward {
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 /* A seasonal theme's dates, on the right: small and a step softer. Same

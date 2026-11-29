@@ -96,7 +96,8 @@ describe('jade module', () => {
 
       // 10,6 kB quando o limite foi posto (13,7 kB antes de o script receber só
       // os dados que lê). Suba o limite de propósito, não por acaso.
-      expect(script.length).toBeLessThan(12_000)
+      // 13,2 kB com os cinco temas de acessibilidade e o alto contraste automático.
+      expect(script.length).toBeLessThan(14_000)
     })
   })
 

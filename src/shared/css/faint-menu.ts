@@ -1,4 +1,5 @@
 // src/shared/css/faint-menu.ts
+import { levelOf } from '../token-names'
 import type { ContrastLevel, ThemeColors } from '../types'
 import { contrastRatio } from '../utils/contrast'
 import { chromaOf, colorWithHue, hexToOklab, oklabToHex } from '../utils/oklab'
@@ -55,7 +56,8 @@ function walk(L: number, away: 1 | -1, paint: (L: number) => string, passes: (co
  * line, and the texts and field outline moved as far as needed to still read
  * on them at `level`. `null` for a tinted one without a `primary`.
  */
-export function generateFaintMenu(colors: ThemeColors, level: ContrastLevel = 'AA', tint = true): Array<[string, string]> | null {
+export function generateFaintMenu(colors: ThemeColors, requested: ContrastLevel = 'AA', tint = true): Array<[string, string]> | null {
+  const level = levelOf(colors, requested)
   const primary = colors.primary
   if (tint && !primary) return null
   const page = new Map(generateTokens(colors, level))

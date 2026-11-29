@@ -5,7 +5,7 @@ import { contrastRatio } from '../utils/contrast'
 import { deriveSeeds } from '../utils/derive-seeds'
 import { generateScales } from '../utils/scale'
 import type { RoleScale } from '../utils/scale'
-import { NEUTRAL_TOKENS, OVERRIDABLE_TOKEN_NAMES, ROLE_TOKENS, TOKEN_ROLES as ROLES, neutralTintOf, parseStepRef, roleTokenName, tokenOverrides, tokensEnabled } from '../token-names'
+import { NEUTRAL_TOKENS, OVERRIDABLE_TOKEN_NAMES, ROLE_TOKENS, TOKEN_ROLES as ROLES, levelOf, neutralTintOf, parseStepRef, roleTokenName, tokenOverrides, tokensEnabled } from '../token-names'
 import type { TokenRole } from '../token-names'
 
 /**
@@ -29,7 +29,8 @@ const tokenCache = new Map<string, Array<[string, string]>>()
  * `[name, hex]` pairs, without the `--jade-` prefix, in the order they are
  * written. Memoized: the CSS and the build check ask for the same variant.
  */
-export function generateTokens(colors: ThemeColors, level: ContrastLevel = 'AA'): Array<[string, string]> {
+export function generateTokens(colors: ThemeColors, requested: ContrastLevel = 'AA'): Array<[string, string]> {
+  const level = levelOf(colors, requested)
   const key = JSON.stringify([colors.dark === true, colors.background, colors.surfaceBase, ROLES.map(role => colors[role]), level, neutralTintOf(colors), colors.borders, tokenOverrides(colors)])
   let tokens = tokenCache.get(key)
   if (!tokens) {
@@ -141,7 +142,7 @@ function applyOverrides(
  * can't reach 7:1 keeps the best the scale can do.
  */
 export function generateHighContrastVars(colors: ThemeColors, level: ContrastLevel = 'AA'): string {
-  if (level === 'AAA') return ''
+  if (levelOf(colors, level) === 'AAA') return ''
   const base = new Map(generateTokens(colors, level))
   return generateTokens(colors, 'AAA')
     .filter(([name, value]) => base.get(name) !== value)
@@ -241,10 +242,11 @@ export function findTokenContrastIssues(themes: Record<string, ThemeColors>, lev
 
   for (const [id, colors] of Object.entries(themes)) {
     if (!tokensEnabled(colors)) continue
-    const issues = checkTokenContrast(generateTokens(colors, level), level)
-    const boldIssues = checkTokenContrast(generateBoldSurface(colors, level)?.tokens ?? [], level)
-    if (issues.length) messages.push(describeIssues(id, 'The semantic tokens', issues, level))
-    if (boldIssues.length) messages.push(describeIssues(id, 'The bold surface tokens', boldIssues, level))
+    const own = levelOf(colors, level)
+    const issues = checkTokenContrast(generateTokens(colors, own), own)
+    const boldIssues = checkTokenContrast(generateBoldSurface(colors, own)?.tokens ?? [], own)
+    if (issues.length) messages.push(describeIssues(id, 'The semantic tokens', issues, own))
+    if (boldIssues.length) messages.push(describeIssues(id, 'The bold surface tokens', boldIssues, own))
   }
 
   return messages

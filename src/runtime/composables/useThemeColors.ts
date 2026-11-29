@@ -22,6 +22,7 @@ export const useThemeColors = (
         name: translate(group.translations, value),
         icon: resolveThemeIcon(group.icon, iconFormat),
         custom: group.custom === true,
+        accessibility: group.accessibility === true,
       }))
 
     // "Automatic" picks a seasonal theme by date; with none available it
@@ -34,6 +35,7 @@ export const useThemeColors = (
         name: translate(systemTheme.translations, 'Automatic'),
         icon: resolveThemeIcon(systemTheme.icon, iconFormat),
         custom: false,
+        accessibility: false,
       })
     }
 

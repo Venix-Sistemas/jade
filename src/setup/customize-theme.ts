@@ -45,6 +45,7 @@ export function customizeTheme(baseTheme: ThemeConfig, options: ModuleOptions): 
       defaultTheme: colorOption.defaultColor || customized.colors.defaultColor,
       colorThemes: colorOption.themes,
       seasonal: colorOption.seasonal,
+      accessibility: colorOption.accessibility,
     })
     customized.colors = { ...resolved.colors, enabled: customized.colors.enabled }
     if (colorOption.contrast !== undefined) customized.colors.contrast = colorOption.contrast

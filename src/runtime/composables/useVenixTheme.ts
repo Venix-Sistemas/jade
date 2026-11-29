@@ -67,6 +67,10 @@ function createThemeCore() {
 
   const initialSelection = readCookieSelection()
   const preference = useState<string>('venix-theme-preference', () => initialSelection.theme)
+  // Whether the visitor picked the theme. Until then it is the default, or the
+  // contrast theme their system asks for, and it isn't saved.
+  const themeChosen = useState<boolean>('venix-theme-chosen', () => !!cookies.preferenceCookie.value)
+  const chosenPreference = (name: string = preference.value): string | null => themeChosen.value ? name : null
   const modePreference = useState<ThemeModePreference>('venix-theme-mode', () => initialSelection.mode)
 
   const currentSelection = (): ThemeSelection => ({ theme: preference.value, mode: modePreference.value })
@@ -225,7 +229,7 @@ function createThemeCore() {
     hasConsent.value = hasCookieConsent()
 
     if (cookies.canPersist()) {
-      cookies.persistIfConsented(preference.value, modePreference.value, getResolvedTheme())
+      cookies.persistIfConsented(chosenPreference(), modePreference.value, getResolvedTheme())
       persistToggles()
     }
     else {
@@ -245,9 +249,18 @@ function createThemeCore() {
     window.dispatchEvent(new Event(COOKIE_PREFERENCES_UPDATED_EVENT))
   }
 
+  // Picking the theme already in effect changes nothing the watcher would see,
+  // so a first choice of it is saved here.
+  const pickTheme = (name: string) => {
+    const firstChoiceOfCurrent = !themeChosen.value && preference.value === name
+    themeChosen.value = true
+    preference.value = name
+    if (firstChoiceOfCurrent) cookies.persistIfConsented(name, modePreference.value, getResolvedTheme())
+  }
+
   /** Picks the theme (`'system'` = by date), keeping the current mode. */
   const setTheme = (name: ThemeName) => {
-    if (name === SYSTEM_THEME || isSelectableGroup(theme.colors, name)) preference.value = name
+    if (name === SYSTEM_THEME || isSelectableGroup(theme.colors, name)) pickTheme(name)
     else warnUnknownTheme('theme.set', name)
   }
 
@@ -292,19 +305,19 @@ function createThemeCore() {
     }
 
     if (forceTheme === SYSTEM_THEME) {
-      preference.value = SYSTEM_THEME
+      pickTheme(SYSTEM_THEME)
       modePreference.value = 'system'
       return
     }
 
     if (isSelectableGroup(theme.colors, forceTheme)) {
-      preference.value = forceTheme
+      pickTheme(forceTheme)
       return
     }
 
     const owner = findVariantOwner(theme.colors, forceTheme)
     if (owner) {
-      preference.value = owner.theme
+      pickTheme(owner.theme)
       modePreference.value = owner.mode
     }
     else {
@@ -346,6 +359,8 @@ function createThemeCore() {
     locale,
     colors,
     preference,
+    themeChosen,
+    chosenPreference,
     modePreference,
     environmentVersion,
     readCookieSelection,
@@ -405,7 +420,7 @@ function readDocumentCookie(name: string): string | undefined {
  * aborting the first) and doubled every listener and cookie write.
  */
 function installThemeEffects(core: ThemeCore) {
-  const { themeConfig, shouldApplyColors, cookies, hasConsent, locale, preference, modePreference, environmentVersion, scrollbarEnabled, cursorEnabled, fontEnabled } = core
+  const { themeConfig, shouldApplyColors, cookies, hasConsent, locale, themeChosen, preference, modePreference, environmentVersion, scrollbarEnabled, cursorEnabled, fontEnabled } = core
 
   // `lang` needs to reflect the resolved locale (WCAG 3.1.1) — but only when
   // NOTHING ELSE already owns that attribute. Off by default because, if the
@@ -423,6 +438,20 @@ function installThemeEffects(core: ThemeCore) {
 
   // Set by `syncFromCookies` below, for the change it makes.
   let skipNextThemePersist = false
+  // Set around a change the system made: it isn't the visitor's choice.
+  let automaticChange = false
+
+  const getPrefersContrast = (): boolean => window.matchMedia('(prefers-contrast: more)').matches
+
+  /** While no theme was picked, follows the system's request for more contrast. */
+  const followContrast = () => {
+    if (themeChosen.value) return
+    const next = normalizeThemeSelection(undefined, modePreference.value, core.theme.colors, getPrefersContrast()).theme
+    if (next === preference.value) return
+    automaticChange = true
+    preference.value = next
+    automaticChange = false
+  }
 
   if (shouldApplyColors) {
     // `preference` (`useState`) can hydrate from a stale payload: on a page
@@ -432,6 +461,7 @@ function installThemeEffects(core: ThemeCore) {
     // choice. `useCookie`, unlike `useState`, always re-reads `document.cookie`
     // on the client (see Nuxt's `useCookie` internals) — it's never poisoned
     // by that stale payload, so it's the one to trust whenever the two disagree.
+    themeChosen.value = !!cookies.preferenceCookie.value
     if (cookies.preferenceCookie.value || cookies.modeCookie.value) {
       const fromCookies = core.readCookieSelection()
       if (fromCookies.theme !== preference.value) preference.value = fromCookies.theme
@@ -454,8 +484,14 @@ function installThemeEffects(core: ThemeCore) {
         skipNextThemePersist = false
         return
       }
-      cookies.persistIfConsented(selection.theme, selection.mode, core.getResolvedTheme(selection))
+      cookies.persistIfConsented(core.chosenPreference(selection.theme), selection.mode, core.getResolvedTheme(selection))
     })
+
+    // A theme assigned straight to `theme.preference` is a choice too.
+    // Synchronous, so it is known before the watcher above saves.
+    watch(preference, () => {
+      if (!automaticChange) themeChosen.value = true
+    }, { flush: 'sync' })
   }
 
   // Picks up choices saved by another tab or another site on the same host
@@ -471,12 +507,16 @@ function installThemeEffects(core: ThemeCore) {
       const themeRaw = readDocumentCookie(THEME_PREFERENCE_COOKIE)
       const modeRaw = readDocumentCookie(THEME_MODE_COOKIE)
       if (themeRaw !== undefined || modeRaw !== undefined) {
-        const fromCookies = normalizeThemeSelection(themeRaw, modeRaw, core.theme.colors)
+        const fromCookies = normalizeThemeSelection(themeRaw, modeRaw, core.theme.colors, getPrefersContrast())
         if (fromCookies.theme !== preference.value || fromCookies.mode !== modePreference.value) {
           skipNextThemePersist = true
+          automaticChange = true
           preference.value = fromCookies.theme
+          automaticChange = false
           modePreference.value = fromCookies.mode
         }
+        // Another tab's choice makes it a choice here too
+        if (themeRaw !== undefined) themeChosen.value = true
       }
     }
 
@@ -531,6 +571,10 @@ function installThemeEffects(core: ThemeCore) {
     })
 
     if (!shouldApplyColors) return
+
+    // After hydration, so the server's markup (which can't know) still matches
+    followContrast()
+    window.matchMedia('(prefers-contrast: more)').addEventListener('change', followContrast)
 
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
       environmentVersion.value++
@@ -635,7 +679,7 @@ export const useJade = () => {
       grant: () => core.setConsent(true),
       revoke: () => core.setConsent(false),
       enable: () => {
-        core.cookies.persistIfConsented(core.preference.value, core.modePreference.value, core.getResolvedTheme())
+        core.cookies.persistIfConsented(core.chosenPreference(), core.modePreference.value, core.getResolvedTheme())
         core.persistToggles()
       },
       disable: core.cookies.disablePersistence,

@@ -349,6 +349,211 @@
                     "background2": "#FBEBDD",
                     "background3": "#F3DCC8"
                 }
+            },
+            "highContrast": {
+                "tokens": {
+                    "border": "neutral-11",
+                    "border-strong": "neutral-12"
+                },
+                "accessibility": true,
+                "prefersContrast": true,
+                "contrast": "AAA",
+                "translations": {
+                    "pt-BR": "Alto contraste",
+                    "en-US": "High contrast"
+                },
+                "icon": {
+                    "emote": "🔲",
+                    "css": "mdi:contrast-circle"
+                },
+                "dark": {
+                    "menu": "plain",
+                    "neutralTint": false,
+                    "primary": "#FFD600",
+                    "secondary": "#00E5FF",
+                    "accent": "#FF9DFF",
+                    "error": "#FF8A80",
+                    "info": "#82CFFF",
+                    "success": "#5CF28A",
+                    "warning": "#FFB000",
+                    "background": "#000000",
+                    "background2": "#0F0F0F",
+                    "background3": "#1C1C1C"
+                },
+                "light": {
+                    "menu": "plain",
+                    "neutralTint": false,
+                    "primary": "#00248F",
+                    "secondary": "#5B007A",
+                    "accent": "#00473D",
+                    "error": "#8E0000",
+                    "info": "#003F7D",
+                    "success": "#004A1B",
+                    "warning": "#5C3A00",
+                    "background": "#FFFFFF",
+                    "background2": "#F4F4F4",
+                    "background3": "#E9E9E9"
+                }
+            },
+            "protanopia": {
+                "tokens": true,
+                "accessibility": true,
+                "translations": {
+                    "pt-BR": "Protanopia",
+                    "en-US": "Protanopia"
+                },
+                "icon": {
+                    "emote": "👁️",
+                    "css": "mdi:alpha-p-circle-outline"
+                },
+                "dark": {
+                    "menu": "soft",
+                    "neutralTint": false,
+                    "primary": "#4C9AFF",
+                    "secondary": "#FFB000",
+                    "accent": "#C9A7FF",
+                    "error": "#C7380B",
+                    "info": "#FFF1FF",
+                    "success": "#5A93F2",
+                    "warning": "#D8AC21",
+                    "background": "#0C0C0C",
+                    "background2": "#191919",
+                    "background3": "#282828"
+                },
+                "light": {
+                    "menu": "soft",
+                    "neutralTint": false,
+                    "primary": "#0B5CAD",
+                    "secondary": "#8A5A00",
+                    "accent": "#5B3FA8",
+                    "error": "#983603",
+                    "info": "#360B3E",
+                    "success": "#3B74C6",
+                    "warning": "#9E8D0D",
+                    "background": "#FAFAFA",
+                    "background2": "#F0F0F0",
+                    "background3": "#E6E6E6"
+                }
+            },
+            "deuteranopia": {
+                "tokens": true,
+                "accessibility": true,
+                "translations": {
+                    "pt-BR": "Deuteranopia",
+                    "en-US": "Deuteranopia"
+                },
+                "icon": {
+                    "emote": "👁️",
+                    "css": "mdi:alpha-d-circle-outline"
+                },
+                "dark": {
+                    "menu": "soft",
+                    "neutralTint": false,
+                    "primary": "#4C9AFF",
+                    "secondary": "#FFB000",
+                    "accent": "#C9A7FF",
+                    "error": "#C94100",
+                    "info": "#C2B6FC",
+                    "success": "#206FD7",
+                    "warning": "#FEEA4E",
+                    "background": "#0C0C0C",
+                    "background2": "#191919",
+                    "background3": "#282828"
+                },
+                "light": {
+                    "menu": "soft",
+                    "neutralTint": false,
+                    "primary": "#0B5CAD",
+                    "secondary": "#8A5A00",
+                    "accent": "#5B3FA8",
+                    "error": "#7A2D00",
+                    "info": "#24144C",
+                    "success": "#2986E2",
+                    "warning": "#B08600",
+                    "background": "#FAFAFA",
+                    "background2": "#F0F0F0",
+                    "background3": "#E6E6E6"
+                }
+            },
+            "tritanopia": {
+                "tokens": true,
+                "accessibility": true,
+                "translations": {
+                    "pt-BR": "Tritanopia",
+                    "en-US": "Tritanopia"
+                },
+                "icon": {
+                    "emote": "👁️",
+                    "css": "mdi:alpha-t-circle-outline"
+                },
+                "dark": {
+                    "menu": "soft",
+                    "neutralTint": false,
+                    "primary": "#3FD0C9",
+                    "secondary": "#FF8FA3",
+                    "accent": "#C4C4C4",
+                    "error": "#D5240B",
+                    "info": "#667A80",
+                    "success": "#61FDD2",
+                    "warning": "#FDA6E4",
+                    "background": "#0C0C0C",
+                    "background2": "#191919",
+                    "background3": "#282828"
+                },
+                "light": {
+                    "menu": "soft",
+                    "neutralTint": false,
+                    "primary": "#00706B",
+                    "secondary": "#A8224A",
+                    "accent": "#4A4A4A",
+                    "error": "#E95F61",
+                    "info": "#15252C",
+                    "success": "#159696",
+                    "warning": "#851253",
+                    "background": "#FAFAFA",
+                    "background2": "#F0F0F0",
+                    "background3": "#E6E6E6"
+                }
+            },
+            "achromatopsia": {
+                "tokens": true,
+                "accessibility": true,
+                "translations": {
+                    "pt-BR": "Acromatopsia",
+                    "en-US": "Achromatopsia"
+                },
+                "icon": {
+                    "emote": "👁️",
+                    "css": "mdi:alpha-a-circle-outline"
+                },
+                "dark": {
+                    "menu": "soft",
+                    "neutralTint": false,
+                    "primary": "#EDEDED",
+                    "secondary": "#A3A3A3",
+                    "accent": "#D4D4D4",
+                    "error": "#F7F7F7",
+                    "info": "#737373",
+                    "success": "#9D9D9D",
+                    "warning": "#C9C9C9",
+                    "background": "#0C0C0C",
+                    "background2": "#191919",
+                    "background3": "#282828"
+                },
+                "light": {
+                    "menu": "soft",
+                    "neutralTint": false,
+                    "primary": "#171717",
+                    "secondary": "#525252",
+                    "accent": "#404040",
+                    "error": "#222222",
+                    "info": "#8B8B8B",
+                    "success": "#656565",
+                    "warning": "#424242",
+                    "background": "#FAFAFA",
+                    "background2": "#F0F0F0",
+                    "background3": "#E6E6E6"
+                }
             }
         }
     },

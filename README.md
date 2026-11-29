@@ -87,7 +87,7 @@ See [Modules](#modules) for what each one does.
 
 ### 2. Add the theme switcher
 
-`<JadeThemeSwitcher>` is an auto-imported dropdown with a **Mode** section (Automatic, Dark, Light) and a **Theme** section (Automatic, Venix, Neutral and the seasonal themes), followed, below a divider, by the themes your project adds itself. It has no dependency on Vuetify or any other UI kit:
+`<JadeThemeSwitcher>` is an auto-imported dropdown with a **Mode** section (Automatic, Dark, Light) and a **Theme** section (Automatic, Venix, Neutral and the seasonal themes, with the [accessibility themes](#accessibility-themes) on a screen of their own), followed, below a divider, by the themes your project adds itself. It has no dependency on Vuetify or any other UI kit:
 
 <p align="center">
   <picture>
@@ -180,6 +180,7 @@ Every theme has a light and a dark palette, exposed as CSS variables (`--jade-pr
 | `iconFormat`     | `'emote' \| 'css' \| 'svg'` | `'svg'`  | Preferred theme icon variant — see [Theme icons](#theme-icons) |
 | `requireConsent` | `boolean`                   | `true`   | Only save the chosen theme after cookie consent — see [Saving preferences](#saving-preferences-cookie-consent) |
 | `seasonal`       | `boolean`                   | `true`   | Seasonal themes — `false` removes them entirely, see [Seasonal themes](#seasonal-themes) |
+| `accessibility`  | `boolean`                   | `true`   | Accessibility themes — `false` removes them entirely, see [Accessibility themes](#accessibility-themes) |
 | `allowVenixOverride` | `boolean`               | `false`  | Override the colors of the Venix brand theme without the build warning — see [Themes](#themes) |
 | `contrast`       | `'AA' \| 'AAA' \| false`    | `'AA'`   | Experimental. Contrast the [semantic tokens](#semantic-tokens-experimental) aim for, and what the build warns about; `false` skips the warning |
 | `highContrast`   | `boolean`                   | `false`  | Experimental. Also write the AAA token values (text 7:1) inside `@media (prefers-contrast: more)`, so visitors who ask their system for more contrast get them with no setting on the site — see [Contrast](#semantic-tokens-experimental) |
@@ -246,6 +247,25 @@ A seasonal theme with a single variant only takes over automatically when the mo
 To turn seasonal themes off, set `color.seasonal: false`. All of them, built-in and custom, are removed: they get no CSS, aren't listed in pickers and never take over by date. "Automatic" then always means the base theme, so it's left out of the theme list too.
 
 The built-in Carnival theme uses `easter-65` to `easter-46`: 20 days, from the pre-Carnival weeks up to Ash Wednesday. Easter uses `easter-7` to `easter+1`: from Palm Sunday to Easter Monday.
+
+### Accessibility themes
+
+Built in, each in light and dark, listed in the switcher under **Accessibility themes**:
+
+| Theme            | Name            | What changes |
+| ---------------- | --------------- | ------------ |
+| `highContrast`   | High contrast   | Pure black or white page, visible outlines, and tokens at WCAG AAA (text 7:1) whatever `color.contrast` says |
+| `protanopia`     | Protanopia      | Status colors on the blue–yellow axis, set apart by lightness too |
+| `deuteranopia`   | Deuteranopia    | The same idea, tuned for deuteranopia |
+| `tritanopia`     | Tritanopia      | Status colors on the red–teal axis, set apart by lightness too |
+| `achromatopsia`  | Achromatopsia   | No hue at all: the statuses differ by lightness only |
+
+- **Automatic high contrast.** A visitor who never picked a theme and whose system asks for more contrast (`prefers-contrast: more`) gets High contrast, from the first paint. It isn't saved as their choice: turn the system setting off and the default theme returns. Once they pick a theme, it stays.
+- **A chosen theme stays.** Seasonal themes only replace the base theme while the theme is Automatic, so they never replace an accessibility theme someone picked.
+- **Color is never enough.** Keep an icon or text next to every status (WCAG 1.4.1), above all for achromatopsia, where four lightness steps are all that is left. Only what uses the theme's variables follows these themes: colors written into your own CSS don't change. The palettes are checked with a color vision simulation, which doesn't replace testing with people.
+- **The switcher** keeps its own neutral colors, and the custom font and cursor stay as the visitor set them, in the switcher's settings.
+
+Add your own with `accessibility: true`; `contrast: 'AAA'` places its tokens at 7:1, and `prefersContrast: true` makes it the automatic one (the first theme marked wins, so set `highContrast: { prefersContrast: false }` to replace it). `color.accessibility: false` removes all of them.
 
 ### Semantic tokens (experimental)
 
@@ -453,7 +473,7 @@ The tokens are generated at build time with [Adobe Leonardo](https://github.com/
 
 #### Built-in themes and `experimental`
 
-Venix, Neutral and the four seasonal themes ship with `tokens: true`, **next to** the old model: `--jade-primary`, `--jade-background2`… keep the values they had (the light Venix red is the one change: `#d80000`, so the text on it is white). Their light variants are bold, as any light variant is by default: the page keeps its `background`, cards, borders and text take the hue of the theme's `primary`, and elements with `data-jade-surface="bold"` are painted in it. The dark Venix has vivid neutrals (`neutralTint: 'vivid'`): cards, borders and text take its red over the gray page; the dark seasonal themes keep the hue of their own `background`. Set `surfaces: 'soft'` on a theme to give its light variant the subtle tint too, or `surfaces: 'bold'` to make the dark one bold. Neutral keeps plain grays in both modes (`neutralTint: false`), with a `'soft'` side menu.
+Venix, Neutral, the four seasonal themes and the accessibility themes ship with `tokens: true`, **next to** the old model: `--jade-primary`, `--jade-background2`… keep the values they had (the light Venix red is the one change: `#d80000`, so the text on it is white). Their light variants (the accessibility themes aside) are bold, as any light variant is by default: the page keeps its `background`, cards, borders and text take the hue of the theme's `primary`, and elements with `data-jade-surface="bold"` are painted in it. The dark Venix has vivid neutrals (`neutralTint: 'vivid'`): cards, borders and text take its red over the gray page; the dark seasonal themes keep the hue of their own `background`. Set `surfaces: 'soft'` on a theme to give its light variant the subtle tint too, or `surfaces: 'bold'` to make the dark one bold. Neutral keeps plain grays in both modes (`neutralTint: false`), with a `'soft'` side menu. The accessibility themes have no bold areas, which would blur the difference between their status colors.
 
 Two things are left as they were for projects that already exist:
 
@@ -850,7 +870,7 @@ These cookies remember the visitor's choices between visits, for a year:
 
 | Cookie                   | Stores                                                                                                  |
 | ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `venix-theme-preference` | The chosen theme (`'system'`, `'venix'`, a custom theme…)                                               |
+| `venix-theme-preference` | The theme the visitor picked (`'system'`, `'venix'`, a custom theme…); not written until they pick one |
 | `venix-theme-mode`       | The chosen mode (`'system'`, `'light'`, `'dark'`)                                                        |
 | `venix-theme-resolved`   | The variant last applied (e.g. `'natal-light'`) — lets SSR guess light or dark when the mode is `'system'` |
 | `venix-scrollbar`, `venix-cursor`, `venix-font` | `'off'` when the visitor turned the custom scrollbar, cursor or font off, `'on'` otherwise |

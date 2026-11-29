@@ -4,7 +4,7 @@ import { COLOR_PROPERTIES, THEME_MODES } from '../constants'
 import { tokensEnabled } from '../token-names'
 import { toneBackground } from './background-tone'
 
-const META_PROPERTIES = ['seasonal', 'dateRange', 'translations', 'icon', 'tokens', 'neutralTint', 'surfaces', 'borders', 'menu', 'backgroundTone'] as const
+const META_PROPERTIES = ['seasonal', 'accessibility', 'prefersContrast', 'contrast', 'dateRange', 'translations', 'icon', 'tokens', 'neutralTint', 'surfaces', 'borders', 'menu', 'backgroundTone'] as const
 
 /** Grouped format: at least one `light`/`dark` variant object. */
 export function isThemeDefinition(entry: Partial<ThemeEntry> | undefined): entry is ThemeDefinition {
@@ -47,7 +47,7 @@ function pickPalette(entry: Partial<ThemeEntry> | ThemeVariant): ThemePalette {
  * without `tokens`, since `experimental` turns them on later. A variant that
  * sets none of these stays as it was.
  */
-function tokensFlag(entry: Partial<ThemeEntry>, variant?: ThemeVariant): { tokens?: boolean | Record<string, string>, neutralTint?: boolean | 'vivid', surfaces?: ThemeSurfaces, borders?: ThemeBorders, menu?: ThemeMenu } {
+function tokensFlag(entry: Partial<ThemeEntry>, variant?: ThemeVariant): { tokens?: boolean | Record<string, string>, neutralTint?: boolean | 'vivid', surfaces?: ThemeSurfaces, borders?: ThemeBorders, menu?: ThemeMenu, contrast?: 'AAA' } {
   if (entry.tokens === false) return { tokens: false }
   const {
     neutralTint = (entry as ThemeColors).neutralTint,
@@ -56,6 +56,7 @@ function tokensFlag(entry: Partial<ThemeEntry>, variant?: ThemeVariant): { token
     menu = (entry as ThemeColors).menu,
   } = variant ?? {}
   const choices = {
+    ...((entry as ThemeColors).contrast === 'AAA' ? { contrast: 'AAA' as const } : {}),
     ...(typeof neutralTint === 'boolean' || neutralTint === 'vivid' ? { neutralTint } : {}),
     ...(surfaces === 'soft' || surfaces === 'vivid' || surfaces === 'bold' ? { surfaces } : {}),
     ...(borders === 'soft' || borders === 'default' ? { borders } : {}),

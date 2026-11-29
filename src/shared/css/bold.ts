@@ -8,7 +8,7 @@ import type { RoleScale } from '../utils/scale'
 import { vuetify0Vars } from './vuetify0'
 import { themeSelector } from './selector'
 import type { LabSelector } from './selector'
-import { NEUTRAL_TOKENS, ROLE_TOKENS, TOKEN_ROLES as ROLES, roleTokenName, surfacesOf, tokensEnabled } from '../token-names'
+import { NEUTRAL_TOKENS, ROLE_TOKENS, TOKEN_ROLES as ROLES, levelOf, roleTokenName, surfacesOf, tokensEnabled } from '../token-names'
 
 /**
  * The `bold` surfaces of a theme variant (`surfaces: 'bold'`, the default of a
@@ -131,7 +131,8 @@ const boldCache = new Map<string, BoldSurface | null>()
  * `surfaces` aren't `'bold'` (see `surfacesOf`), or it has no seed to build the
  * surface from.
  */
-export function generateBoldSurface(colors: ThemeColors, level: ContrastLevel = 'AA'): BoldSurface | null {
+export function generateBoldSurface(colors: ThemeColors, requested: ContrastLevel = 'AA'): BoldSurface | null {
+  const level = levelOf(colors, requested)
   if (surfacesOf(colors) !== 'bold' || !tokensEnabled(colors)) return null
   const key = JSON.stringify([colors.dark === true, ROLES.map(role => colors[role]), level, colors.borders])
   if (!boldCache.has(key)) boldCache.set(key, buildBoldSurface(colors, level))

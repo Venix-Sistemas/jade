@@ -11,6 +11,8 @@ export interface VenixRuntimeThemeConfig {
   colorThemes?: Record<string, Partial<ThemeEntry>>
   /** `false` drops every seasonal theme (built-in and custom). Default: `true`. */
   seasonal?: boolean
+  /** `false` drops every accessibility theme (built-in and custom). Default: `true`. */
+  accessibility?: boolean
 }
 
 /** `theme.json` as authored: `colors.themes` holds config entries, not resolved variants. */
@@ -83,9 +85,11 @@ function resolveTheme(runtimeThemeConfig?: VenixRuntimeThemeConfig): ResolvedThe
   // `color.seasonal: false`: seasonal themes are removed before anything
   // else sees them, so they get no CSS, no Vuetify theme, no entry in the
   // pickers and never take over by date.
-  const entries = runtimeThemeConfig?.seasonal === false
-    ? Object.fromEntries(Object.entries(merged).filter(([, entry]) => entry.seasonal !== true))
-    : merged
+  // `color.accessibility: false` does the same with the accessibility themes.
+  const entries = Object.fromEntries(Object.entries(merged).filter(([, entry]) =>
+    !(runtimeThemeConfig?.seasonal === false && entry.seasonal === true)
+    && !(runtimeThemeConfig?.accessibility === false && entry.accessibility === true),
+  ))
   const { themes, groups } = normalizeColorThemes(entries)
 
   // Themes the project added (not overrides of built-in ones), so pickers

@@ -36,12 +36,12 @@ describe('initTheme × color.requireConsent', () => {
     expect(runInitTheme(true, false)).toEqual([])
   })
 
-  it('com consentimento, grava os três cookies', () => {
-    expect(runInitTheme(true, true)).toEqual(['venix-theme-resolved', 'venix-theme-preference', 'venix-theme-mode'])
+  it('com consentimento, grava a variante e o modo, não o tema que ninguém escolheu', () => {
+    expect(runInitTheme(true, true)).toEqual(['venix-theme-resolved', 'venix-theme-mode'])
   })
 
-  it('com requireConsent: false, grava os três cookies mesmo sem consentimento', () => {
-    expect(runInitTheme(false, false)).toEqual(['venix-theme-resolved', 'venix-theme-preference', 'venix-theme-mode'])
+  it('com requireConsent: false, grava mesmo sem consentimento', () => {
+    expect(runInitTheme(false, false)).toEqual(['venix-theme-resolved', 'venix-theme-mode'])
   })
 
   it('grava os cookies com a mesma validade de THEME_COOKIE_MAX_AGE, não como cookies de sessão', () => {

@@ -147,6 +147,7 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       iconFormat: 'svg',
       requireConsent: true,
       seasonal: true,
+      accessibility: true,
       allowVenixOverride: false,
       contrast: 'AA',
       themeColorMeta: false,
@@ -173,6 +174,7 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         defaultTheme: colorOptions.defaultColor,
         colorThemes: colorOptions.themes,
         seasonal: colorOptions.seasonal,
+        accessibility: colorOptions.accessibility,
       }).colors
       const defaultColorMessage = findInvalidDefaultColor(resolvedColors)
       if (defaultColorMessage) useLogger('jade').warn(defaultColorMessage)
@@ -244,6 +246,7 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       iconFormat: iconOptions.enabled ? colorOptions.iconFormat : 'emote',
       requireConsent: colorOptions.requireConsent,
       seasonal: colorOptions.seasonal,
+      accessibility: colorOptions.accessibility,
       legacyNames,
       ...(themeColorMeta && { themeColorMeta }),
       ...(lab && { lab }),

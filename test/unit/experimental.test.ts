@@ -15,13 +15,13 @@ const customize = (options: ModuleOptions = {}) => customizeTheme(base, options)
 const tokenIds = (theme: ReturnType<typeof customizeTheme>) =>
   Object.entries(theme.colors.themes).filter(([, colors]) => colors.tokens !== undefined && colors.tokens !== false).map(([id]) => id)
 
-const BUILT_IN = ['light', 'dark', 'neutral-light', 'neutral-dark', 'carnaval-light', 'carnaval', 'pascoa-light', 'pascoa-dark', 'natal-light', 'natal', 'halloween-light', 'halloween']
+const BUILT_IN = [...['highContrast', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia'].flatMap(name => [`${name}-light`, `${name}-dark`]), 'light', 'dark', 'neutral-light', 'neutral-dark', 'carnaval-light', 'carnaval', 'pascoa-light', 'pascoa-dark', 'natal-light', 'natal', 'halloween-light', 'halloween']
 const OWN = { light: { primary: '#1D4ED8', background: '#FFFFFF' } }
 
 describe('tokens nos temas embutidos', () => {
   const theme = customize()
 
-  it('deve ligar os tokens nas doze variantes dos seis temas', () => {
+  it('deve ligar os tokens em todas as variantes dos temas embutidos', () => {
     expect(tokenIds(theme).sort()).toEqual([...BUILT_IN].sort())
   })
 
@@ -65,7 +65,8 @@ describe('tokens nos temas embutidos', () => {
 
   it('deve dar o escopo bold às variantes claras e não às escuras', () => {
     const scopes = [...processTheme(theme).matchAll(/:root\[data-jade-theme='([^']+)'\] \[data-jade-surface='bold'\] \{/g)].map(match => match[1])
-    expect(scopes.sort()).toEqual(BUILT_IN.filter(id => theme.colors.themes[id]!.dark === false).sort())
+    // as de acessibilidade ficam sem o painel na cor da marca, que apagaria a diferença entre os estados
+    expect(scopes.sort()).toEqual(BUILT_IN.filter(id => theme.colors.themes[id]!.dark === false && !/^(?:highContrast|protanopia|deuteranopia|tritanopia|achromatopsia)-/.test(id)).sort())
   })
 
   it('não deve alterar o tema base nem a cópia de outra chamada', () => {

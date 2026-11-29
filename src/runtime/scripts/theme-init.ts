@@ -113,7 +113,11 @@ export default function initTheme(
   const systemPrefersDark = typeof window.matchMedia === 'function'
     && window.matchMedia('(prefers-color-scheme: dark)').matches
 
-  const selection = resolver.normalizeThemeSelection(preference, modePreference, colors)
+  // For a visitor who never picked a theme (see `normalizeThemeSelection`)
+  const systemPrefersContrast = typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-contrast: more)').matches
+
+  const selection = resolver.normalizeThemeSelection(preference, modePreference, colors, systemPrefersContrast)
 
   // Always recomputed, never taken from the resolved cookie: with theme or
   // mode 'system' that cookie can be from another season or from before the
@@ -152,10 +156,8 @@ export default function initTheme(
     setCookieIfConsented(cookies.resolved, theme)
   }
 
-  if (!preference) {
-    setCookieIfConsented(cookies.preference, selection.theme)
-  }
-
+  // The theme cookie is left to the page: it is only written for a theme the
+  // visitor picked, so the automatic one never counts as a choice.
   if (!modePreference) {
     setCookieIfConsented(cookies.mode, selection.mode)
   }
@@ -186,7 +188,7 @@ export function createInitThemeOptions(requireConsent: boolean, themeColor: stri
 /**
  * Only what the script's theme resolution reads, so the HTML doesn't carry
  * every color, translation and icon of every theme on each response: the
- * name, variants, `seasonal` and `dateRange` of each group, and per variant
+ * name, variants, `seasonal`, `dateRange` and accessibility flags of each group, and per variant
  * whether it is a color theme (`isColorTheme` looks at `primary` and
  * `background`). `defaultColor` stays as is.
  */
@@ -202,8 +204,8 @@ export function toInitThemeData(themeData: ResolvedTheme, themeColor: string | n
   }
 
   const slimGroups: ResolvedTheme['colors']['groups'] = {}
-  for (const [name, { variants, seasonal, dateRange }] of Object.entries(groups)) {
-    slimGroups[name] = { variants, ...(seasonal !== undefined && { seasonal }), ...(dateRange && { dateRange }) }
+  for (const [name, { variants, seasonal, dateRange, accessibility, prefersContrast }] of Object.entries(groups)) {
+    slimGroups[name] = { variants, ...(seasonal !== undefined && { seasonal }), ...(dateRange && { dateRange }), ...(accessibility && { accessibility }), ...(prefersContrast && { prefersContrast }) }
   }
 
   return { colors: { themes: slimThemes, groups: slimGroups, defaultColor } } as ResolvedTheme

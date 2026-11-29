@@ -45,7 +45,7 @@ function runInitTheme(cookie: string, prefersDark: boolean): string | null {
   }
 
   vi.stubGlobal('document', { cookie, documentElement })
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: prefersDark }) })
+  vi.stubGlobal('window', { matchMedia: (query: string) => ({ matches: query.includes('contrast') ? false : prefersDark }) })
 
   // O script serializado, como o navegador recebe no <head>
   new Function(renderInitThemeScript(theme, createInitThemeOptions(true)))()

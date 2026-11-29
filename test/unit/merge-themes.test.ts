@@ -92,7 +92,7 @@ describe('normalizeColorThemes', () => {
   })
 
   it('gives every built-in theme both a light and a dark variant', () => {
-    for (const name of ['venix', 'neutral', 'carnaval', 'pascoa', 'natal', 'halloween']) {
+    for (const name of ['venix', 'neutral', 'carnaval', 'pascoa', 'natal', 'halloween', 'highContrast', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia']) {
       expect(base.colors.groups[name]?.variants.light, name).toBeTruthy()
       expect(base.colors.groups[name]?.variants.dark, name).toBeTruthy()
     }
@@ -203,7 +203,7 @@ describe('buildResolvedTheme with `colorThemes` overrides', () => {
 })
 
 describe('color.seasonal: false', () => {
-  const noSeasonal = buildResolvedTheme({ seasonal: false, colorThemes: { feriado: { seasonal: true, dateRange: { start: '01-01', end: '12-31' }, dark: { primary: '#000001' } } } })
+  const noSeasonal = buildResolvedTheme({ seasonal: false, accessibility: false, colorThemes: { feriado: { seasonal: true, dateRange: { start: '01-01', end: '12-31' }, dark: { primary: '#000001' } } } })
 
   it('removes every seasonal theme, built-in and custom, with its variants', () => {
     expect(Object.keys(noSeasonal.colors.groups)).toEqual(['system', 'venix', 'neutral'])
@@ -211,8 +211,8 @@ describe('color.seasonal: false', () => {
   })
 
   it('matches the build-time result, so no CSS or Vuetify theme is generated for them', () => {
-    const buildTime = customizeTheme(loadTheme(), { color: { seasonal: false } })
-    expect(buildTime.colors.groups).toEqual(buildResolvedTheme({ seasonal: false }).colors.groups)
+    const buildTime = customizeTheme(loadTheme(), { color: { seasonal: false, accessibility: false } })
+    expect(buildTime.colors.groups).toEqual(buildResolvedTheme({ seasonal: false, accessibility: false }).colors.groups)
   })
 
   it('leaves "Automatic" out of the theme list', () => {
@@ -227,8 +227,8 @@ describe('useVenixTheme().themes / modes', () => {
   it('lists the themes, "Automático" first, without separate light/dark entries', () => {
     const { themes } = useThemeColors(buildResolvedTheme({ colorThemes: overrides }), translate)
 
-    expect(themes.value.map(t => t.value)).toEqual(['system', 'venix', 'neutral', 'carnaval', 'pascoa', 'natal', 'halloween'])
-    expect(themes.value.map(t => t.name)).toEqual(['Automático', 'Venix', 'Neutro', 'Carnaval', 'Páscoa', 'Natal', 'Dia das Bruxas'])
+    expect(themes.value.map(t => t.value)).toEqual(['system', 'venix', 'neutral', 'carnaval', 'pascoa', 'natal', 'halloween', 'highContrast', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia'])
+    expect(themes.value.map(t => t.name)).toEqual(['Automático', 'Venix', 'Neutro', 'Carnaval', 'Páscoa', 'Natal', 'Dia das Bruxas', 'Alto contraste', 'Protanopia', 'Deuteranopia', 'Tritanopia', 'Acromatopsia'])
     expect(themes.value.every(t => !!t.icon)).toBe(true)
   })
 

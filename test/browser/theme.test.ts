@@ -225,6 +225,60 @@ describe('theme in a browser', async () => {
     })
   })
 
+  describe('alto contraste automático', () => {
+    const preference = async (context: BrowserContext) => (await context.cookies()).find(cookie => cookie.name === COOKIE.preference)?.value
+
+    it('deve seguir o pedido do sistema para quem nunca escolheu, sem salvar como escolha', async () => {
+      const context = await newContext({ colorScheme: 'dark', contrast: 'more' })
+      await grantConsent(context)
+      const page = await context.newPage()
+      await page.goto('/')
+      await page.waitForLoadState('networkidle')
+      expect(await dataTheme(page)).toBe('highContrast-dark')
+      await expect.poll(() => state(page)).toContain('highContrast-dark')
+
+      // Mudar só o modo não é escolher um tema
+      await pickMode(page, 'Light')
+      await page.waitForFunction(() => document.documentElement.dataset.theme === 'highContrast-light')
+      expect(await preference(context)).toBeUndefined()
+
+      await page.emulateMedia({ contrast: 'no-preference' })
+      await page.waitForFunction(() => document.documentElement.dataset.theme === 'light')
+      expect(await preference(context)).toBeUndefined()
+    })
+
+    it('deve manter o tema escolhido na tela de acessibilidade, mesmo com o sistema pedindo contraste', async () => {
+      const context = await newContext({ colorScheme: 'dark', contrast: 'more' })
+      await grantConsent(context)
+      const page = await context.newPage()
+      await page.goto('/')
+      await page.waitForLoadState('networkidle')
+
+      await openMenu(page)
+      await page.getByRole('menuitem', { name: 'Accessibility themes' }).click()
+      await page.getByRole('menuitemradio', { name: 'Tritanopia' }).click()
+      await page.waitForFunction(() => document.documentElement.dataset.theme === 'tritanopia-dark')
+      await expect.poll(() => preference(context)).toBe('tritanopia')
+
+      await page.reload()
+      await page.waitForLoadState('networkidle')
+      expect(await dataTheme(page)).toBe('tritanopia-dark')
+    })
+
+    it('deve salvar a escolha do tema que já estava valendo sozinho', async () => {
+      const context = await newContext({ colorScheme: 'dark', contrast: 'more' })
+      await grantConsent(context)
+      const page = await context.newPage()
+      await page.goto('/')
+      await page.waitForLoadState('networkidle')
+
+      await openMenu(page)
+      await page.getByRole('menuitem', { name: 'Accessibility themes' }).click()
+      await page.getByRole('menuitemradio', { name: 'High contrast' }).click()
+      await expect.poll(() => preference(context)).toBe('highContrast')
+    })
+  })
+
   describe('duas abas', () => {
     it('deve levar a escolha de uma aba à outra', async () => {
       const context = await newContext({ colorScheme: 'light' })

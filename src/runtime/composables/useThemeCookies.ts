@@ -46,7 +46,9 @@ export const useThemeCookies = (options: UseThemeCookiesOptions = {}) => {
   // `persistence.enable()`. Without consent (and `requireConsent` on), the
   // theme still applies for this visit, it just isn't remembered — easy to
   // miss in an app that never wired up a consent banner, hence the warning.
-  const persistIfConsented = (preference: string, mode: string, resolved: string) => {
+  // `preference` is `null` while the visitor hasn't picked a theme: the one in
+  // effect is automatic, and saving it would turn it into their choice.
+  const persistIfConsented = (preference: string | null, mode: string, resolved: string) => {
     if (!canPersist()) {
       if (import.meta.dev && import.meta.client && !warnedMissingConsent) {
         warnedMissingConsent = true
@@ -59,7 +61,7 @@ export const useThemeCookies = (options: UseThemeCookiesOptions = {}) => {
       return
     }
 
-    preferenceCookie.value = preference
+    if (preference !== null) preferenceCookie.value = preference
     modeCookie.value = mode
     resolvedCookie.value = resolved
   }

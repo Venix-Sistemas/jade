@@ -107,6 +107,11 @@ export function surfacesOf(entry: { dark?: boolean, neutralTint?: boolean | 'viv
   return entry.dark === false && entry.neutralTint === undefined ? 'bold' : undefined
 }
 
+/** The contrast level of a variant's tokens: its own `contrast: 'AAA'`, else the project's. */
+export function levelOf<Level extends 'AA' | 'AAA'>(colors: { contrast?: 'AAA' }, level: Level): Level | 'AAA' {
+  return colors.contrast ?? level
+}
+
 /**
  * How the neutral tokens are tinted: `true` leans slightly toward the primary's
  * hue, `false` is plain gray, `'vivid'` takes the hue at a clearly visible

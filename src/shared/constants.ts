@@ -115,6 +115,8 @@ export const THEME_MODES = ['light', 'dark'] as const
 export const SWITCHER_ICONS = {
   settings: { emote: '⚙️', css: 'mdi:cog-outline', svg: 'line-md:cog' },
   back: { emote: '⬅️', css: 'mdi:arrow-left', svg: 'line-md:arrow-left' },
+  accessibility: { emote: '♿', css: 'mdi:human' },
+  forward: { emote: '▶️', css: 'mdi:chevron-right' },
   customize: { emote: '✏️', css: 'mdi:pencil-outline', svg: 'line-md:pencil' },
   save: { emote: '💾', css: 'mdi:content-save-outline' },
   scrollbar: { emote: '↕️', css: 'mdi:mouse-scroll-wheel' },
@@ -148,6 +150,9 @@ export const NON_COLOR_PROPERTIES = [
   'dark',
   'light',
   'seasonal',
+  'accessibility',
+  'prefersContrast',
+  'contrast',
   'dateRange',
   'translations',
   'icon',
