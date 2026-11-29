@@ -259,6 +259,8 @@ Built in, each in light and dark, listed in the switcher under **Accessibility t
 | `deuteranopia`   | Deuteranopia    | The same idea, tuned for deuteranopia |
 | `tritanopia`     | Tritanopia      | Status colors on the red–teal axis, set apart by lightness too |
 | `achromatopsia`  | Achromatopsia   | No hue at all: the statuses differ by lightness only |
+| `photophobia`    | Photophobia     | Low glare, for light sensitivity: a dimmed page instead of white, a warm dark one instead of black, muted colors |
+| `dyslexia`       | Dyslexia        | A cream page (deep blue-gray in dark) without pure white or black. The typeface helps more than color: this theme doesn't change it |
 
 - **Automatic high contrast.** A visitor who never picked a theme and whose system asks for more contrast (`prefers-contrast: more`) gets High contrast, from the first paint. It isn't saved as their choice: turn the system setting off and the default theme returns. Once they pick a theme, it stays.
 - **A chosen theme stays.** Seasonal themes only replace the base theme while the theme is Automatic, so they never replace an accessibility theme someone picked.

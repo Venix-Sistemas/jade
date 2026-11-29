@@ -92,7 +92,7 @@ describe('normalizeColorThemes', () => {
   })
 
   it('gives every built-in theme both a light and a dark variant', () => {
-    for (const name of ['venix', 'neutral', 'carnaval', 'pascoa', 'natal', 'halloween', 'highContrast', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia']) {
+    for (const name of ['venix', 'neutral', 'carnaval', 'pascoa', 'natal', 'halloween', 'highContrast', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia', 'photophobia', 'dyslexia']) {
       expect(base.colors.groups[name]?.variants.light, name).toBeTruthy()
       expect(base.colors.groups[name]?.variants.dark, name).toBeTruthy()
     }
@@ -227,8 +227,8 @@ describe('useVenixTheme().themes / modes', () => {
   it('lists the themes, "Automático" first, without separate light/dark entries', () => {
     const { themes } = useThemeColors(buildResolvedTheme({ colorThemes: overrides }), translate)
 
-    expect(themes.value.map(t => t.value)).toEqual(['system', 'venix', 'neutral', 'carnaval', 'pascoa', 'natal', 'halloween', 'highContrast', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia'])
-    expect(themes.value.map(t => t.name)).toEqual(['Automático', 'Venix', 'Neutro', 'Carnaval', 'Páscoa', 'Natal', 'Dia das Bruxas', 'Alto contraste', 'Protanopia', 'Deuteranopia', 'Tritanopia', 'Acromatopsia'])
+    expect(themes.value.map(t => t.value)).toEqual(['system', 'venix', 'neutral', 'carnaval', 'pascoa', 'natal', 'halloween', 'highContrast', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia', 'photophobia', 'dyslexia'])
+    expect(themes.value.map(t => t.name)).toEqual(['Automático', 'Venix', 'Neutro', 'Carnaval', 'Páscoa', 'Natal', 'Dia das Bruxas', 'Alto contraste', 'Protanopia', 'Deuteranopia', 'Tritanopia', 'Acromatopsia', 'Fotofobia', 'Dislexia'])
     expect(themes.value.every(t => !!t.icon)).toBe(true)
   })
 

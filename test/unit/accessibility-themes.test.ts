@@ -11,7 +11,7 @@ import { buildResolvedTheme } from '../../src/shared/utils/theme-config'
 import { getDefaultSelection, normalizeThemeSelection } from '../../src/shared/utils/theme-resolve'
 import { chromaOf } from '../../src/shared/utils/oklab'
 
-const ACCESSIBILITY = ['highContrast', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia']
+const ACCESSIBILITY = ['highContrast', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia', 'photophobia', 'dyslexia']
 const STATUS = ['error', 'success', 'warning', 'info'] as const
 const theme = customizeTheme(loadTheme(), {})
 const colors = theme.colors
@@ -44,7 +44,7 @@ const distance = (a: string, b: string, vision: string) =>
   Math.hypot(...seen(a, vision).map((x, i) => x - seen(b, vision)[i]!)) * 100
 
 describe('temas de acessibilidade', () => {
-  it('deve trazer os cinco, cada um em claro e escuro, marcados como acessibilidade', () => {
+  it('deve trazer os sete, cada um em claro e escuro, marcados como acessibilidade', () => {
     expect(Object.keys(colors.groups).filter(name => colors.groups[name]!.accessibility)).toEqual(ACCESSIBILITY)
     for (const name of ACCESSIBILITY) expect(variantsOf(name).map(([mode]) => mode).sort(), name).toEqual(['dark', 'light'])
   })
@@ -71,6 +71,21 @@ describe('temas de acessibilidade', () => {
     for (const [, id] of variantsOf('achromatopsia')) {
       for (const [name, value] of generateTokens(colors.themes[id]!)) expect(chromaOf(value), `${id} ${name}`).toBeLessThan(0.002)
     }
+  })
+
+  it.each(['photophobia', 'dyslexia'])('não deve usar branco nem preto puros na página e no texto (%s)', (name) => {
+    for (const [, id] of variantsOf(name)) {
+      const tokens = Object.fromEntries(generateTokens(colors.themes[id]!))
+      for (const color of [tokens.bg!, tokens['bg-subtle']!, tokens.text!]) {
+        expect(['#FFFFFF', '#000000'], `${id} ${color}`).not.toContain(color.toUpperCase())
+      }
+    }
+  })
+
+  it('deve manter a página clara da fotofobia bem menos luminosa que a branca', () => {
+    const { background } = colors.themes[colors.groups.photophobia!.variants.light!]!
+    // Contraste com o preto: 21 numa página branca
+    expect(contrastRatio(background!, '#000000')).toBeLessThan(15)
   })
 
   it.each(['dark', 'light'] as const)('deve levar o alto contraste a AAA mesmo com o projeto em AA (%s)', (mode) => {

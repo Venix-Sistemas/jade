@@ -554,6 +554,84 @@
                     "background2": "#F0F0F0",
                     "background3": "#E6E6E6"
                 }
+            },
+            "photophobia": {
+                "tokens": true,
+                "accessibility": true,
+                "translations": {
+                    "pt-BR": "Fotofobia",
+                    "en-US": "Photophobia"
+                },
+                "icon": {
+                    "emote": "🕶️",
+                    "css": "mdi:sunglasses"
+                },
+                "dark": {
+                    "menu": "faint",
+                    "primary": "#C9A66B",
+                    "secondary": "#A9A58C",
+                    "accent": "#B89B86",
+                    "error": "#D9776A",
+                    "info": "#8FA9B8",
+                    "success": "#93AD7E",
+                    "warning": "#D3A95C",
+                    "background": "#181714",
+                    "background2": "#201F1B",
+                    "background3": "#2A2824"
+                },
+                "light": {
+                    "surfaces": "soft",
+                    "menu": "faint",
+                    "primary": "#6B4F1D",
+                    "secondary": "#575440",
+                    "accent": "#6E4F3B",
+                    "error": "#8F3327",
+                    "info": "#35566B",
+                    "success": "#44602F",
+                    "warning": "#7A5300",
+                    "background": "#D6D0C1",
+                    "background2": "#CCC5B4",
+                    "background3": "#C1B9A6"
+                }
+            },
+            "dyslexia": {
+                "tokens": true,
+                "accessibility": true,
+                "translations": {
+                    "pt-BR": "Dislexia",
+                    "en-US": "Dyslexia"
+                },
+                "icon": {
+                    "emote": "🔤",
+                    "css": "mdi:format-letter-case"
+                },
+                "dark": {
+                    "menu": "faint",
+                    "primary": "#8FC1E3",
+                    "secondary": "#C7B8E8",
+                    "accent": "#E3C58F",
+                    "error": "#FF8F80",
+                    "info": "#8FC1E3",
+                    "success": "#9CCF8F",
+                    "warning": "#F0C36A",
+                    "background": "#1D222B",
+                    "background2": "#262C37",
+                    "background3": "#303846"
+                },
+                "light": {
+                    "surfaces": "soft",
+                    "menu": "soft",
+                    "primary": "#1D4E7A",
+                    "secondary": "#5A3F7D",
+                    "accent": "#7A4B12",
+                    "error": "#A5281B",
+                    "info": "#1D4E7A",
+                    "success": "#2F6330",
+                    "warning": "#835500",
+                    "background": "#FAF1DC",
+                    "background2": "#F3E7C9",
+                    "background3": "#EBDCB5"
+                }
             }
         }
     },
