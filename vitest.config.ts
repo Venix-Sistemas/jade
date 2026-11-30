@@ -9,7 +9,9 @@ export default defineConfig({
     exclude: ['**/node_modules/**', '**/dist/**', '**/.nuxt/**', '**/.claude/**'],
     // Os testes que geram o CSS de todos os temas embutidos calculam as
     // escalas de 7 papéis por variante (~0,3 s cada, mais ~0,7 s do painel
-    // bold das claras), com os arquivos em paralelo; 5 s não bastam.
+    // bold das claras), com os arquivos em paralelo; 5 s não bastam. Vale
+    // para os `beforeAll` também, que no CI passam dos 10 s padrão.
     testTimeout: 60_000,
+    hookTimeout: 60_000,
   },
 })
