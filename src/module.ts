@@ -217,7 +217,7 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     registerFontPreloads(nuxt, assetTheme)
 
     // 6. Register plugins
-    registerThemePlugins(nuxt, resolver, shouldApplyColors)
+    await registerThemePlugins(nuxt, resolver, shouldApplyColors)
 
     // 7. Register the color themes with Vuetify, if enabled
     const vuetifyOptions = resolveFeatureOption<VuetifyOptions>(options.vuetify, {

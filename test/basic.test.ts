@@ -15,6 +15,8 @@ function clientFiles(dir: string): string[] {
   })
 }
 
+const SCRIPT_MARKER = 'window.__VENIX_INITIAL_THEME__='
+
 describe('jade module', () => {
   // Teste E2E
   describe('ssr', async () => {
@@ -45,7 +47,8 @@ describe('jade module', () => {
     it('injeta o script anti-FOUC inline no <head>, antes do bundle do Vue', async () => {
       const html = await $fetch('/')
       const headEnd = html.indexOf('</head>')
-      const scriptIndex = html.indexOf('function initTheme')
+      // Um nome que a minificação mantém, e que só o script escreve no HTML
+      const scriptIndex = html.indexOf(SCRIPT_MARKER)
 
       expect(scriptIndex).toBeGreaterThan(-1)
       expect(scriptIndex).toBeLessThan(headEnd)
@@ -90,7 +93,7 @@ describe('jade module', () => {
       // custa em toda resposta. O limite pega um tamanho que volta a crescer
       // sem querer (os dados do tema inteiros em vez dos que ele lê).
       const html = await $fetch<string>('/')
-      const end = html.indexOf('function initTheme')
+      const end = html.indexOf(SCRIPT_MARKER)
       const start = html.lastIndexOf('<script', end)
       const script = html.slice(start, html.indexOf('</script>', end) + '</script>'.length)
 
@@ -98,7 +101,8 @@ describe('jade module', () => {
       // os dados que lê). Suba o limite de propósito, não por acaso.
       // 13,2 kB com os cinco temas de acessibilidade e o alto contraste automático.
       // 16 kB com mais três temas e as datas sazonais por idioma.
-      expect(script.length).toBeLessThan(16_500)
+      // 10,5 kB com as funções minificadas no setup do módulo.
+      expect(script.length).toBeLessThan(10_500)
     })
   })
 

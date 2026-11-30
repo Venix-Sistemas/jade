@@ -138,6 +138,9 @@ importers:
       defu:
         specifier: ^6.1.4
         version: 6.1.7
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
     devDependencies:
       '@nuxt/devtools':
         specifier: 4.2.1

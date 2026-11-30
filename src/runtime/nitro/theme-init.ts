@@ -1,5 +1,6 @@
 // runtime/nitro/theme-init.ts
 import { defineNitroPlugin, useRuntimeConfig } from 'nitropack/runtime'
+import scriptSources from '#jade-init-script'
 import { createInitThemeOptions, renderInitThemeScript } from '../scripts/theme-init'
 import { buildResolvedTheme } from '../../shared/utils/theme-config'
 import { extractLocales } from '../../shared/utils/load'
@@ -37,7 +38,7 @@ export default defineNitroPlugin((nitroApp) => {
   // The pre-hydration script (see `runtime/scripts/theme-init.ts`), injected
   // inline at the top of `<head>`, before the Vue bundle — that's what avoids
   // the wrong-theme flash before hydration.
-  const scriptBody = renderInitThemeScript(theme, createInitThemeOptions(themeConfig?.requireConsent !== false, themeConfig?.themeColorMeta ?? null, themeConfig?.legacyNames !== false, locale))
+  const scriptBody = renderInitThemeScript(theme, createInitThemeOptions(themeConfig?.requireConsent !== false, themeConfig?.themeColorMeta ?? null, themeConfig?.legacyNames !== false, locale), scriptSources)
 
   // `render:html` is added by Nuxt's own Nitro integration, it isn't part of
   // "plain" nitropack's `NitroRuntimeHooks` — cast needed for the same

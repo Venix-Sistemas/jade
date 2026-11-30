@@ -253,7 +253,14 @@ export function toInitThemeData(themeData: ResolvedTheme, themeColor: string | n
   return { colors: { themes: slimThemes, groups: slimGroups, defaultColor } } as ResolvedTheme
 }
 
+/** The source of the script's two functions: as they are, or minified by the module's setup. */
+export interface InitScriptSources {
+  init: string
+  resolver: string
+}
+
 /** The inline script's source: `initTheme` as an IIFE, with its arguments serialized. */
-export function renderInitThemeScript(themeData: ResolvedTheme, options: InitThemeOptions): string {
-  return `(${initTheme.toString()})(${createThemeResolver.toString()}, ${toInlineScriptJson(toInitThemeData(themeData, options.themeColor))}, ${toInlineScriptJson(options)})`
+export function renderInitThemeScript(themeData: ResolvedTheme, options: InitThemeOptions, sources?: InitScriptSources): string {
+  const { init, resolver } = sources ?? { init: initTheme.toString(), resolver: createThemeResolver.toString() }
+  return `(${init})(${resolver},${toInlineScriptJson(toInitThemeData(themeData, options.themeColor))},${toInlineScriptJson(options)})`
 }
