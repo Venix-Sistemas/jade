@@ -1,5 +1,5 @@
 // src/shared/utils/scale.ts
-import { BackgroundColor, Color, Theme } from '@adobe/leonardo-contrast-colors'
+import { BackgroundColor, contrast as wcagContrast, convertColorValue, createScale } from '@adobe/leonardo-contrast-colors'
 import type { CssColor } from '@adobe/leonardo-contrast-colors'
 import type { ContrastLevel, ThemeMode } from '../types'
 import { contrastRatio, relativeLuminance } from './contrast'
@@ -61,11 +61,11 @@ const TARGETS: Record<ContrastLevel, { text: number, strongText: number }> = {
 }
 
 /**
- * Leonardo 1.1.0 warns about its own code: `BackgroundColor`, `createScale` and
- * `Theme` hand each other the deprecated `colorspace` option, so every call
- * logs "colorspace is deprecated" (66 times for one theme) even though we only
- * pass `colorSpace`. Nothing here can avoid it, so that one message is dropped
- * while the engine runs (it is synchronous) and anything else still gets through.
+ * Leonardo 1.1.0 warns about its own code: `BackgroundColor` hands `createScale`
+ * the deprecated `colorspace` option, so building one logs "colorspace is
+ * deprecated" even though we only pass `colorSpace`. Nothing here can avoid it,
+ * so that one message is dropped while it runs (it is synchronous) and anything
+ * else still gets through.
  */
 const ENGINE_NOISE = '`colorspace` is deprecated'
 
@@ -83,45 +83,125 @@ function withoutEngineNoise<T>(run: () => T): T {
   }
 }
 
-/** The color engine. Swappable: nothing outside this function knows about it. */
-function generateSteps(key: string, background: string, mode: ThemeMode, ratios: number[]): string[] {
-  const generated = withoutEngineNoise(() => runEngine(key, background, ratios))
-  const steps = generated.map(normalizeHex)
-  if (steps.length !== ratios.length) {
-    throw new Error(`[jade] The color engine returned ${steps.length} steps for ${ratios.length} ratios (${mode} mode, key ${key}).`)
-  }
-  return steps
+/** The color engine. Swappable: nothing outside these functions knows about it. */
+function generateSteps(key: string, background: string, ratios: number[]): string[] {
+  return ratios.map((raw) => {
+    const ratio = engineRatio(raw)
+    const id = `${key} ${background} ${ratio}`
+    let step = results.get(id)
+    if (!step) {
+      step = searchStep(key, background, ratio)
+      remember(results, id, step, MAX_RESULTS)
+    }
+    return step
+  })
 }
 
 /**
- * The engine's background objects, by hex. Building one means 1,000 swatches to
- * find its lightness steps, about half of a call, and it depends on nothing but
- * the color: every scale over the same background shares it.
+ * Every step the engine has found, by key color, background and ratio: it
+ * depends on nothing else, apart from the versions of the module and of the
+ * color libraries. At build time it is kept on disk between starts (see
+ * `setup/color-cache.ts`).
  */
-const backgrounds = new Map<string, BackgroundColor>()
+const results = new Map<string, string>()
+/** Beyond this the oldest entry goes: in the color editor, every color tried adds some. */
+const MAX_RESULTS = 50_000
 
-function engineBackground(background: string): BackgroundColor {
-  let bg = backgrounds.get(background)
-  if (!bg) {
-    bg = new BackgroundColor({ name: 'background', colorKeys: [background as CssColor], ratios: [1], colorSpace: 'OKLCH' })
-    backgrounds.set(background, bg)
-  }
-  return bg
+export function engineResults(): ReadonlyMap<string, string> {
+  return results
 }
 
-function runEngine(key: string, background: string, ratios: number[]): string[] {
-  const bg = engineBackground(background)
-  const color = new Color({ name: 'scale', colorKeys: [key as CssColor], ratios, colorSpace: 'OKLCH', smooth: true })
-  const theme = new Theme({
-    colors: [bg, color],
-    backgroundColor: bg,
-    lightness: Math.round(lightnessOf(background)),
-    contrast: 1,
-    output: 'HEX',
-  })
+/** Steps found by an earlier run with the same versions. */
+export function seedEngineResults(entries: Iterable<[string, string]>): void {
+  for (const [id, step] of entries) remember(results, id, step, MAX_RESULTS)
+}
 
-  const generated = theme.contrastColors.at(-1) as unknown as { values: Array<{ value: string }> }
-  return generated.values.map(v => v.value)
+function remember<Value>(map: Map<string, Value>, key: string, value: Value, max: number): void {
+  if (map.size >= max) map.delete(map.keys().next().value!)
+  map.set(key, value)
+}
+
+/** The ratio as the engine reads it: two decimals, and nothing under 1. */
+function engineRatio(ratio: number): number {
+  const normalized = ratio > 1 ? (ratio - 1) + 1 : ratio < -1 ? (ratio + 1) - 1 : 1
+  return Math.round(normalized * 100) / 100
+}
+
+/** The positions of a key color's scale, white to black. */
+const SWATCHES = 3000
+
+/**
+ * A key color's scale, from a position (0 to `SWATCHES`) to its hex. Leonardo
+ * computes all the swatches to build one, and its `Theme` does that again on
+ * every call; here each key color pays for it once.
+ */
+const keyScales = new Map<string, (position: number) => string>()
+const MAX_KEY_SCALES = 1000
+
+function keyScale(key: string): (position: number) => string {
+  let scale = keyScales.get(key)
+  if (!scale) {
+    scale = createScale({ swatches: SWATCHES, colorKeys: [key as CssColor], colorSpace: 'OKLCH', shift: 1, smooth: true, asFun: true }) as unknown as (position: number) => string
+    remember(keyScales, key, scale, MAX_KEY_SCALES)
+  }
+  return scale
+}
+
+interface EngineBackground {
+  rgb: [number, number, number]
+  /** HSLuv lightness (0–1), which tells the engine a dark page from a light one. */
+  lightness: number
+}
+
+/**
+ * What the engine measures against, by hex. Building one means 1,000 swatches to
+ * find its lightness steps, and it depends on nothing but the color: every scale
+ * over the same background shares it.
+ */
+const backgrounds = new Map<string, EngineBackground>()
+
+function engineBackground(background: string): EngineBackground {
+  let found = backgrounds.get(background)
+  if (!found) {
+    const lightness = Math.round(lightnessOf(background))
+    // The color the engine takes for that lightness, which may differ from `background` by a unit
+    const swatches = withoutEngineNoise(() => new BackgroundColor({ name: 'background', colorKeys: [background as CssColor], ratios: [1], colorSpace: 'OKLCH', output: 'RGB' }).backgroundColorScale as unknown as string[])
+    const value = swatches[lightness]!
+    found = { rgb: rgbOf(value), lightness: lightness / 100 }
+    backgrounds.set(background, found)
+  }
+  return found
+}
+
+function rgbOf(color: string): [number, number, number] {
+  const { r, g, b } = convertColorValue(color, 'HEX', true)
+  return [r!, g!, b!]
+}
+
+/**
+ * The color of `key`'s scale closest to `ratio` against the background: the
+ * same binary search over the same scale as Leonardo's `Theme`, through its
+ * public `createScale` and `contrast`. `test/unit/engine-parity.test.ts`
+ * compares the two; Leonardo's version is pinned in `package.json`.
+ */
+function searchStep(key: string, background: string, ratio: number): string {
+  const against = engineBackground(background)
+  const scale = keyScale(key)
+  const contrastAt = (position: number) => wcagContrast(rgbOf(scale(position)), against.rgb, against.lightness, 'wcag2')
+
+  const direction = contrastAt(0) < contrastAt(SWATCHES) ? 1 : -1
+  const target = ratio + 0.005
+  let step = SWATCHES / 2
+  let position = step
+  let found = contrastAt(position)
+  for (let tries = 0; tries < 100 && Math.abs(found - target) > 0.01; tries++) {
+    step /= 2
+    position += found < target ? step * direction : -step * direction
+    found = contrastAt(position)
+  }
+  const color = scale(Math.round(position * 1000) / 1000)
+  if (!color) throw new Error(`[jade] The color engine returned no color for ratio ${ratio} (key ${key}, background ${background}).`)
+  return normalizeHex(color)
 }
 
 function isGray(hex: string): boolean {
@@ -279,12 +359,12 @@ export function generateNeutralScale(
   const ratios = [...NEUTRAL_RATIOS]
   ratios[10] = TARGETS[level].text
   // Step 1 is the background itself, never recolored
-  const steps = generateSteps(key, key, mode, ratios).map((step, i) => i === 0 ? exact : finish(step, ratios[i]!))
+  const steps = generateSteps(key, key, ratios).map((step, i) => i === 0 ? exact : finish(step, ratios[i]!))
   if (themed && !vividHue) {
     for (let i = 1; i <= 7; i++) steps[i] = enrichSurface(steps[i]!, exact, ratios[i]!, ownChroma)
   }
 
-  const withRatio = (ratio: number) => finish(generateSteps(key, key, mode, [ratio])[0]!, ratio)
+  const withRatio = (ratio: number) => finish(generateSteps(key, key, [ratio])[0]!, ratio)
 
   // A page of another color than the one the surfaces come from takes step 1,
   // before the texts and outlines are placed: they must read on it
@@ -345,11 +425,11 @@ export function generateScale(
   const strongTextRatio = Math.max(targets.strongText, seedRatio * STRONG_TEXT_FACTOR, textRatio * TEXT_FACTOR)
 
   const ratios = [...fitUnderSeed(seedRatio), seedRatio, hoverRatio, textRatio, strongTextRatio]
-  const steps = generateSteps(exactSeed, background, mode, ratios)
+  const steps = generateSteps(exactSeed, background, ratios)
   steps[8] = exactSeed
 
   // Each ratio is searched on its own, so a retry asks for that one only
-  const withRatio = (ratio: number) => generateSteps(exactSeed, background, mode, [ratio])[0]!
+  const withRatio = (ratio: number) => generateSteps(exactSeed, background, [ratio])[0]!
 
   const text = reachTarget(textRatio, targets.text, [neutral[0]!, neutral[1]!, neutral[2]!, steps[2]!], withRatio)
   steps[10] = text.color
