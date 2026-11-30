@@ -117,7 +117,6 @@ export const SWITCHER_ICONS = {
   back: { emote: '⬅️', css: 'mdi:arrow-left', svg: 'line-md:arrow-left' },
   accessibility: { emote: '♿', css: 'mdi:human' },
   forward: { emote: '▶️', css: 'mdi:chevron-right' },
-  seasonal: { emote: '📅', css: 'mdi:calendar-star' },
   customize: { emote: '✏️', css: 'mdi:pencil-outline', svg: 'line-md:pencil' },
   save: { emote: '💾', css: 'mdi:content-save-outline' },
   scrollbar: { emote: '↕️', css: 'mdi:mouse-scroll-wheel' },

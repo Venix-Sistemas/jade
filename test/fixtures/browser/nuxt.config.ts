@@ -9,6 +9,14 @@ export default defineNuxtConfig({
     MyModule,
   ],
   venixTheme: {
-    color: { themeColorMeta: true, highContrast: true },
+    color: {
+      themeColorMeta: true,
+      highContrast: true,
+      // A project's own season, on a day the other tests don't use: it has to
+      // get its button in the switcher with nothing else to set
+      themes: {
+        festa: { seasonal: true, dateRange: { start: '08-01', end: '08-01' }, translations: { 'en-US': 'Party' }, dark: { primary: '#FFD400', background: '#000000' }, light: { primary: '#7A5C00', background: '#FFF8D6' } },
+      },
+    },
   },
 })

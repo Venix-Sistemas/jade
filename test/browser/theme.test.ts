@@ -171,7 +171,7 @@ describe('theme in a browser', async () => {
     })
   })
 
-  describe('tela dos temas sazonais', () => {
+  describe('botões dos temas sazonais', () => {
     /** The menu, open, on a given day. */
     const openOn = async (time: string) => {
       const context = await newContext({ colorScheme: 'light' })
@@ -182,30 +182,35 @@ describe('theme in a browser', async () => {
       await openMenu(page)
       return page
     }
-    const entry = (page: Awaited<ReturnType<typeof openOn>>) => page.getByRole('menuitem', { name: /Seasonal themes/ })
+    const row = (page: Page) => page.getByRole('group', { name: 'Seasonal themes' }).getByRole('menuitemradio')
+    const caption = (page: Page) => page.locator('.venix-theme-switcher__season-caption')
 
-    it('deve anunciar, no menu principal, o tema da estação com a cor e as datas dele', async () => {
-      const page = await openOn('2025-12-10T12:00:00')
+    it('deve ter um botão por tema sazonal, na cor dele, os do projeto também', async () => {
+      const page = await openOn('2025-07-10T12:00:00')
+      const labels = await row(page).evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-label')!.split(',')[0]))
 
-      expect(await entry(page).locator('.venix-theme-switcher__item-current').textContent()).toBe('Christmas')
-      expect(await entry(page).locator('.venix-theme-switcher__item-current').getAttribute('style')).toContain('--venix-switcher-theme')
-      expect(await entry(page).locator('.venix-theme-switcher__item-season').textContent()).toMatch(/12.*12/)
-      expect(await page.getByRole('menuitemradio', { name: /Christmas/ }).count()).toBe(0)
+      expect(labels.sort()).toEqual(['Carnival', 'Christmas', 'Easter', 'Halloween', 'Party', 'Valentine\'s Day'])
+      for (const button of await row(page).all()) expect(await button.getAttribute('style')).toContain('--venix-switcher-theme')
     })
 
-    it('fora de estação não anuncia nada, e nomeia o tema sazonal escolhido, sem datas', async () => {
+    it('deve nomear, sob os botões, o tema da estação com as datas dele', async () => {
+      const page = await openOn('2025-12-10T12:00:00')
+
+      expect(await caption(page).locator('.venix-theme-switcher__season-name').textContent()).toBe('Christmas')
+      expect(await caption(page).locator('.venix-theme-switcher__item-season').textContent()).toMatch(/12.*12/)
+    })
+
+    it('fora de estação não nomeia nada, e um clique escolhe o tema sem sair da tela', async () => {
       const page = await openOn('2025-07-10T12:00:00')
-      const current = entry(page).locator('.venix-theme-switcher__item-current')
-      const dates = entry(page).locator('.venix-theme-switcher__item-season')
-      expect(await current.count()).toBe(0)
+      expect(await caption(page).count()).toBe(0)
 
-      await entry(page).click()
-      await page.getByRole('menuitemradio', { name: /Christmas/ }).click()
-      await page.getByRole('menuitem', { name: 'Back' }).click()
+      const christmas = row(page).and(page.getByRole('menuitemradio', { name: /Christmas/ }))
+      await christmas.click()
+      await page.waitForFunction(() => document.documentElement.dataset.theme?.startsWith('natal'))
 
-      expect(await current.textContent()).toBe('Christmas')
-      expect(await dates.count()).toBe(0)
-      expect(await entry(page).evaluate(element => element === document.activeElement)).toBe(true)
+      expect(await christmas.getAttribute('aria-checked')).toBe('true')
+      expect(await caption(page).locator('.venix-theme-switcher__season-name').textContent()).toBe('Christmas')
+      expect(await page.getByRole('menu').isVisible()).toBe(true)
     })
   })
 

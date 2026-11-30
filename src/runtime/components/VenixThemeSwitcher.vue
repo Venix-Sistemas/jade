@@ -315,57 +315,113 @@
                   aria-hidden="true"
                 />
                 <span class="venix-theme-switcher__item-name">{{ item.name }}</span>
-                <span
-                  v-if="seasons[item.value]"
-                  class="venix-theme-switcher__item-season"
-                >{{ seasons[item.value]!.label }}</span>
               </button>
             </div>
           </template>
 
-          <!-- The seasonal and the accessibility themes have screens of their own -->
-          <template v-if="view === 'main' && sectionEntries.length > 0">
+          <!-- Every seasonal theme, one button each, picked right here -->
+          <template v-if="view === 'main' && seasonalThemes.length > 0">
+            <div
+              class="venix-theme-switcher__separator"
+              role="separator"
+            />
+            <div
+              class="venix-theme-switcher__group"
+              role="group"
+              :aria-label="seasonalLabel"
+            >
+              <div
+                class="venix-theme-switcher__subheading"
+                aria-hidden="true"
+              >
+                {{ seasonalLabel }}
+              </div>
+              <div class="venix-theme-switcher__seasons">
+                <button
+                  v-for="item in seasonalThemes"
+                  :key="item.value"
+                  type="button"
+                  role="menuitemradio"
+                  class="venix-theme-switcher__season"
+                  :class="{ 'venix-theme-switcher__season--active': item.value === theme.preference.value }"
+                  :aria-checked="item.value === theme.preference.value"
+                  :aria-label="describeSeason(item)"
+                  :title="describeSeason(item)"
+                  :style="themeColors[item.value]"
+                  @click="selectTheme(item.value)"
+                >
+                  <span
+                    v-if="item.icon?.format === 'emote'"
+                    class="venix-icon venix-icon--emoji venix-theme-switcher__season-icon"
+                    aria-hidden="true"
+                  >{{ item.icon.value }}</span>
+                  <JadeIcon
+                    v-else-if="item.icon"
+                    class="venix-theme-switcher__season-icon"
+                    :icon="item.icon.value"
+                    :mode="item.icon.format"
+                    aria-hidden="true"
+                  />
+                  <span
+                    v-else
+                    class="venix-theme-switcher__season-icon"
+                    aria-hidden="true"
+                  >{{ Array.from(item.name)[0] }}</span>
+                </button>
+              </div>
+              <!-- The one in use, else the one in season today: the icons
+                   alone don't name it on a touch screen -->
+              <div
+                v-if="shownSeason"
+                class="venix-theme-switcher__season-caption"
+                aria-hidden="true"
+              >
+                <span
+                  class="venix-theme-switcher__item-name venix-theme-switcher__season-name"
+                  :style="themeColors[shownSeason.value]"
+                >{{ shownSeason.name }}</span>
+                <span
+                  v-if="seasons[shownSeason.value]"
+                  class="venix-theme-switcher__item-season"
+                >{{ seasons[shownSeason.value]!.label }}</span>
+              </div>
+            </div>
+          </template>
+
+          <!-- The accessibility themes have a screen of their own -->
+          <template v-if="view === 'main' && accessibilityThemes.length > 0">
             <div
               class="venix-theme-switcher__separator"
               role="separator"
             />
             <button
-              v-for="entry in sectionEntries"
-              :key="entry.view"
               type="button"
               role="menuitem"
-              class="venix-theme-switcher__item venix-theme-switcher__item--theme venix-theme-switcher__item--section"
-              :class="[`venix-theme-switcher__item--${entry.view}`, { 'venix-theme-switcher__item--active': entry.active }]"
+              class="venix-theme-switcher__item venix-theme-switcher__item--theme venix-theme-switcher__item--section venix-theme-switcher__item--accessibility"
+              :class="{ 'venix-theme-switcher__item--active': accessibilityInUse }"
               aria-haspopup="true"
-              @click="showView(entry.view)"
+              @click="showView('accessibility')"
             >
               <span
-                v-if="entry.icon?.format === 'emote'"
+                v-if="icons.accessibility?.format === 'emote'"
                 class="venix-icon venix-icon--emoji venix-theme-switcher__item-icon"
                 aria-hidden="true"
-              >{{ entry.icon.value }}</span>
+              >{{ icons.accessibility.value }}</span>
               <JadeIcon
-                v-else-if="entry.icon"
+                v-else-if="icons.accessibility"
                 class="venix-theme-switcher__item-icon"
-                :icon="entry.icon.value"
-                :mode="entry.icon.format"
+                :icon="icons.accessibility.value"
+                :mode="icons.accessibility.format"
                 aria-hidden="true"
               />
               <span class="venix-theme-switcher__item-text">
-                <span class="venix-theme-switcher__item-name">{{ entry.label }}</span>
-                <!-- Which one is on (or in season), without opening the screen -->
+                <span class="venix-theme-switcher__item-name">{{ accessibilityEntryLabel }}</span>
+                <!-- Which one is on, without opening the screen -->
                 <span
-                  v-if="entry.theme"
+                  v-if="accessibilityInUse"
                   class="venix-theme-switcher__item-detail"
                 >
-                  <span
-                    class="venix-theme-switcher__item-name venix-theme-switcher__item-current"
-                    :style="entry.color"
-                  >{{ entry.theme.name }}</span>
-                  <span
-                    v-if="entry.dates"
-                    class="venix-theme-switcher__item-season"
-                  >{{ entry.dates }}</span>
+                  <span class="venix-theme-switcher__item-name venix-theme-switcher__item-current">{{ accessibilityInUse.name }}</span>
                 </span>
               </span>
               <span
@@ -826,20 +882,19 @@ const accessibilityEntryLabel = computed(() => locale.translate(ACCESSIBILITY_EN
 const accessibilityHeading = computed(() => locale.translate(ACCESSIBILITY_HEADING_TRANSLATIONS, 'Accessibility'))
 const seasonalLabel = computed(() => locale.translate(SEASONAL_ENTRY_TRANSLATIONS, 'Seasonal themes'))
 // The seasonal and the accessibility themes (the project's own too) are
-// listed apart, each on its screen
+// listed apart: a row of buttons for the first, a screen for the others.
+// Both come from the theme list, so a new theme shows up by itself.
 const accessibilityThemes = computed(() => themes.value.filter(item => item.accessibility))
 const seasonalThemes = computed(() => themes.value.filter(item => item.seasonal && !item.accessibility))
 const regularThemes = computed(() => themes.value.filter(item => !item.seasonal && !item.accessibility))
 // The list of the screen in view. On the main one, a single list: "Automatic"
 // and the built-in themes first, then the project's own.
 const themeSections = computed(() => {
-  if (view.value === 'seasonal') return [{ key: 'seasonal', heading: seasonalLabel.value, items: seasonalThemes.value }]
   if (view.value === 'accessibility') return [{ key: 'accessibility', heading: accessibilityEntryLabel.value, items: accessibilityThemes.value }]
   return [{ key: 'themes', heading: themeHeading.value, items: regularThemes.value }]
     .filter(section => section.items.length > 0)
 })
 const viewHeading = computed(() => {
-  if (view.value === 'seasonal') return seasonalLabel.value
   if (view.value === 'accessibility') return accessibilityHeading.value
   return resolvedLabel.value
 })
@@ -892,38 +947,15 @@ const seasons = computed<Record<string, { label: string, running: boolean }>>(()
   return result
 })
 
-// The way to each screen, at the bottom of the main one. It names the theme in
-// use there; the seasonal one, without one, the theme in season today. Dates
-// only during the season itself.
-const sectionEntries = computed(() => {
-  const inUse = (list: typeof themes.value) => list.find(item => item.value === theme.preference.value)
-  const seasonal = inUse(seasonalThemes.value)
-  const shown = seasonal ?? seasonalThemes.value.find(item => seasons.value[item.value]?.running)
-  const accessibility = inUse(accessibilityThemes.value)
+// A seasonal button's name and dates, for its tooltip and screen readers
+const describeSeason = (item: { value: string, name: string }) =>
+  [item.name, seasons.value[item.value]?.label].filter(Boolean).join(', ')
 
-  return [
-    {
-      view: 'seasonal' as const,
-      available: seasonalThemes.value.length > 0,
-      label: seasonalLabel.value,
-      icon: icons.seasonal,
-      active: !!seasonal,
-      theme: shown,
-      color: shown && themeColors.value[shown.value],
-      dates: shown && seasons.value[shown.value]?.running ? seasons.value[shown.value]!.label : undefined,
-    },
-    {
-      view: 'accessibility' as const,
-      available: accessibilityThemes.value.length > 0,
-      label: accessibilityEntryLabel.value,
-      icon: icons.accessibility,
-      active: !!accessibility,
-      theme: accessibility,
-      color: undefined,
-      dates: undefined,
-    },
-  ].filter(entry => entry.available)
-})
+const inUse = (list: typeof themes.value) => list.find(item => item.value === theme.preference.value)
+// Named under the seasonal buttons: the one in use, else the one in season
+const shownSeason = computed(() => inUse(seasonalThemes.value)
+  ?? seasonalThemes.value.find(item => seasons.value[item.value]?.running))
+const accessibilityInUse = computed(() => inUse(accessibilityThemes.value))
 const settingsHeading = computed(() => locale.translate(SETTINGS_HEADING_TRANSLATIONS, 'Settings'))
 const backLabel = computed(() => locale.translate(BACK_TRANSLATIONS, 'Back'))
 
@@ -934,7 +966,6 @@ const icons = {
   back: resolveThemeIcon(SWITCHER_ICONS.back, iconFormat),
   accessibility: resolveThemeIcon(SWITCHER_ICONS.accessibility, iconFormat),
   forward: resolveThemeIcon(SWITCHER_ICONS.forward, iconFormat),
-  seasonal: resolveThemeIcon(SWITCHER_ICONS.seasonal, iconFormat),
   customize: resolveThemeIcon(SWITCHER_ICONS.customize, iconFormat),
 }
 
@@ -1079,7 +1110,7 @@ const settingsOptions = computed(() => {
 const baseTheme = getDefaultSelection(theme.colors).fallbackTheme
 
 const open = ref(false)
-type View = 'main' | 'settings' | 'seasonal' | 'accessibility'
+type View = 'main' | 'settings' | 'accessibility'
 const view = ref<View>('main')
 const visible = ref(false)
 const announcement = ref('')
@@ -1161,7 +1192,7 @@ const activeIconKey = computed(() => `${theme.value.value}:${activeIcon.value?.f
 
 // In document order: the header's button (settings/back) first.
 const getMenuItems = (): HTMLButtonElement[] => {
-  return Array.from(rootRef.value?.querySelectorAll<HTMLButtonElement>('.venix-theme-switcher__icon-button, .venix-theme-switcher__item, .venix-theme-switcher__prompt-button') ?? [])
+  return Array.from(rootRef.value?.querySelectorAll<HTMLButtonElement>('.venix-theme-switcher__icon-button, .venix-theme-switcher__item, .venix-theme-switcher__season, .venix-theme-switcher__prompt-button') ?? [])
 }
 
 const focusItemAt = (index: number) => {
@@ -1360,8 +1391,9 @@ onUnmounted(() => {
    - One exception: the `buttonColors` prop lets a project pick the colors of
      the button that opens the menu. Without it the button is neutral too.
    - One more: in the menu, each theme's name and icon take that theme's
-     `primary`, toned until it reads at AA (`switcher-color.ts`).
-     Backgrounds, outlines, the selection and everything else stay neutral.
+     `primary`, toned until it reads at AA (`switcher-color.ts`). The seasonal
+     themes' buttons have a faint tint of that tone behind the icon. Other
+     backgrounds, outlines, the selection and everything else stay neutral.
    - The color editor (`ThemeLabPanel.vue`) follows the same rule; only its
      color fields show the colors being edited.
 
@@ -1515,6 +1547,7 @@ onUnmounted(() => {
 .venix-theme-switcher__trigger,
 .venix-theme-switcher__icon-button,
 .venix-theme-switcher__item,
+.venix-theme-switcher__season,
 .venix-theme-switcher__prompt-button {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -1556,7 +1589,6 @@ onUnmounted(() => {
 }
 
 .venix-theme-switcher__view--settings,
-.venix-theme-switcher__view--seasonal,
 .venix-theme-switcher__view--accessibility {
   --venix-switcher-view-from: 0.5rem;
 }
@@ -1728,22 +1760,18 @@ onUnmounted(() => {
 }
 
 .venix-theme-switcher__item-name,
-.venix-theme-switcher__item--theme .venix-theme-switcher__item-icon {
+.venix-theme-switcher__item--theme .venix-theme-switcher__item-icon,
+.venix-theme-switcher__season-icon {
   color: var(--venix-switcher-theme);
 }
 
-/* The entries to the other screens look like the buttons they are: a faint
-   gray with a soft outline, apart from each other, and a title in the full
-   text color. Before the selected rule, which still wins. */
+/* The entry to another screen looks like the button it is: a faint gray
+   with a soft outline and a title in the full text color. Before the selected rule, which still wins. */
 .venix-theme-switcher__item--section {
   background: var(--venix-switcher-hover);
   box-shadow: inset 0 0 0 1px var(--venix-switcher-separator);
   color: var(--venix-switcher-text);
   font-weight: 600;
-}
-
-.venix-theme-switcher__item--section + .venix-theme-switcher__item--section {
-  margin-top: 0.25rem;
 }
 
 /* A step darker (lighter in dark mode) than the resting gray */
@@ -1766,8 +1794,7 @@ onUnmounted(() => {
 }
 
 /* The way to a screen of themes: the arrow at the end of the row, and under
-   its title the theme in use or in season, then the season's dates, each on a
-   line of its own */
+   its title the theme in use */
 .venix-theme-switcher__item-detail {
   display: flex;
   flex-direction: column;
@@ -1777,19 +1804,9 @@ onUnmounted(() => {
   line-height: 1.3;
 }
 
-.venix-theme-switcher__item-detail .venix-theme-switcher__item-season {
-  margin-left: 0;
-  padding-left: 0;
-}
-
-/* The two entries are centered between the icon and the arrow */
+/* The entry is centered between the icon and the arrow */
 .venix-theme-switcher__item--section .venix-theme-switcher__item-text {
   text-align: center;
-}
-
-/* A season's name stays beside its dates */
-.venix-theme-switcher__view--seasonal .venix-theme-switcher__item-name {
-  white-space: nowrap;
 }
 
 .venix-theme-switcher__item-forward {
@@ -1797,14 +1814,82 @@ onUnmounted(() => {
   margin-left: auto;
 }
 
-/* A seasonal theme's dates, on the right: small and a step softer. Same
-   weight whether or not the theme is selected. */
+/* The seasonal themes: one button each, its icon in the theme's color (the
+   same AA tone as the names) on a faint tint of it. As many columns as fit, so
+   a project's own seasons line up too, on more rows if they have to. */
+.venix-theme-switcher__seasons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(2.25rem, 1fr));
+  gap: 0.375rem;
+  padding: 0.125rem 0.25rem;
+}
+
+.venix-theme-switcher__season {
+  /* Set inline to the theme's own color; without one, the button's text color */
+  --venix-switcher-theme: currentColor;
+  /* How much of that color goes into the menu's background: a faint fill,
+     a little stronger under the pointer and when selected */
+  --venix-switcher-tint-strength: 12%;
+  --venix-switcher-theme-tint: color-mix(in srgb, var(--venix-switcher-theme) var(--venix-switcher-tint-strength), var(--venix-switcher-bg));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.25rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.5rem;
+  background: var(--venix-switcher-theme-tint);
+  color: var(--venix-switcher-text);
+  font: inherit;
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.venix-theme-switcher__season:focus-visible {
+  outline: 2px solid var(--venix-switcher-text);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .venix-theme-switcher__season:hover {
+    --venix-switcher-tint-strength: 20%;
+  }
+}
+
+/* Selected: a stronger fill, and the neutral outline of the list of themes.
+   Stronger than the hover rule, which it wins. */
+.venix-theme-switcher__season.venix-theme-switcher__season--active {
+  --venix-switcher-tint-strength: 24%;
+  box-shadow: inset 0 0 0 2px var(--venix-switcher-border);
+}
+
+@media (pointer: coarse) {
+  .venix-theme-switcher__season {
+    height: 2.75rem;
+  }
+}
+
+/* The name and dates of the one in use or in season, laid out as a row of
+   themes: the name on the left, the dates on the right. A long name wraps; the
+   dates don't. */
+.venix-theme-switcher__season-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.625rem;
+  padding: 0.625rem 0.625rem 0.25rem;
+  line-height: 1.4;
+}
+
+.venix-theme-switcher__season-name {
+  font-weight: 600;
+}
+
 .venix-theme-switcher__item-season {
-  margin-left: auto;
-  padding-left: 0.5rem;
   color: var(--venix-switcher-text-soft);
-  font-size: 0.6875rem;
-  font-weight: 400;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

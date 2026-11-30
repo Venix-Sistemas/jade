@@ -42,14 +42,52 @@ describe.each(MODES)('switcherThemeColor no modo %s', (_mode, dark) => {
 })
 
 describe('VenixThemeSwitcher: cor de cada tema', () => {
-  it('só o nome e o ícone do tema leem a cor dele, sem fundo colorido', () => {
+  it('só o nome, o ícone e o fundo fraco do botão sazonal leem a cor do tema', () => {
     const readers = rules.filter(rule => rule.body.includes('var(--venix-switcher-theme)'))
-    expect(readers).toHaveLength(1)
-    expect(readers[0]!.selector.split(',').map(part => part.trim())).toEqual(['.venix-theme-switcher__item-name', '.venix-theme-switcher__item--theme .venix-theme-switcher__item-icon'])
+    expect(readers.map(rule => rule.selector.split(',').map(part => part.trim()))).toEqual([
+      ['.venix-theme-switcher__item-name', '.venix-theme-switcher__item--theme .venix-theme-switcher__item-icon', '.venix-theme-switcher__season-icon'],
+      ['.venix-theme-switcher__season'],
+    ])
     expect(readers[0]!.body.trim()).toBe('color: var(--venix-switcher-theme);')
+    expect(readers[1]!.body).toContain('--venix-switcher-theme-tint: color-mix(in srgb, var(--venix-switcher-theme) var(--venix-switcher-tint-strength), var(--venix-switcher-bg));')
+    expect(readers[1]!.body).toContain('background: var(--venix-switcher-theme-tint);')
+  })
+
+  // O fundo é fraco (no máximo um quarto da cor) e o ícone se destaca dele
+  describe.each(MODES)('fundo do botão sazonal no modo %s', (_name, dark) => {
+    const strengths = [...style.matchAll(/--venix-switcher-tint-strength:\s*(\d+)%;/g)].map(match => Number(match[1]) / 100)
+    const mix = (color: string, background: string, amount: number) => `#${[1, 3, 5].map(i =>
+      Math.round(Number.parseInt(color.slice(i, i + 2), 16) * amount + Number.parseInt(background.slice(i, i + 2), 16) * (1 - amount)).toString(16).padStart(2, '0'),
+    ).join('')}`
+
+    it('é fraco em repouso, sob o ponteiro e selecionado', () => {
+      expect(strengths).toHaveLength(3)
+      expect(Math.max(...strengths)).toBeLessThanOrEqual(0.25)
+    })
+
+    it.each([...new Set([...BUILT_IN, ...HARD])])('mantém o ícone em 3:1 sobre o fundo de %s', (color) => {
+      const icon = switcherThemeColor(color, dark)!
+      for (const amount of strengths) {
+        expect(contrastRatio(icon, mix(icon, SWITCHER_BACKGROUNDS[dark ? 'dark' : 'light'][0], amount))).toBeGreaterThanOrEqual(3)
+      }
+    })
   })
 
   it('a cor é aplicada só nas opções de tema', () => {
-    expect(source.match(/:style="themeColors\[item\.value\]"/g)).toHaveLength(1)
+    // A lista de temas, o botão sazonal e o nome sob os botões
+    expect(source.match(/:style="themeColors\[[\w.]+\]"/g)).toEqual([
+      ':style="themeColors[item.value]"',
+      ':style="themeColors[item.value]"',
+      ':style="themeColors[shownSeason.value]"',
+    ])
+  })
+
+  // Um tema sazonal novo aparece sozinho: a fileira vem da lista de temas, sem
+  // nomes nem quantidade fixos
+  it('a fileira sazonal vem de todos os temas sazonais', () => {
+    expect(source).toContain('v-for="item in seasonalThemes"')
+    expect(source).toContain('themes.value.filter(item => item.seasonal && !item.accessibility)')
+    expect(source).not.toMatch(/['"](?:carnaval|pascoa|namorados|natal|halloween)['"]/)
+    expect(style).toContain('repeat(auto-fit, minmax(2.25rem, 1fr))')
   })
 })
