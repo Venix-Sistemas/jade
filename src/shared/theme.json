@@ -116,7 +116,10 @@
                 },
                 "dark": {
                     "id": "dark",
-                    "neutralTint": "vivid",
+                    "neutralTint": false,
+                    "borders": "default",
+                    "menu": "faint",
+                    "backgroundTone": "neutral",
                     "primary": "#FF6B6B",
                     "secondary": "#FFB96A",
                     "accent": "#82B1FF",

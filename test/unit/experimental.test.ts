@@ -42,11 +42,9 @@ describe('tokens nos temas embutidos', () => {
     expect(findTokenOverrideIssues(theme.colors.themes)).toEqual([])
   })
 
-  it('deve dar o tom do vermelho aos cartões do Venix escuro, sobre a página cinza', () => {
+  it('deve manter a página e os cartões do Venix escuro cinzas', () => {
     const tokens = Object.fromEntries(generateTokens(theme.colors.themes.dark!))
-    expect(chromaOf(tokens.bg!)).toBeLessThan(0.002)
-    expect(chromaOf(tokens['bg-subtle']!)).toBeGreaterThan(0.01)
-    expect(chromaOf(tokens['bg-muted']!)).toBeGreaterThan(0.01)
+    for (const name of ['bg', 'bg-subtle', 'bg-muted']) expect(chromaOf(tokens[name]!), name).toBeLessThan(0.002)
   })
 
   it.each(['neutral-light', 'neutral-dark'])('deve manter o tema %s sem nenhuma cor nos neutros e no primary', (id) => {

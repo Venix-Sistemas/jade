@@ -59,10 +59,14 @@ describe('toneColor', () => {
 
 describe('backgroundTone na configuração', () => {
   it('vale no tema ou na variante, que vence, e chega às cores resolvidas', () => {
-    const merged = mergeColorThemes(builtIn.colors.themes as never, { venix: { backgroundTone: 'brand', light: { backgroundTone: 'theme' } } })
-    const { themes } = normalizeColorThemes(merged)
-    expect(chromaOf(themes.dark!.background!)).toBeGreaterThan(0.004)
-    expect(themes.light!.background).toBe('#FAFAFA')
+    const page = { primary: '#FF6B6B', background: '#0C0C0C' }
+    const merged = mergeColorThemes(builtIn.colors.themes as never, {
+      oceano: { backgroundTone: 'brand', dark: { ...page }, light: { ...page, background: '#FAFAFA', backgroundTone: 'theme' } },
+    })
+    const { themes, groups } = normalizeColorThemes(merged)
+    const { dark, light } = groups.oceano!.variants
+    expect(chromaOf(themes[dark!]!.background!)).toBeGreaterThan(0.004)
+    expect(themes[light!]!.background).toBe('#FAFAFA')
   })
 
   it('por padrão o Venix escuro continua cinza', () => {
