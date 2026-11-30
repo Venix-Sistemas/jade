@@ -541,18 +541,6 @@ const THEME_HEADING_TRANSLATIONS: Record<string, string> = {
   'zh-CN': '主题',
 }
 
-const CUSTOM_HEADING_TRANSLATIONS: Record<string, string> = {
-  'pt-BR': 'Tema personalizado',
-  'en-US': 'Custom theme',
-  'es-ES': 'Tema personalizado',
-  'fr-FR': 'Thème personnalisé',
-  'de-DE': 'Eigenes Thema',
-  'it-IT': 'Tema personalizzato',
-  'ja-JP': 'カスタムテーマ',
-  'ko-KR': '사용자 지정 테마',
-  'zh-CN': '自定义主题',
-}
-
 const ACCESSIBILITY_ENTRY_TRANSLATIONS: Record<string, string> = {
   'pt-BR': 'Temas de acessibilidade',
   'en-US': 'Accessibility themes',
@@ -842,15 +830,13 @@ const seasonalLabel = computed(() => locale.translate(SEASONAL_ENTRY_TRANSLATION
 const accessibilityThemes = computed(() => themes.value.filter(item => item.accessibility))
 const seasonalThemes = computed(() => themes.value.filter(item => item.seasonal && !item.accessibility))
 const regularThemes = computed(() => themes.value.filter(item => !item.seasonal && !item.accessibility))
-// Built-in themes (and "Automatic") first; the project's own themes, if
-// any, below a divider under their own heading.
+// The list of the screen in view. On the main one, a single list: "Automatic"
+// and the built-in themes first, then the project's own.
 const themeSections = computed(() => {
   if (view.value === 'seasonal') return [{ key: 'seasonal', heading: seasonalLabel.value, items: seasonalThemes.value }]
   if (view.value === 'accessibility') return [{ key: 'accessibility', heading: accessibilityEntryLabel.value, items: accessibilityThemes.value }]
-  return [
-    { key: 'built-in', heading: themeHeading.value, items: regularThemes.value.filter(item => !item.custom) },
-    { key: 'custom', heading: locale.translate(CUSTOM_HEADING_TRANSLATIONS, 'Custom theme'), items: regularThemes.value.filter(item => item.custom) },
-  ].filter(section => section.items.length > 0)
+  return [{ key: 'themes', heading: themeHeading.value, items: regularThemes.value }]
+    .filter(section => section.items.length > 0)
 })
 const viewHeading = computed(() => {
   if (view.value === 'seasonal') return seasonalLabel.value

@@ -7,12 +7,12 @@
   <img alt="UI kit: none needed" src="https://img.shields.io/badge/UI_kit-none_needed-2EA44F?style=for-the-badge">
 </p>
 
-`<JadeThemeSwitcher>` is an auto-imported dropdown with a **Mode** section (Automatic, Dark, Light) and a **Theme** section (Automatic, Venix and Neutral), followed, below a divider, by the themes your project adds itself (**Custom theme**). The [seasonal themes](seasonal-themes.md) and the [accessibility themes](accessibility-themes.md) are each on a screen of its own, opened from the bottom of the menu. It has no dependency on Vuetify or any other UI kit:
+`<JadeThemeSwitcher>` is an auto-imported dropdown with a **Mode** section (Automatic, Dark, Light) and a **Theme** section: a single list with Automatic, Venix and Neutral, followed by the themes your project adds itself. The [seasonal themes](seasonal-themes.md) and the [accessibility themes](accessibility-themes.md) are each on a screen of its own, opened from the bottom of the menu. It has no dependency on Vuetify or any other UI kit:
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="../images/readme/switcher-light.png">
-    <img src="../images/readme/switcher-dark.png" alt="JadeThemeSwitcher open next to the page: the theme lab's pencil and the settings gear, then the Mode, Theme (each name in its color, with the seasonal dates) and Custom theme sections" width="800">
+    <img src="../images/readme/switcher-dark.png" alt="JadeThemeSwitcher open next to the page: the theme lab's pencil and the settings gear, then the Mode and Theme sections (each theme name in its color)" width="800">
   </picture>
 </p>
 
