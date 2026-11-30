@@ -62,26 +62,30 @@ const modePreferences = [undefined, 'system', 'light', 'dark', 'roxo']
 const dates = ['2026-01-01', '2026-02-05', '2026-02-18', '2026-02-19', '2026-03-31', '2027-01-25', '2027-02-09', '2026-06-15', '2026-10-31', '2026-12-25', '2026-12-30']
 
 describe('initTheme × resolveThemePreference (paridade)', () => {
-  for (const date of dates) {
+  // Um teste por data, com todas as combinações dentro: a falha lista cada uma
+  // que divergiu
+  it.each(dates)('deve aplicar o mesmo tema em toda combinação, em %s', (date) => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(`${date}T12:00:00`))
+    const different: string[] = []
+
     for (const prefersDark of [true, false]) {
       for (const themePreference of new Set(themePreferences)) {
         for (const modePreference of modePreferences) {
-          it(`${date}, prefersDark=${prefersDark}, tema=${themePreference ?? '(nenhum)'}, modo=${modePreference ?? '(nenhum)'}`, () => {
-            vi.useFakeTimers()
-            vi.setSystemTime(new Date(`${date}T12:00:00`))
+          const cookie = [
+            themePreference && `venix-theme-preference=${encodeURIComponent(themePreference)}`,
+            modePreference && `venix-theme-mode=${encodeURIComponent(modePreference)}`,
+          ].filter(Boolean).join('; ')
+          const expected = resolveThemePreference(themePreference, modePreference, theme.colors, prefersDark)
+          const applied = runInitTheme(cookie, prefersDark)
 
-            const cookie = [
-              themePreference && `venix-theme-preference=${encodeURIComponent(themePreference)}`,
-              modePreference && `venix-theme-mode=${encodeURIComponent(modePreference)}`,
-            ].filter(Boolean).join('; ')
-            const expected = resolveThemePreference(themePreference, modePreference, theme.colors, prefersDark)
-
-            expect(runInitTheme(cookie, prefersDark)).toBe(expected)
-          })
+          if (applied !== expected) different.push(`prefersDark=${prefersDark}, tema=${themePreference ?? '(nenhum)'}, modo=${modePreference ?? '(nenhum)'}: ${applied}, esperado ${expected}`)
         }
       }
     }
-  }
+
+    expect(different).toEqual([])
+  })
 })
 
 describe('initTheme com cookie resolvido desatualizado', () => {
