@@ -1,6 +1,42 @@
 # Changelog
 
 
+## v1.7.0
+
+[compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.6.1...v1.7.0)
+
+### 🚀 Enhancements
+
+- **color:** Add the Neutral black and white theme ([2c906d2](https://github.com/Venix-Sistemas/jade/commit/2c906d2))
+- **color:** Add the accessibility themes ([7123c1c](https://github.com/Venix-Sistemas/jade/commit/7123c1c))
+- **switcher:** Give the seasonal themes a screen of their own ([098b9e7](https://github.com/Venix-Sistemas/jade/commit/098b9e7))
+- **color:** Add the Photophobia and Dyslexia themes ([d6bcc2c](https://github.com/Venix-Sistemas/jade/commit/d6bcc2c))
+- **color:** Add Valentine's Day, with dates by language ([a70274d](https://github.com/Venix-Sistemas/jade/commit/a70274d))
+- **color:** Give the dark Venix gray neutrals and a faint menu ([dd25b3f](https://github.com/Venix-Sistemas/jade/commit/dd25b3f))
+- **switcher:** List the project's themes with the built-in ones ([abf7b32](https://github.com/Venix-Sistemas/jade/commit/abf7b32))
+- **switcher:** Pick the seasonal themes from a row of buttons ([495f07e](https://github.com/Venix-Sistemas/jade/commit/495f07e))
+
+### 🔥 Performance
+
+- **lab:** Stop prefetching the color editor ([4177b4f](https://github.com/Venix-Sistemas/jade/commit/4177b4f))
+- **theme-init:** Minify the inline anti-flash script ([f0c3e18](https://github.com/Venix-Sistemas/jade/commit/f0c3e18))
+- **tokens:** Reuse color scales and cache them between starts ([4d4b505](https://github.com/Venix-Sistemas/jade/commit/4d4b505))
+
+### 📖 Documentation
+
+- Split the README into guides under docs/ ([bdd3581](https://github.com/Venix-Sistemas/jade/commit/bdd3581))
+- Retake the README images and the switcher animation ([22b4797](https://github.com/Venix-Sistemas/jade/commit/22b4797))
+
+### 🎨 Styles
+
+- **switcher:** Tighten the theme rows ([62e8bd2](https://github.com/Venix-Sistemas/jade/commit/62e8bd2))
+- **switcher:** Outline the menu's buttons ([92f7a21](https://github.com/Venix-Sistemas/jade/commit/92f7a21))
+- **switcher:** Soften the outline of the button that opens the menu ([b3b5f97](https://github.com/Venix-Sistemas/jade/commit/b3b5f97))
+
+### ❤️ Contributors
+
+- Vinicius ([@VBviniciusVB](https://github.com/VBviniciusVB))
+
 ## v1.6.1
 
 [compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.6.0...v1.6.1)
