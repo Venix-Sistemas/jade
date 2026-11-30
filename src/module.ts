@@ -13,6 +13,7 @@ import { collectTokens, findTokenContrastIssues, findTokenOverrideIssues } from 
 import { customizeTheme } from './setup/customize-theme'
 import { registerPublicAssets } from './setup/register-assets'
 import { registerThemeComponents } from './setup/register-components'
+import { registerLabPrefetch } from './setup/lab-prefetch'
 import { withLegacyConfigKey } from './setup/legacy-config'
 import type { ConfigKeys } from './setup/legacy-config'
 import { registerThemePlugins } from './setup/register-plugins'
@@ -137,6 +138,8 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       addImports({ name, from: resolver.resolve('./runtime/composables/useVenixTheme') })
     }
     registerThemeComponents(resolver, legacyNames)
+    // Also without `color.lab`: the editor's chunk is built with the switcher either way
+    registerLabPrefetch(nuxt)
 
     // 4. Resolve color and translation options
     const colorOptions = resolveFeatureOption<ColorOptions>(options.color, {
