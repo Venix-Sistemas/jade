@@ -69,6 +69,15 @@ describe.each(MODES)('VenixThemeSwitcher: contraste no modo %s', (_mode, colors)
     }
   })
 
+  // O botão que abre o menu não se destaca no site: o ícone garante o contraste
+  it('deve ter o contorno do botão suave, mais fraco que os outros', () => {
+    const outline = contrastRatio(colors['button-outline']!, colors.bg!)
+    expect(outline).toBeGreaterThan(1.2)
+    expect(outline).toBeLessThan(2)
+    expect(style).toContain('--venix-switcher-button-border: var(--venix-switcher-button-outline);')
+    expect(style).toMatch(/@media \(prefers-contrast: more\) \{\s*\.venix-theme-switcher__trigger \{\s*--venix-switcher-button-border: var\(--venix-switcher-border\);/)
+  })
+
   it('deve ter bordas e chaves em 3:1', () => {
     expect(contrastRatio(colors.border!, colors.bg!)).toBeGreaterThanOrEqual(3)
     expect(contrastRatio(colors['switch-off']!, colors.bg!)).toBeGreaterThanOrEqual(3)

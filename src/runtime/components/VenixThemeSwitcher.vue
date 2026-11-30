@@ -823,7 +823,7 @@ interface ButtonColors {
   background?: string
   /** The icon and the label. */
   icon?: string
-  /** The outline. Without it, the standard gray one. */
+  /** The outline. Without it, the standard soft gray one. */
   border?: string
   /** The fill under the pointer or keyboard focus. Without it, `background`, when set. */
   hover?: string
@@ -1384,8 +1384,11 @@ onUnmounted(() => {
    - The only thing it follows is the light or dark mode in effect (the
      `--dark` class), never the `color-scheme` of whatever it sits in.
    - Text at 4.5:1 or more (WCAG AA) on every background it can sit on, in both
-     modes; the outline and the switches at 3:1 or more. Soft grays, not pure
-     black on white: that reads as the system's high contrast mode.
+     modes; the outlines and the switches at 3:1 or more. Soft grays, not pure
+     black on white: that reads as the system's high contrast mode. Except the
+     outline of the button that opens the menu, soft so it doesn't stand out on
+     the site (its icon carries the contrast); at 3:1 again when the system
+     asks for more contrast.
    - No faded text: `opacity` is only 0 or 1.
    - A new style takes its colors from the `--venix-switcher-*` variables below.
    - One exception: the `buttonColors` prop lets a project pick the colors of
@@ -1410,6 +1413,7 @@ onUnmounted(() => {
   --venix-switcher-active: #e8e8e8;
   --venix-switcher-border: #8a8a8a;
   --venix-switcher-separator: #e4e4e4;
+  --venix-switcher-button-outline: #d6d6d6;
   --venix-switcher-switch-off: #8a8a8a;
   --venix-switcher-knob-off: #ffffff;
   --venix-switcher-shadow: rgba(0, 0, 0, 0.12);
@@ -1424,6 +1428,7 @@ onUnmounted(() => {
   --venix-switcher-active: #363636;
   --venix-switcher-border: #757575;
   --venix-switcher-separator: #363636;
+  --venix-switcher-button-outline: #404040;
   --venix-switcher-switch-off: #757575;
   --venix-switcher-shadow: rgba(0, 0, 0, 0.25);
 }
@@ -1458,7 +1463,7 @@ onUnmounted(() => {
   /* What `buttonColors` sets, inline, over these. */
   --venix-switcher-button-bg: var(--venix-switcher-bg);
   --venix-switcher-button-icon: var(--venix-switcher-text);
-  --venix-switcher-button-border: var(--venix-switcher-border);
+  --venix-switcher-button-border: var(--venix-switcher-button-outline);
   --venix-switcher-button-hover: var(--venix-switcher-hover);
   /* Its own background and outline: it may sit on any color of the page. */
   border: 1px solid var(--venix-switcher-button-border);
@@ -1474,6 +1479,12 @@ onUnmounted(() => {
 
 .venix-theme-switcher__trigger--visible {
   opacity: 1;
+}
+
+@media (prefers-contrast: more) {
+  .venix-theme-switcher__trigger {
+    --venix-switcher-button-border: var(--venix-switcher-border);
+  }
 }
 
 .venix-theme-switcher__trigger:focus-visible {
