@@ -12,7 +12,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="../images/readme/switcher-light.png">
-    <img src="../images/readme/switcher-dark.png" alt="JadeThemeSwitcher open next to the page: the theme lab's pencil and the settings gear, then the Mode and Theme sections (each theme name in its color)" width="800">
+    <img src="../images/readme/switcher-dark.png" alt="JadeThemeSwitcher open next to the page: the theme lab's pencil and the settings gear, then the Mode and Theme sections (each theme name in its color), the row of seasonal themes and the way to the accessibility ones" width="800">
   </picture>
 </p>
 
