@@ -195,7 +195,7 @@ A warning usually means the seed itself can't get there, not that the scale is w
 **Where the tokens show up.**
 
 - **CSS:** in the variant's `[data-jade-theme]` block, after the usual variables.
-- **`useJade().tokens`:** `all` (every variant's tokens by `data-jade-theme` id), `current` (the applied theme's, `undefined` when it has none) and `cssVar('text-primary')` → `'var(--jade-text-primary)'`. See [`useJade()`](use-jade.md).
+- **`useJade().tokens`:** `all` (every variant's tokens by `data-jade-theme` id), `current` (the applied theme's, `undefined` when it has none) and `cssVar('text-primary')` → `'var(--jade-text-primary)'`. See [`useJade()`](use-jade.md). These values travel in every page's HTML, so a production build only sends them when a source file of the app or of its layers reads `tokens`. If the only reader is a package or a folder outside the app, set `color.runtimeTokens: true`, or `all` comes empty and `current` `undefined`; `false` never sends them. The CSS variables don't depend on this.
 - **UnoCSS:** one class per token, with the `jade-` prefix: `jade-bg-subtle`, `jade-text-muted`, `jade-fill-primary`. See [UnoCSS preset](unocss.md).
 - **Vuetify:** `surface`, `on-surface` and `on-background` (the text on the colors goes to every theme, with or without tokens). See [Vuetify](vuetify.md).
 - **Not in `<JadeThemeSwitcher>`:** it never takes theme colors, with or without tokens (see [Theme switcher](theme-switcher.md)).

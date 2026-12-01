@@ -25,6 +25,7 @@ import { registerOverlayScrollbars } from './setup/register-scrollbar'
 import { registerThemeVuetify } from './setup/register-vuetify'
 import { registerThemeVuetify0 } from './setup/register-vuetify0'
 import { registerThemeLab } from './setup/register-lab'
+import { needsRuntimeTokens } from './setup/runtime-tokens'
 import { registerThemeIcon } from './setup/register-icon'
 import { iconDependencies, inlineModuleOptions, resolveIconOptions } from './setup/icon-dependency'
 
@@ -160,6 +161,7 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       themeColorMeta: false,
       highContrast: false,
       lab: false,
+      runtimeTokens: 'auto',
     })
     const themeColorMeta = resolveThemeColorName(colorOptions.themeColorMeta)
     if (colorOptions.themeColorMeta && !themeColorMeta) {
@@ -241,7 +243,10 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     const lab = colorOptions.enabled && colorOptions.lab ? registerThemeLab(nuxt, resolver, assetTheme) : undefined
 
     // 9. Configure runtimeConfig
-    const tokens = colorOptions.enabled ? collectTokens(theme.colors.themes, colorOptions.contrast || 'AA') : {}
+    // Only for `useJade().tokens`: they'd weigh on every page's HTML for nothing otherwise
+    const tokens = colorOptions.enabled && needsRuntimeTokens(nuxt, colorOptions.runtimeTokens)
+      ? collectTokens(theme.colors.themes, colorOptions.contrast || 'AA')
+      : {}
     const runtimeConfig: VenixRuntimeConfig = {
       defaultTheme: theme.colors?.defaultColor || DEFAULT_THEME,
       colorThemes: colorOptions.themes,

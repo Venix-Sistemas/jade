@@ -65,14 +65,16 @@ describe('jade module', () => {
       expect(html).toContain('#123456')
     })
 
-    it('manda ao cliente só os hex dos tokens, não o motor que os calcula', async () => {
-      // O motor de cores (Leonardo, em `utils/scale.ts`) roda só no build do
-      // módulo; o navegador recebe os hex prontos em `runtimeConfig`. Nada
-      // mais garante isso: um import errado em `src/runtime/` ou em
-      // `utils/index.ts` o levaria ao bundle sem nenhum aviso.
+    it('não manda os hex dos tokens no HTML de um app que não os lê', async () => {
       const html = await $fetch<string>('/')
-      expect(html, 'os tokens chegam ao cliente como hex').toMatch(/"fill-primary":"#123456"/i)
+      expect(html).not.toContain('"fill-primary"')
+    })
 
+    it('não manda ao cliente o motor que calcula os tokens', async () => {
+      // O motor de cores (Leonardo, em `utils/scale.ts`) roda só no build do
+      // módulo; o navegador recebe os hex prontos. Nada mais garante isso: um
+      // import errado em `src/runtime/` ou em `utils/index.ts` o levaria ao
+      // bundle sem nenhum aviso.
       const publicDir = resolve(useTestContext().nuxt!.options.nitro.output!.dir!, 'public')
       const files = clientFiles(publicDir)
       expect(files.length, 'achou os arquivos do cliente').toBeGreaterThan(0)

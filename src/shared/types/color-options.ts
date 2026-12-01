@@ -94,6 +94,15 @@ export interface ColorOptions {
    * browser, loaded only when needed. Default: `false`.
    */
   lab: boolean
+  /**
+   * Whether the hex values behind `useJade().tokens` (`all` and `current`) go
+   * to the app, inside every page's HTML. The CSS variables don't need them.
+   * `'auto'` sends them only when a source file of the app or of its layers
+   * reads `tokens` (always in development). Set `true` when only a package or a
+   * folder outside the app reads them, `false` to never send them. Default:
+   * `'auto'`.
+   */
+  runtimeTokens: boolean | 'auto'
 }
 
 /** A color of a theme variant that can drive `theme-color`: `'background'`, `'primary'`… */
