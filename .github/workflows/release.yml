@@ -21,18 +21,19 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.19.0
           registry-url: https://registry.npmjs.org
 
-      - run: npm i -g --force corepack@latest && corepack enable
+      - run: npm i -g --force corepack@0.36.0 && corepack enable
 
-      # Trusted publishing needs npm 11.5.1 or newer
+      # Trusted publishing needs npm 11.5.1 or newer. A fixed version, as every
+      # tool in this job: it runs with the right to publish the package
       - name: Update npm
-        run: npm i -g npm@latest
+        run: npm i -g npm@12.2.3
 
       - name: Check the tag against package.json
         run: |
@@ -43,7 +44,7 @@ jobs:
           fi
 
       - name: Install dependencies
-        run: npx nypm@latest i
+        run: pnpm install --frozen-lockfile
 
       - name: Playground prepare
         run: npm run dev:prepare

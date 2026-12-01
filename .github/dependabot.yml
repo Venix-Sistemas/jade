@@ -1,0 +1,30 @@
+# Weekly pull requests for newer versions; security fixes don't wait for them.
+# The tool versions written inside the workflow scripts (`corepack@…`, `npm@…`)
+# aren't seen here: bump those by hand.
+version: 2
+
+updates:
+  # The actions are pinned by commit; this moves the hash and its version comment
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Not the day a version comes out: a bad one is usually caught within a week
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
