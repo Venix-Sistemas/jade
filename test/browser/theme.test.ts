@@ -31,12 +31,20 @@ describe('theme in a browser', async () => {
     await Promise.all(contexts.splice(0).map(context => context.close()))
   })
 
-  /** A visitor who saved the automatic theme and mode earlier: the project default is `dark`, so these cookies are what make the page follow the system and the season. */
-  const followSystem = (context: BrowserContext) =>
-    context.addCookies([
+  /** A day with no season running, the project's own included. */
+  const OFF_SEASON = '2026-07-10T12:00:00'
+
+  /**
+   * A visitor who saved the automatic theme and mode earlier: the project default is `dark`, so these cookies are what make the page follow the system and the season.
+   * The season is the one of `time`, set on the browser's clock, which keeps running from there. The server renders with the real date, but the pre-hydration script and the app resolve the theme again with the browser's.
+   */
+  const followSystem = async (context: BrowserContext, time = OFF_SEASON) => {
+    await context.clock.install({ time: new Date(time) })
+    await context.addCookies([
       { name: COOKIE.preference, value: 'system', url: url('/') },
       { name: COOKIE.mode, value: 'system', url: url('/') },
     ])
+  }
 
   /** Gives consent before any page script runs, the way a cookie banner would have in an earlier visit. */
   const grantConsent = (context: BrowserContext) =>
@@ -126,9 +134,8 @@ describe('theme in a browser', async () => {
   describe('tema sazonal', () => {
     const open = async (time: string) => {
       const context = await newContext({ colorScheme: 'light' })
-      await followSystem(context)
+      await followSystem(context, time)
       const page = await context.newPage()
-      await page.clock.install({ time: new Date(time) })
       await page.goto('/')
       return page
     }
@@ -151,9 +158,8 @@ describe('theme in a browser', async () => {
   describe('datas por idioma', () => {
     const open = async (locale: string, time: string) => {
       const context = await newContext({ colorScheme: 'light', locale })
-      await followSystem(context)
+      await followSystem(context, time)
       const page = await context.newPage()
-      await page.clock.install({ time: new Date(time) })
       await page.goto('/')
       return page
     }
@@ -175,9 +181,8 @@ describe('theme in a browser', async () => {
     /** The menu, open, on a given day. */
     const openOn = async (time: string) => {
       const context = await newContext({ colorScheme: 'light' })
-      await followSystem(context)
+      await followSystem(context, time)
       const page = await context.newPage()
-      await page.clock.install({ time: new Date(time) })
       await page.goto('/')
       await openMenu(page)
       return page
