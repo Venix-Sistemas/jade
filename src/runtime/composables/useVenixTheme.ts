@@ -8,6 +8,7 @@ import { useThemeSeasonal } from './useThemeSeasonal'
 import { useThemeColors } from './useThemeColors'
 import { hasCookieConsent } from '../../shared/utils/consent'
 import { themeColorOf } from '../../shared/utils/theme-color'
+import { pendingThemeStyles, themeStylesHref } from '../../shared/utils/theme-styles'
 import { buildResolvedTheme } from '../../shared/utils/theme-config'
 import { findVariantOwner, isModePreference, isSelectableGroup, normalizeThemeSelection, resolveMode, resolveThemeSelection } from '../../shared/utils/theme-resolve'
 import type { ThemeSelection } from '../../shared/utils/theme-resolve'
@@ -142,12 +143,28 @@ function createThemeCore() {
     meta.content = color
   }
 
+  // `color.splitStyles`: the stylesheet a variant still waits for, if any
+  const waitingFor = (variantId: string): HTMLLinkElement | null => {
+    const styles = themeConfig?.themeStyles
+    return styles ? pendingThemeStyles(styles, themeStylesHref(styles, config.app), variantId, theme.colors.groups) : null
+  }
+
   const apply = (selection: ThemeSelection) => {
     if (!shouldApplyColors) return
 
     const resolved = getResolvedTheme(selection)
 
     if (typeof document !== 'undefined') {
+      // Switching before its colors arrive would show the page without them:
+      // the current ones stay until then, or for good if the file fails (the
+      // next switch asks for it again)
+      const pending = waitingFor(resolved)
+      if (pending) {
+        // Whatever is selected by then: it may have changed again
+        pending.addEventListener('load', () => applyWithTransition(currentSelection()), { once: true })
+        return
+      }
+
       const html = document.documentElement
       html.classList.remove(...colors.themeValues.value.flatMap(id => themeClasses(id, legacyNames)))
       html.classList.add(...themeClasses(resolved, legacyNames))
@@ -368,6 +385,7 @@ function createThemeCore() {
     getResolvedTheme,
     apply,
     applyWithTransition,
+    waitingFor,
     syncPersistence,
     setConsent,
     setTheme,
@@ -574,6 +592,8 @@ function installThemeEffects(core: ThemeCore) {
 
     // After hydration, so the server's markup (which can't know) still matches
     followContrast()
+    // A page without the pre-hydration script still gets its theme's stylesheet
+    core.waitingFor(core.getResolvedTheme())
     window.matchMedia('(prefers-contrast: more)').addEventListener('change', followContrast)
 
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {

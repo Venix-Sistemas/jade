@@ -26,6 +26,7 @@ import { registerThemeVuetify } from './setup/register-vuetify'
 import { registerThemeVuetify0 } from './setup/register-vuetify0'
 import { registerThemeLab } from './setup/register-lab'
 import { needsRuntimeTokens } from './setup/runtime-tokens'
+import { criticalThemes, registerThemeFiles } from './setup/split-styles'
 import { registerThemeIcon } from './setup/register-icon'
 import { iconDependencies, inlineModuleOptions, resolveIconOptions } from './setup/icon-dependency'
 
@@ -162,6 +163,7 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       highContrast: false,
       lab: false,
       runtimeTokens: 'auto',
+      splitStyles: true,
     })
     const themeColorMeta = resolveThemeColorName(colorOptions.themeColorMeta)
     if (colorOptions.themeColorMeta && !themeColorMeta) {
@@ -218,7 +220,10 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     registerOverlayScrollbars(nuxt, resolver, theme)
     // Fonts and cursors are files of the app: under `app.baseURL` when it isn't `/`
     const assetTheme = withAppBaseURL(theme, nuxt.options.app.baseURL)
-    registerThemeCSS(nuxt, assetTheme)
+    // Only in the build: in development one stylesheet keeps updating on its own
+    const critical = shouldApplyColors && colorOptions.splitStyles && !nuxt.options.dev ? criticalThemes(colorOptions) : undefined
+    const themeStyles = critical && await registerThemeFiles(nuxt, assetTheme, critical)
+    registerThemeCSS(nuxt, assetTheme, themeStyles ? id => themeStyles.critical.includes(id) : undefined)
     registerThemeTypes(theme)
     registerFontPreloads(nuxt, assetTheme)
 
@@ -262,6 +267,7 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       legacyNames,
       ...(themeColorMeta && { themeColorMeta }),
       ...(lab && { lab }),
+      ...(themeStyles && { themeStyles }),
       tokens,
       icon: {
         aliases: iconOptions.aliases,

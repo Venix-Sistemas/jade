@@ -21,6 +21,7 @@ import {
   LEGACY_SCROLLBAR_ATTRIBUTE,
   LEGACY_CURSOR_ATTRIBUTE,
   LEGACY_FONT_ATTRIBUTE,
+  THEME_STYLES_ATTRIBUTE,
 } from '../../shared/constants'
 
 declare global {
@@ -49,6 +50,8 @@ export interface InitThemeOptions {
    * some (`localeDateRanges`); `null` when no theme has them.
    */
   locale: InitLocaleOptions | null
+  /** `color.splitStyles`: the folder of the themes' own stylesheets and the variants that have none; `null` when there is only one stylesheet. */
+  styles: { href: string, critical: string[], attribute: string } | null
 }
 
 export interface InitLocaleOptions {
@@ -173,6 +176,16 @@ export default function initTheme(
   }
   window.__VENIX_INITIAL_THEME__ = theme
 
+  // `color.splitStyles`: a theme with a stylesheet of its own gets its `<link>`
+  // written by the parser, which holds the first paint in every browser.
+  const styles = options.styles
+  if (styles && !styles.critical.includes(theme)) {
+    const name = Object.keys(colors.groups).find(group => Object.values(colors.groups[group]!.variants).includes(theme))
+    if (name) {
+      document.write('<link rel="stylesheet" href="' + styles.href.replace(/"/g, '&quot;') + name + '.css" ' + styles.attribute + '="' + name + '" onerror="this.setAttribute(\'' + styles.attribute + '-failed\',\'\')">')
+    }
+  }
+
   // `theme-color`, so the browser bar has the theme's color on the first
   // paint. This script is the first thing in `<head>`, so it writes the tag
   // itself (the one `useJade` keeps up to date on each switch).
@@ -204,8 +217,9 @@ export default function initTheme(
   }
 }
 
-export function createInitThemeOptions(requireConsent: boolean, themeColor: string | null = null, legacyNames = true, locale: InitLocaleOptions | null = null): InitThemeOptions {
+export function createInitThemeOptions(requireConsent: boolean, themeColor: string | null = null, legacyNames = true, locale: InitLocaleOptions | null = null, styles: { href: string, critical: string[] } | null = null): InitThemeOptions {
   return {
+    styles: styles && { ...styles, attribute: THEME_STYLES_ATTRIBUTE },
     requireConsent,
     themeColor,
     locale,

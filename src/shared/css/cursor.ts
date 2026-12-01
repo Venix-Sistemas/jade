@@ -123,9 +123,10 @@ const rule = (selectors: string[], type: CursorType): string =>
 const imageValue = (image: CursorImage, type: CursorType): string =>
   `url('${image.path}')${image.hotspot ? ` ${image.hotspot}` : ''}, ${type}`
 
-export function generateCustomCursorCSS(theme: ThemeConfig): string {
+/** The cursor values of each color variant that differ from `:root`. */
+function variantCursors(theme: ThemeConfig): Array<[string, Partial<Record<CursorType, string>>]> {
   const cursor = theme.customCursor
-  if (!cursor || !cursor.enabled) return ''
+  if (!cursor || !cursor.enabled) return []
 
   const images = cursor.defaultCursors ?? {}
 
@@ -140,8 +141,6 @@ export function generateCustomCursorCSS(theme: ThemeConfig): string {
     for (const id of Object.values(group.variants)) if (id) owners[id] = name
   }
 
-  // The cursor values of each color variant that differ from `:root`: one
-  // block per `data-jade-theme` value, like the color variables (see colors.ts).
   const variants: Array<[string, Partial<Record<CursorType, string>>]> = []
   if (theme.colors?.enabled !== false) {
     for (const [id, colors] of Object.entries(theme.colors?.themes ?? {})) {
@@ -170,6 +169,31 @@ export function generateCustomCursorCSS(theme: ThemeConfig): string {
     }
   }
 
+  return variants
+}
+
+/** One block per `data-jade-theme` value, like the color variables (see colors.ts), of the variants `include` accepts. */
+function variantBlocks(variants: ReturnType<typeof variantCursors>, include: (id: string) => boolean): string {
+  return variants.filter(([id]) => include(id)).map(([id, values]) => {
+    const vars = CURSOR_TYPES.filter(type => values[type]).map(type => `  --jade-cursor-${type}: ${values[type]};`)
+    return `:root[${THEME_ATTRIBUTE}='${id}'] {\n${vars.join('\n')}\n}\n`
+  }).join('')
+}
+
+/** Only the variants' own cursor values: their share of a theme's own stylesheet (`color.splitStyles`). */
+export function generateCursorThemesCSS(theme: ThemeConfig, include: (id: string) => boolean): string {
+  return variantBlocks(variantCursors(theme), include)
+}
+
+/** The whole cursor CSS; with `include`, only those variants' own values. */
+export function generateCustomCursorCSS(theme: ThemeConfig, include: (id: string) => boolean = () => true): string {
+  const cursor = theme.customCursor
+  if (!cursor || !cursor.enabled) return ''
+
+  const images = cursor.defaultCursors ?? {}
+  const fallback = (type: CursorType): string => images[type] ? imageValue(images[type], type) : type
+  const variants = variantCursors(theme)
+
   const types = CURSOR_TYPES.filter(type => images[type] || variants.some(([, values]) => values[type]))
   if (!types.length) return ''
 
@@ -183,10 +207,7 @@ export function generateCustomCursorCSS(theme: ThemeConfig): string {
   // The names up to 1.5, aliases of the new ones on the same element, so they follow every block below
   const aliases = theme.legacyNames !== false ? types.map(type => `  --cursor-${type}: var(--jade-cursor-${type});`) : []
   css += `:root {\n${[...types.map(type => `  --jade-cursor-${type}: ${fallback(type)};`), ...aliases].join('\n')}\n}\n`
-  for (const [id, values] of variants) {
-    const vars = types.filter(type => values[type]).map(type => `  --jade-cursor-${type}: ${values[type]};`)
-    css += `:root[${THEME_ATTRIBUTE}='${id}'] {\n${vars.join('\n')}\n}\n`
-  }
+  css += variantBlocks(variants, include)
   // The visitor turned the custom cursor off (see `cursor.set()`): the
   // system's cursors, as with `'none'`, whatever the theme. Same specificity
   // as the theme blocks above, so it wins by coming after them.

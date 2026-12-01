@@ -4,8 +4,8 @@ import type { Nuxt } from '@nuxt/schema'
 import type { ThemeConfig } from '../shared/types'
 import { processTheme } from '../shared/css'
 
-export function registerThemeCSS(nuxt: Nuxt, theme: ThemeConfig) {
-  const css = processTheme(theme)
+export function registerThemeCSS(nuxt: Nuxt, theme: ThemeConfig, include?: (id: string) => boolean) {
+  const css = processTheme(theme, include)
 
   if (css) {
     const template = addTemplate({

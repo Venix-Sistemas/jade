@@ -103,6 +103,23 @@ export interface ColorOptions {
    * `'auto'`.
    */
   runtimeTokens: boolean | 'auto'
+  /**
+   * In production, keeps only the default theme's variants in the app's
+   * stylesheet and gives each other theme a file of its own, asked for only by
+   * who is on it (chosen, in season or asked for by the system): before the
+   * first paint, or when switching to it. `false` keeps a single stylesheet,
+   * for a tool or a test that switches the theme attribute on its own.
+   * Default: `true`.
+   */
+  splitStyles: boolean
+}
+
+/** The themes' own stylesheets (`color.splitStyles`). */
+export interface ThemeStyles {
+  /** Their folder, relative to `app.cdnURL`/`app.baseURL`; each file is `<theme>.css`. */
+  path: string
+  /** The variants already in the app's own stylesheet. */
+  critical: string[]
 }
 
 /** A color of a theme variant that can drive `theme-color`: `'background'`, `'primary'`… */

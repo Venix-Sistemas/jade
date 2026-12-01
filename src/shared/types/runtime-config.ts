@@ -1,4 +1,5 @@
 // src/shared/types/runtime-config.ts
+import type { ThemeStyles } from './color-options'
 import type { ThemeEntry } from './colors'
 
 /**
@@ -37,6 +38,8 @@ export interface VenixRuntimeConfig {
     /** Changes with the built CSS, so a cached custom CSS of another build isn't reused. */
     version: string
   }
+  /** `color.splitStyles`: the themes' own stylesheets; absent in development and when off. */
+  themeStyles?: ThemeStyles
   icon: {
     aliases: Record<string, string>
   }

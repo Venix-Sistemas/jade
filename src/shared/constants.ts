@@ -164,3 +164,7 @@ export const NON_COLOR_PROPERTIES = [
   'menu',
   'surfaceBase',
 ] as const
+
+/** Marks the `<link>` of a theme's own stylesheet (`color.splitStyles`) with its name, and one that failed to load. */
+export const THEME_STYLES_ATTRIBUTE = 'data-jade-styles'
+export const THEME_STYLES_FAILED_ATTRIBUTE = `${THEME_STYLES_ATTRIBUTE}-failed` // the script appends the same suffix

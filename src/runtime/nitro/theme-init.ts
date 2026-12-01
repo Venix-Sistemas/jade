@@ -4,10 +4,12 @@ import scriptSources from '#jade-init-script'
 import { createInitThemeOptions, renderInitThemeScript } from '../scripts/theme-init'
 import { buildResolvedTheme } from '../../shared/utils/theme-config'
 import { extractLocales } from '../../shared/utils/load'
-import { DEFAULT_LOCALE, DEFAULT_LOCALE_COOKIE_NAME } from '../../shared/constants'
+import { themeStylesHref } from '../../shared/utils/theme-styles'
+import { DEFAULT_LOCALE, DEFAULT_LOCALE_COOKIE_NAME, THEME_ATTRIBUTE } from '../../shared/constants'
 
 interface RenderHtmlContext {
   head: string[]
+  htmlAttrs: string[]
 }
 
 interface RenderHtmlMeta {
@@ -38,7 +40,11 @@ export default defineNitroPlugin((nitroApp) => {
   // The pre-hydration script (see `runtime/scripts/theme-init.ts`), injected
   // inline at the top of `<head>`, before the Vue bundle — that's what avoids
   // the wrong-theme flash before hydration.
-  const scriptBody = renderInitThemeScript(theme, createInitThemeOptions(themeConfig?.requireConsent !== false, themeConfig?.themeColorMeta ?? null, themeConfig?.legacyNames !== false, locale), scriptSources)
+  // `color.splitStyles`: the themes' own stylesheets
+  const themeStyles = themeConfig?.themeStyles
+  const styles = themeStyles ? { href: themeStylesHref(themeStyles, runtimeConfig.app), critical: themeStyles.critical } : null
+
+  const scriptBody = renderInitThemeScript(theme, createInitThemeOptions(themeConfig?.requireConsent !== false, themeConfig?.themeColorMeta ?? null, themeConfig?.legacyNames !== false, locale, styles), scriptSources)
 
   // `render:html` is added by Nuxt's own Nitro integration, it isn't part of
   // "plain" nitropack's `NitroRuntimeHooks` — cast needed for the same
@@ -53,6 +59,12 @@ export default defineNitroPlugin((nitroApp) => {
     // request's nonce; `nuxt-security` exposes it here when nonces are on.
     const nonce = event?.context?.security?.nonce
     const nonceAttr = nonce ? ` nonce="${nonce.replace(/"/g, '&quot;')}"` : ''
-    html.head.unshift(`<script${nonceAttr}>${scriptBody}</script>`)
+    // Without JavaScript, the stylesheet of the theme the server rendered
+    const rendered = html.htmlAttrs.join(' ').match(new RegExp(`${THEME_ATTRIBUTE}="([^"]*)"`))?.[1]
+    const file = styles && rendered && !styles.critical.includes(rendered)
+      ? Object.keys(theme.colors.groups).find(name => Object.values(theme.colors.groups[name]!.variants).includes(rendered))
+      : undefined
+    const noScript = file ? `<noscript><link rel="stylesheet" href="${styles!.href.replace(/"/g, '&quot;')}${file}.css"></noscript>` : ''
+    html.head.unshift(`<script${nonceAttr}>${scriptBody}</script>${noScript}`)
   })
 })
