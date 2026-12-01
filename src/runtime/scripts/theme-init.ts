@@ -182,7 +182,11 @@ export default function initTheme(
   if (styles && !styles.critical.includes(theme)) {
     const name = Object.keys(colors.groups).find(group => Object.values(colors.groups[group]!.variants).includes(theme))
     if (name) {
-      document.write('<link rel="stylesheet" href="' + styles.href.replace(/"/g, '&quot;') + name + '.css" ' + styles.attribute + '="' + name + '" onerror="this.setAttribute(\'' + styles.attribute + '-failed\',\'\')">')
+      document.write('<link rel="stylesheet" href="' + styles.href.replace(/"/g, '&quot;') + name + '.css" ' + styles.attribute + '="' + name + '">')
+      // Not an `onerror` attribute: a strict Content-Security-Policy blocks
+      // those, nonce or not. Nothing can fail before this line runs.
+      const link = document.querySelector<HTMLLinkElement>('link[' + styles.attribute + ']')
+      if (link) link.onerror = () => link.setAttribute(styles.attribute + '-failed', '')
     }
   }
 

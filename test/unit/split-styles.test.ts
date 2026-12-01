@@ -69,26 +69,36 @@ describe('script do <head> com o CSS dividido', () => {
   const resolved = buildResolvedTheme({ defaultTheme: 'dark', colorThemes: {} })
   const options = createInitThemeOptions(false, null, true, null, { href: '/themes/', critical: ['dark', 'light'] })
 
-  /** Roda o script com um documento falso e devolve o que ele escreveu na página. */
+  /** Roda o script com um documento falso e devolve o que ele escreveu na página e o `<link>` que achou depois. */
   const run = (cookie: string) => {
     const written: string[] = []
+    const attributes: string[] = []
+    const link: { onerror?: () => void, setAttribute: (name: string) => void } = { setAttribute: name => attributes.push(name) }
     const document = {
       cookie,
       write: (html: string) => written.push(html),
+      querySelector: () => link,
       documentElement: { classList: { add: () => {} }, setAttribute: () => {} },
     }
     new Function('window', 'document', 'localStorage', renderInitThemeScript(resolved, options))({ matchMedia: () => ({ matches: false }) }, document, undefined)
-    return written
+    return { written, link, attributes }
   }
 
   it('não deve pedir arquivo nenhum para quem está no tema padrão', () => {
-    expect(run('venix-theme-preference=venix; venix-theme-mode=light')).toEqual([])
+    expect(run('venix-theme-preference=venix; venix-theme-mode=light').written).toEqual([])
   })
 
   it('deve bloquear a tela até chegar o arquivo do tema escolhido, e só dele', () => {
-    const written = run('venix-theme-preference=highContrast; venix-theme-mode=dark')
+    const { written } = run('venix-theme-preference=highContrast; venix-theme-mode=dark')
     expect(written).toHaveLength(1)
-    expect(written[0]).toContain('<link rel="stylesheet" href="/themes/highContrast.css" data-jade-styles="highContrast" ')
+    expect(written[0]).toContain('<link rel="stylesheet" href="/themes/highContrast.css" data-jade-styles="highContrast">')
+  })
+
+  it('deve marcar o arquivo que falhar sem atributo de evento, que um CSP rigoroso bloqueia', () => {
+    const { written, link, attributes } = run('venix-theme-preference=highContrast; venix-theme-mode=dark')
+    expect(written[0]).not.toMatch(/\son\w+=/)
+    link.onerror!()
+    expect(attributes).toEqual(['data-jade-styles-failed'])
   })
 })
 
