@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { auditCode } from './code'
 import type { CodeFinding } from './code'
-import { readSources } from './files'
+import { detectStack, readSources } from './files'
 import { auditTheme, listThemes } from './page'
 import type { PageIssue } from './page'
 import { withClaudeBlock } from './claude'
@@ -140,7 +140,7 @@ export async function run(argv: string[]): Promise<number> {
       return 1
     }
     const files = readSources(process.cwd(), paths.length ? paths : ['.'], ignore)
-    code = auditCode(files)
+    code = auditCode(files, detectStack(process.cwd()))
     if (!json) printCode(code, files.length)
   }
 

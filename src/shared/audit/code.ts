@@ -3,6 +3,7 @@
 // legible only by luck. Pure functions over the text of the files.
 import { COLOR_PROPERTIES } from '../constants'
 import { TOKEN_NAMES, TOKEN_ROLES } from '../token-names'
+import type { TokenRole } from '../token-names'
 
 export type Severity = 'error' | 'warning'
 
@@ -34,6 +35,13 @@ interface Rule {
   declarations: Declaration[]
 }
 
+/** What the project paints with besides CSS, to suggest the fix the way it writes. */
+export interface Stack {
+  vuetify?: boolean
+  /** UnoCSS with the Jade preset: the `jade-*` classes exist. */
+  unocss?: boolean
+}
+
 /** On a line, or the one above it, keeps the audit quiet about it. */
 export const IGNORE_MARK = 'jade-audit-ignore'
 /** Anywhere in a file, keeps the audit quiet about the whole of it. */
@@ -62,13 +70,27 @@ const SEE_THROUGH_BLACK = /(?<![\w-])(?:rgba?\(\s*0(?:\s*,\s*|\s+)0(?:\s*,\s*|\s
 const SHADOW_NEUTRAL = /(?<![\w-])(?:rgba?\(\s*(0|255)(?:\s*,\s*|\s+)\1(?:\s*,\s*|\s+)\1(?![\d.])[^)]*\)|#(?:000(?:000)?|fff(?:fff)?)(?:[\da-f]{2})?(?![\w-])|black(?![\w-])|white(?![\w-]))/gi
 
 const UTILITY = '(?:text|bg|border(?:-[trblxyse])?|ring(?:-offset)?|outline|fill|stroke|from|via|to|decoration|divide|accent|caret|placeholder|shadow)'
-const PALETTE = '(?:slate|gray|grey|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)'
-/** `text-red-500`, `bg-white`, `bg-[#123456]`: colors of a utility framework, not of the theme. */
-const PALETTE_CLASS = new RegExp(`(?<![\\w$.-])${UTILITY}-(?:${PALETTE}-(?:50|[1-9]00|950)(?:/\\d+)?|white(?:/\\d+)?|black(?![\\w/-])|\\[(?:#[\\da-fA-F]{3,8}|(?:rgba?|hsla?|oklab|oklch|lab|lch|hwb)\\([^\\]\\s]*\\))\\])(?![\\w-])`, 'g')
+const PALETTE = 'slate|gray|grey|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose'
+// Vuetify's own names, besides the ones above
+const MATERIAL = 'deep-purple|deep-orange|light-blue|light-green|blue-grey|brown'
+/** A color of a palette, with its shade: `red`, `red-500`, `red5`, `red-darken-2`. */
+const SHADE = `(?:${MATERIAL}|${PALETTE})(?:-(?:lighten|darken|accent)-[1-5]|-?(?:950|[1-9]00|50|[1-9]))?`
+/** `text-red-500`, `bg-white`, `bg-[#123456]`: colors of a framework, not of the theme. */
+const PALETTE_CLASS = new RegExp(`(?<![\\w$.-])${UTILITY}-(?:${SHADE}(?:/\\d+)?|white(?:/\\d+)?|black(?![\\w/-])|\\[(?:#[\\da-fA-F]{3,8}|(?:rgba?|hsla?|oklab|oklch|lab|lch|hwb)\\([^\\]\\s]*\\))\\])(?![\\w-])`, 'g')
+const PALETTE_VALUE = new RegExp(`^(?:${SHADE}|white|black)$`)
+/** `color="red"`, `bg-color="#f00"`, `:color="ok ? 'green' : 'red'"`: component props. */
+const COLOR_ATTRIBUTE = /(?<![\w-])(:?)((?:[a-z]+-)*color)="([^"]*)"/g
+/** The classes of the UnoCSS preset, to tell the ones that don't exist. */
+const JADE_CLASS = /(?<![\w$.-])jade-((?:bg|text|fill|on|border)(?:-[a-z0-9]+)*)(?![\w-])/g
+/** A theme color as text, in the classes of Vuetify and of the UnoCSS preset. */
+const BRAND_TEXT_CLASS = new RegExp(`(?<![\\w$.-])text-(${TOKEN_ROLES.join('|')})(?![\\w-])`, 'g')
+
 /** `color: '#f00'` in a `:style` binding or an object in a script. */
 const SCRIPT_COLOR = /(?<![\w$-])['"]?(color|background|background-?[cC]olor|border-?[cC]olor|fill|stroke)['"]?\s*:\s*(['"`])((?:(?!\2).)*)\2/g
 /** Where the colors of the themes are set, not used. */
 const CONFIG_FILE = /(?:^|\/)[\w.-]*\.config\.[cm]?[jt]s$/
+
+const COMMENT_LINE = /^\s*(?:\/\/|\/?\*|<!--)/
 
 const TEXT_PROPERTIES = ['color', '-webkit-text-fill-color']
 const BACKGROUND_PROPERTIES = ['background', 'background-color']
@@ -189,9 +211,31 @@ function withoutVars(value: string): string {
   return result
 }
 
+/** `rgb(var(--v-theme-surface))`: the channels come from a variable, as Vuetify writes its colors. */
+const COLOR_OF_VAR = /(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(\s*var\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/gi
+
+/** The role a color of a palette most likely stands for, or `null` for a neutral or an unknown one. */
+function roleOf(color: string): TokenRole | null {
+  if (/red|rose|pink/.test(color)) return 'error'
+  if (/green|emerald|lime/.test(color)) return 'success'
+  if (/orange|amber|yellow/.test(color)) return 'warning'
+  if (/(?<!-)blue(?!-)|light-blue|sky|cyan/.test(color)) return 'info'
+  return null
+}
+
+/** What to write instead of a utility class with its own color. */
+function insteadOfClass(found: string, stack: Stack): string {
+  const kind = /^(?:bg|from|via|to)-/.test(found) ? 'bg' : /^(?:border|ring|outline|divide)-/.test(found) ? 'border' : 'text'
+  const role = roleOf(found)
+  const token = kind === 'border' ? 'border' : role ? `${kind}-${role}` : kind === 'bg' ? 'bg-subtle' : 'text'
+  if (stack.unocss) return `Use the class \`jade-${token}\`.`
+  if (stack.vuetify && kind === 'bg') return `Use the class \`bg-${role ?? 'surface'}\`.`
+  return `Use \`var(--jade-${token})\` in the CSS.`
+}
+
 /** Whether a value writes a color of its own, outside `var()`, URLs and quotes. */
 function writesColor(value: string, allowed?: RegExp): boolean {
-  let literal = withoutVars(value.replace(/url\([^)]*\)|"[^"]*"|'[^']*'/g, ' '))
+  let literal = withoutVars(value.replace(/url\([^)]*\)|"[^"]*"|'[^']*'/g, ' ').replace(COLOR_OF_VAR, ' '))
   if (allowed) literal = literal.replace(allowed, ' ')
   return LITERAL_COLOR.test(literal) || new RegExp(`${NAMED_COLORS.source}(?!\\s*\\()`, 'i').test(literal)
 }
@@ -225,7 +269,7 @@ function closest(name: string): string {
     ?? [...KNOWN].reduce((best, known) => distance(name, known) < distance(name, best) ? known : best)
 }
 
-export function auditCode(sources: SourceFile[]): CodeFinding[] {
+export function auditCode(sources: SourceFile[], stack: Stack = {}): CodeFinding[] {
   const files = sources.filter(file => !file.content.includes(IGNORE_FILE_MARK))
   const parsed = files.map(file => ({ file, rules: cssOf(file) }))
 
@@ -255,7 +299,7 @@ export function auditCode(sources: SourceFile[]): CodeFinding[] {
     // Variables that don't exist, wherever they are read: markup and scripts too
     lines.forEach((text, index) => {
       // A comment names things that nothing reads
-      if (/^\s*(?:\/\/|\/?\*|<!--)/.test(text)) return
+      if (COMMENT_LINE.test(text)) return
       for (const [, name] of text.matchAll(/var\(\s*--jade-([a-z][a-z0-9-]*)(?=\s*[,)])/g)) {
         if (KNOWN.has(name!) || OPEN_FAMILIES.some(family => name!.startsWith(family))) continue
         report({ property: 'var', value: `--jade-${name}`, line: index + 1 }, 'error', 'unknown-var', `\`--jade-${name}\` doesn't exist. Did you mean \`--jade-${closest(name!)}\`?`)
@@ -272,15 +316,38 @@ export function auditCode(sources: SourceFile[]): CodeFinding[] {
       // The `<style>` blocks are read as CSS below
       const code = file.content.replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, block => block.replace(/[^\n]/g, ' '))
       code.split('\n').forEach((text, index) => {
+        if (COMMENT_LINE.test(text)) return
         const line = index + 1
         for (const [found] of text.matchAll(PALETTE_CLASS)) {
-          report({ property: 'class', value: found, line }, 'error', 'palette-class', `This color doesn't follow the theme or the mode. ${NO_NEW_COLORS}`)
+          report({ property: 'class', value: found, line }, 'error', 'palette-class', `This color doesn't follow the theme or the mode. ${insteadOfClass(found, stack)} ${NO_NEW_COLORS}`)
         }
-        for (const [, property, , value] of text.matchAll(SCRIPT_COLOR)) {
+        for (const [found, name] of text.matchAll(JADE_CLASS)) {
+          if (!KNOWN.has(name!)) report({ property: 'class', value: found, line }, 'error', 'unknown-var', `\`${found}\` doesn't exist. Did you mean \`jade-${closest(name!)}\`?`)
+        }
+        for (const [found, role] of text.matchAll(BRAND_TEXT_CLASS)) {
+          const instead = stack.unocss ? `the class \`jade-text-${role}\`` : `\`var(--jade-text-${role})\` in the CSS`
+          report({ property: 'class', value: found, line }, 'warning', 'brand-text', `A theme color as text isn't legible on every theme. Use ${instead}.`)
+        }
+        if (/\.(?:vue|[jt]sx)$/.test(file.path)) {
+          for (const [, bound, property, value] of text.matchAll(COLOR_ATTRIBUTE)) {
+            // A bound one is an expression: only the strings in it are colors
+            const colors = bound ? [...value!.matchAll(/'([^']*)'/g)].map(match => match[1]!) : [value!]
+            for (const color of colors) {
+              if (!PALETTE_VALUE.test(color) && !(/^(?:#[\da-f]{3,8}|(?:rgba?|hsla?)\(.*\)|[a-z]+)$/i.test(color) && writesColor(color))) continue
+              const instead = stack.vuetify ? `\`color="${roleOf(color) ?? 'primary'}"\`` : 'a `--jade-*` token'
+              report({ property: property!, value: color, line }, 'error', 'fixed-color', `A fixed color doesn't follow the theme or the mode. Use ${instead}. ${NO_NEW_COLORS}`)
+            }
+          }
+        }
+        for (const match of text.matchAll(SCRIPT_COLOR)) {
+          const [, property, , value] = match
+          // Inside a bound color attribute: reported above
+          if (/(?<![\w-]):(?:[a-z]+-)*color="[^"]*$/.test(text.slice(0, match.index))) continue
           // A static `style="…"` is read as CSS
           if (/(?<![:\w-])style="[^"]*$/.test(text.slice(0, text.indexOf(value!)))) continue
           // A whole value that is a color: not a sentence with a color word in it
-          if (!/^(?:#[\da-f]{3,8}|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(.*\)|[a-z]+)$/i.test(value!) || !writesColor(value!, SEE_THROUGH_BLACK)) continue
+          const whole = /^(?:#[\da-f]{3,8}|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(.*\)|[a-z]+)$/i.test(value!)
+          if (!(whole && writesColor(value!, SEE_THROUGH_BLACK)) && !(value!.includes('-') && PALETTE_VALUE.test(value!))) continue
           report({ property: property!, value: value!, line }, /\.(?:vue|[jt]sx)$/.test(file.path) ? 'error' : 'warning', 'fixed-color', `A fixed color doesn't follow the theme or the mode. ${NO_NEW_COLORS}`)
         }
       })
@@ -306,6 +373,8 @@ export function auditCode(sources: SourceFile[]): CodeFinding[] {
         const inverted = backgroundReads.some(name => onRole(name) === role)
         if (role && !inverted) report(text, 'error', 'brand-text', `A theme color as text is legible only when the color helps. Use \`var(--jade-text-${role})\`, or \`var(--jade-text)\` for plain text.`)
       }
+      const vuetifyRole = text && !background && /var\(\s*--v-theme-([a-z]+)\s*[,)]/.exec(text.value)?.[1]
+      if (text && vuetifyRole && ROLES.includes(vuetifyRole)) report(text, 'warning', 'brand-text', `A theme color as text isn't legible on every theme. Use \`var(--jade-text-${vuetifyRole})\`.`)
       const on = textReads.map(onRole).find(Boolean)
       if (text && on && background && !fill) report(text, 'error', 'on-mismatch', `\`on-${on}\` goes only over \`var(--jade-fill-${on})\`.`)
 
@@ -322,7 +391,7 @@ export function auditCode(sources: SourceFile[]): CodeFinding[] {
         const isText = TEXT_PROPERTIES.includes(property)
         const isBackground = BACKGROUND_PROPERTIES.includes(property)
         const painted = isText || isBackground || BORDER_PROPERTIES.test(property)
-        const literal = painted && withoutVars(value.replace(/url\([^)]*\)/g, ' '))
+        const literal = painted && withoutVars(value.replace(/url\([^)]*\)/g, ' ').replace(COLOR_OF_VAR, ' '))
 
         if (literal && (LITERAL_COLOR.test(literal) || NAMED_COLORS.test(literal))) {
           const use = isText ? '--jade-text' : isBackground ? '--jade-bg-subtle' : '--jade-border'

@@ -16,13 +16,17 @@ Pass folders to check only them (`npx venix-jade audit app components`; the defa
 
 | Code finding | What it catches |
 | --- | --- |
-| `brand-text` | A theme color as it is (`--jade-primary`, `--jade-fill-*`) used as text, also through your own variables |
+| `brand-text` | A theme color as it is (`--jade-primary`, `--jade-fill-*`) used as text, also through your own variables (a warning for `text-primary` and `rgb(var(--v-theme-primary))`) |
 | `on-mismatch` | Text over a fill that isn't its `--jade-on-*`, or an `on-*` color off its fill |
-| `fixed-color` | A literal color in text or backgrounds, also in `:style` and scripts (a warning on outlines, colored shadows and plain `.ts`/`.js` files) |
+| `fixed-color` | A literal color in text or backgrounds, also in `:style`, scripts and props such as `color="red"` (a warning on outlines, colored shadows and plain `.ts`/`.js` files) |
 | `new-color` | A variable of the project holding a literal color (`--brand: #f0a`, `$brand`, `@brand`) |
-| `palette-class` | A utility class with its own color: `text-red-500`, `bg-white`, `bg-[#123456]` |
-| `unknown-var` | A `--jade-*` variable that doesn't exist, with the closest one |
+| `palette-class` | A utility class with its own color: `text-red-500`, `text-red-darken-2`, `bg-white`, `bg-[#123456]` |
+| `unknown-var` | A `--jade-*` variable or `jade-*` class that doesn't exist, with the closest one |
 | `faded`, `mixed-color` | Warnings: text faded with `opacity`, colors mixed with `color-mix()` |
+
+CSS, Vuetify and UnoCSS are all fine, mixed too. The fix is suggested the way the project writes:
+`color="error"` with Vuetify installed, `jade-text-error` with the UnoCSS preset in
+`uno.config.*`, else `var(--jade-text-error)`.
 
 The screen check measures the contrast of each visible text against WCAG AA (4.5:1, 3:1 for large text), so it catches mistakes however they are written; it needs Playwright (`npm install -D playwright`) and uses the installed Chrome or Edge when there is no browser of its own. It sees what the page shows when it loads: menus and tabs that are closed aren't measured, and neither is text over an image or a gradient. Neither check judges taste, like an area that barely stands out from the page.
 

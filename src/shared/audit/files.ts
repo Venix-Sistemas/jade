@@ -1,8 +1,8 @@
 // src/shared/audit/files.ts
 // The files the code audit reads. Node only.
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
-import type { SourceFile } from './code'
+import type { SourceFile, Stack } from './code'
 
 const SKIPPED_FOLDERS = new Set(['node_modules', 'dist', 'coverage', 'test', 'tests', '__tests__'])
 const SOURCES = /\.(?:vue|css|scss|less|[jt]sx?|mjs|mts)$/
@@ -43,4 +43,15 @@ function collect(path: string, skip: (path: string) => boolean, files: string[] 
 export function readSources(root: string, paths: string[] = ['.'], ignore: string[] = []): SourceFile[] {
   return paths.flatMap(path => collect(resolve(root, path), found => isIgnored(found, root, ignore)))
     .map(path => ({ path: slashes(relative(root, path)), content: readFileSync(path, 'utf-8') }))
+}
+
+const UNO_CONFIGS = ['uno.config.ts', 'uno.config.js', 'uno.config.mjs', 'unocss.config.ts', 'unocss.config.js']
+
+/** What the project at `root` paints with: Vuetify in its dependencies, the Jade preset in its UnoCSS config. */
+export function detectStack(root: string): Stack {
+  const read = (name: string) => existsSync(join(root, name)) ? readFileSync(join(root, name), 'utf-8') : ''
+  return {
+    vuetify: /"(?:vuetify|vuetify-nuxt-module)"\s*:/.test(read('package.json')),
+    unocss: UNO_CONFIGS.some(name => /(?:jade|venix)UnoPreset/.test(read(name))),
+  }
 }

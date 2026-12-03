@@ -6,7 +6,7 @@ import { useLogger } from '@nuxt/kit'
 import type { Nuxt } from '@nuxt/schema'
 import { auditCode } from '../shared/audit/code'
 import type { CodeFinding } from '../shared/audit/code'
-import { readSources } from '../shared/audit/files'
+import { detectStack, readSources } from '../shared/audit/files'
 
 export interface AuditOptions {
   enabled: boolean
@@ -36,7 +36,7 @@ export function registerAudit(nuxt: Nuxt, options: AuditOptions) {
 
   const logger = useLogger('jade')
   const root = nuxt.options.rootDir
-  const audit = () => auditCode(readSources(root, ['.'], options.ignore))
+  const audit = () => auditCode(readSources(root, ['.'], options.ignore), detectStack(root))
 
   nuxt.hook('build:before', () => {
     const findings = audit()

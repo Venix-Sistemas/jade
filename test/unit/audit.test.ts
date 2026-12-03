@@ -54,6 +54,36 @@ describe('auditCode', () => {
     expect(rules('.a { background: url("#x") no-repeat; box-shadow: 0 0 2px #000; --x: rgb(0 0 0 / 0.2); white-space: nowrap; }')).toEqual([])
   })
 
+  it('acusa cor fixa em props e classes do Vuetify e do UnoCSS', () => {
+    const found = (content: string) => auditCode([{ path: 'a.vue', content }]).map(f => f.code)
+    expect(found('<v-btn color="red" bg-color="#f00" :color="ok ? \'green-darken-2\' : \'primary\'" />'))
+      .toEqual(['color: red', 'bg-color: #f00', 'color: green-darken-2'])
+    expect(found('<i class="text-red-darken-2 bg-grey-lighten-3 text-red bg-red5 jade-text-nada" />'))
+      .toEqual(['class: text-red-darken-2', 'class: bg-grey-lighten-3', 'class: text-red', 'class: bg-red5', 'class: jade-text-nada'])
+    expect(found('<v-btn color="primary" :color="cor" class="bg-surface text-on-surface text-medium-emphasis jade-text jade-bg-subtle text-center border-b-2" />')).toEqual([])
+  })
+
+  it('avisa sobre cor do tema como texto no Vuetify e no UnoCSS', () => {
+    const findings = auditCode([{ path: 'a.vue', content: '<p class="text-primary">x</p>\n<style>\n.a { color: rgb(var(--v-theme-error)); }\n</style>' }])
+    expect(findings.map(f => [f.rule, f.severity])).toEqual([['brand-text', 'warning'], ['brand-text', 'warning']])
+  })
+
+  it('sugere a correção como o projeto escreve', () => {
+    const message = (content: string, stack = {}) => auditCode([{ path: 'a.vue', content }], stack)[0]!.message
+    expect(message('<i class="text-red-500" />')).toContain('var(--jade-text-error)')
+    expect(message('<i class="text-red-500" />', { unocss: true })).toContain('class `jade-text-error`')
+    expect(message('<i class="bg-grey-lighten-3" />', { vuetify: true })).toContain('class `bg-surface`')
+    expect(message('<v-btn color="green" />', { vuetify: true })).toContain('color="success"')
+  })
+
+  it('aceita a cor escrita pelo Vuetify, com os canais numa variável', () => {
+    expect(rules(`
+      .a { color: rgb(var(--v-theme-on-surface)); background: rgba(var(--v-theme-surface), 0.8); }
+      .b { border-color: rgba(var(--v-border-color), var(--v-border-opacity)); --c: rgb(var(--v-theme-surface)); }
+    `)).toEqual([])
+    expect(rules('.a { color: rgb(0 0 0 / var(--o)); }')).toEqual(['fixed-color'])
+  })
+
   it('acusa cor nova em variável do projeto, também de SCSS e Less', () => {
     expect(rules(':root { --marca: #f0a; --outra: teal; --x: gold; }')).toEqual(['new-color', 'new-color', 'new-color'])
     expect(auditCode([{ path: 'a.scss', content: '$marca: #f0a;' }, { path: 'b.less', content: '@marca: rgb(1 2 3);' }]).map(f => f.rule)).toEqual(['new-color', 'new-color'])
@@ -69,7 +99,7 @@ describe('auditCode', () => {
     const vue = (content: string) => auditCode([{ path: 'a.vue', content }]).map(f => f.code)
     expect(vue('<template><i class="hover:text-red-500 bg-white bg-[#123456]" :style="{ color: \'#f00\' }" /></template>'))
       .toEqual(['class: text-red-500', 'class: bg-white', 'class: bg-[#123456]', 'color: #f00'])
-    expect(vue('<template><i class="text-primary bg-black/50 bg-subtle text-[14px]" :style="{ color: cor }" /></template>')).toEqual([])
+    expect(vue('<template><i class="text-on-surface bg-black/50 bg-subtle text-[14px]" :style="{ color: cor }" /></template>')).toEqual([])
     expect(auditCode([{ path: 'a.ts', content: 'const s = { backgroundColor: \'red\', color: \'primary\' }' }]).map(f => f.severity)).toEqual(['warning'])
     expect(auditCode([{ path: 'nuxt.config.ts', content: 'x = { background: \'#fff\' }' }])).toEqual([])
   })
