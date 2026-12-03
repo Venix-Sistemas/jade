@@ -10,6 +10,8 @@ import { resolveFeatureOption } from './shared/utils/options'
 import { findDeprecatedThemeEntries, findThemeConfigIssues, overridesBrandColors } from './shared/utils/merge-themes'
 import { buildResolvedTheme, findInvalidDefaultColor, getBaseThemeEntries } from './shared/utils/theme-config'
 import { collectTokens, findTokenContrastIssues, findTokenOverrideIssues } from './shared/css/tokens'
+import { registerAudit } from './setup/register-audit'
+import type { AuditOptions } from './setup/register-audit'
 import { openColorCache } from './setup/color-cache'
 import { customizeTheme } from './setup/customize-theme'
 import { registerPublicAssets } from './setup/register-assets'
@@ -73,6 +75,12 @@ export interface ModuleOptions {
    * `ExperimentalConfig`).
    */
   experimental?: boolean | Partial<ExperimentalConfig>
+  /**
+   * Runs the color code audit (`venix-jade audit`) in `nuxt dev` and
+   * `nuxt build` and warns in the terminal. `failOnError` stops the build;
+   * `ignore` leaves files or folders out. Default: `true`.
+   */
+  audit?: boolean | Partial<Omit<AuditOptions, 'enabled'>>
 }
 
 // `venixTheme`, the config key up to 1.5, is still accepted by `nuxt.config`
@@ -102,6 +110,7 @@ const DEFAULT_OPTIONS: ModuleOptions = {
   legacyNames: true,
   icon: true,
   experimental: false,
+  audit: true,
 }
 
 const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
@@ -229,6 +238,10 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 
     // 6. Register plugins
     await registerThemePlugins(nuxt, resolver, shouldApplyColors)
+
+    if (shouldApplyColors) {
+      registerAudit(nuxt, resolveFeatureOption<AuditOptions>(options.audit, { enabled: true, failOnError: false, ignore: [] }))
+    }
 
     // 7. Register the color themes with Vuetify, if enabled
     const vuetifyOptions = resolveFeatureOption<VuetifyOptions>(options.vuetify, {

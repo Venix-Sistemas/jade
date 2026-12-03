@@ -1,11 +1,12 @@
 // src/shared/audit/cli.ts
 // The `venix-jade` command. Node only: nothing of the module or the app imports it.
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { join, relative, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { auditCode } from './code'
-import type { CodeFinding, SourceFile } from './code'
+import type { CodeFinding } from './code'
+import { readSources } from './files'
 import { auditTheme, listThemes } from './page'
 import type { PageIssue } from './page'
 import { withClaudeBlock } from './claude'
@@ -14,27 +15,14 @@ const HELP = `venix-jade: checks how a project uses the Jade colors
 
   venix-jade audit [folders...]       the code (default: the current folder)
   venix-jade audit --url <address>    also the page on screen, on every theme (repeatable)
+      --ignore <path>             leaves a file or folder out (repeatable)
       --no-code                       only the pages
       --json                          the findings as JSON
   venix-jade claude                   adds the color guide to this project's CLAUDE.md
 
 Exits with 1 when there is an error. \`jade-audit-ignore\` in a comment on a line,
-or the line above, keeps the code audit quiet about it.`
-
-const SKIPPED_FOLDERS = new Set(['node_modules', '.nuxt', '.output', '.git', 'dist', 'coverage', '.data'])
-const SOURCES = /\.(?:vue|css|scss|less)$/
-
-function collect(path: string, files: string[] = []): string[] {
-  if (statSync(path).isFile()) {
-    if (SOURCES.test(path)) files.push(path)
-    return files
-  }
-  for (const entry of readdirSync(path, { withFileTypes: true })) {
-    if (entry.isDirectory() && SKIPPED_FOLDERS.has(entry.name)) continue
-    if (entry.isDirectory() || SOURCES.test(entry.name)) collect(join(path, entry.name), files)
-  }
-  return files
-}
+or the line above, keeps the code audit quiet about it; \`jade-audit-ignore-file\`
+about the whole file.`
 
 /** Playwright, from the project first: it is optional, only the page audit needs it. */
 async function loadBrowser() {
@@ -131,9 +119,11 @@ export async function run(argv: string[]): Promise<number> {
 
   const urls: string[] = []
   const paths: string[] = []
+  const ignore: string[] = []
   for (let i = 0; i < rest.length; i++) {
     const argument = rest[i]!
     if (argument === '--url' && rest[i + 1]) urls.push(rest[++i]!)
+    else if (argument === '--ignore' && rest[i + 1]) ignore.push(rest[++i]!)
     else if (!argument.startsWith('--')) paths.push(argument)
     else if (argument !== '--no-code' && argument !== '--json') {
       console.error(`Unknown option: ${argument}`)
@@ -149,8 +139,7 @@ export async function run(argv: string[]): Promise<number> {
       console.error(`No such file or folder: ${missing}`)
       return 1
     }
-    const files: SourceFile[] = (paths.length ? paths : ['.']).flatMap(path => collect(resolve(path)))
-      .map(path => ({ path: relative(process.cwd(), path).replaceAll('\\', '/'), content: readFileSync(path, 'utf-8') }))
+    const files = readSources(process.cwd(), paths.length ? paths : ['.'], ignore)
     code = auditCode(files)
     if (!json) printCode(code, files.length)
   }

@@ -4,6 +4,16 @@ This project's colors come from `@venix-sistemas/jade`. Themes, light and dark m
 visitor's own choices change them at runtime, so a color is right only if it is right on **all**
 of them. Follow these rules, then run the audit.
 
+## No new colors
+
+The tokens below are all the colors there are. Never write a hex, `rgb()` or named color, never
+create a color variable (`--brand-blue`, `$accent`), and never use palette classes
+(`text-red-500`, `bg-white`, `bg-[#123456]`). When no token fits, **stop and ask the user**:
+don't make one up. Fix what the audit reports; don't silence it with `jade-audit-ignore`, and
+don't turn it off, unless the user asks.
+
+The audit also runs by itself in `nuxt dev` and `nuxt build`: read its warnings in the terminal.
+
 ## Use only the semantic tokens
 
 | What you are painting | Background | Text on it |
@@ -38,7 +48,8 @@ custom property that reads a token (`--title: var(--jade-text)`) must be declare
 
 - `--jade-primary`, `--jade-secondary` or `--jade-fill-<role>` as a **text** color. They are
   fills. Text uses `--jade-text-<role>`.
-- A fixed color (`#fff`, `black`, `rgb(…)`) for text or backgrounds.
+- A fixed color (`#fff`, `black`, `rgb(…)`), in CSS, `:style`, scripts or utility classes.
+- A new color variable of your own. A variable may only point to a token.
 - `opacity` to make text lighter: use `--jade-text-muted`.
 - `color-mix()` of tokens: the result has no guaranteed contrast.
 - A separate set of colors for dark mode: the tokens already change with the mode.
@@ -75,7 +86,7 @@ npx venix-jade audit                                  # the code
 npx venix-jade audit --url http://localhost:3000      # also the screen, on every theme and mode
 ```
 
-Fix every error and run it again until there are none. Pass one `--url` per page you changed
-(the dev server must be running). Silence a finding with a `jade-audit-ignore` comment only when
-it is intended, and say why. The audit measures contrast; whether an area stands out enough from
+Fix every error and run it again until there are none, including the ones you didn't expect. Pass one `--url` per page you changed
+(the dev server must be running). A `jade-audit-ignore` comment is for what the user asked to
+keep, such as a third-party logo; say why in it. The audit measures contrast; whether an area stands out enough from
 the page is still yours to check.

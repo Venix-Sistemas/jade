@@ -9,7 +9,8 @@ export const CLAUDE_BLOCK = `${CLAUDE_START}
 ## Colors (Jade)
 
 Follow @node_modules/@venix-sistemas/jade/AI.md. After changing any color, style or markup,
-run \`npx venix-jade audit\` and fix every error before finishing.
+run \`npx venix-jade audit\` and fix every error before finishing. Never create a new color or
+color variable, and never silence the audit, unless the user asks for it.
 ${CLAUDE_END}`
 
 /** CLAUDE.md with the block added, or brought up to date. What is outside it stays. */

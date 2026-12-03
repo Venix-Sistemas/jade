@@ -51,7 +51,31 @@ describe('auditCode', () => {
 
   it('acusa cor fixa em texto e fundo (erro) e em borda (aviso)', () => {
     expect(css('.a { color: #fff; background: rgb(0 0 0); border: 1px solid black; }').map(f => f.severity)).toEqual(['error', 'error', 'warning'])
-    expect(rules('.a { background: url("#x") no-repeat; box-shadow: 0 0 2px #000; --x: #fff; white-space: nowrap; }')).toEqual([])
+    expect(rules('.a { background: url("#x") no-repeat; box-shadow: 0 0 2px #000; --x: rgb(0 0 0 / 0.2); white-space: nowrap; }')).toEqual([])
+  })
+
+  it('acusa cor nova em variável do projeto, também de SCSS e Less', () => {
+    expect(rules(':root { --marca: #f0a; --outra: teal; --x: gold; }')).toEqual(['new-color', 'new-color', 'new-color'])
+    expect(auditCode([{ path: 'a.scss', content: '$marca: #f0a;' }, { path: 'b.less', content: '@marca: rgb(1 2 3);' }]).map(f => f.rule)).toEqual(['new-color', 'new-color'])
+    expect(rules(':root { --a: var(--jade-bg); --s: 0 1px 2px rgba(0, 0, 0, .1); --v: #0000001a; --f: "Red Hat"; --t: transparent; }')).toEqual([])
+  })
+
+  it('avisa sobre sombra colorida, não sobre preta ou branca', () => {
+    expect(css('.a { box-shadow: 0 0 4px #f00; }').map(f => f.severity)).toEqual(['warning'])
+    expect(rules('.a { box-shadow: 0 0 4px rgb(255 255 255 / .5), 0 1px black; }')).toEqual([])
+  })
+
+  it('acusa classes de paleta e cores em `:style` e scripts', () => {
+    const vue = (content: string) => auditCode([{ path: 'a.vue', content }]).map(f => f.code)
+    expect(vue('<template><i class="hover:text-red-500 bg-white bg-[#123456]" :style="{ color: \'#f00\' }" /></template>'))
+      .toEqual(['class: text-red-500', 'class: bg-white', 'class: bg-[#123456]', 'color: #f00'])
+    expect(vue('<template><i class="text-primary bg-black/50 bg-subtle text-[14px]" :style="{ color: cor }" /></template>')).toEqual([])
+    expect(auditCode([{ path: 'a.ts', content: 'const s = { backgroundColor: \'red\', color: \'primary\' }' }]).map(f => f.severity)).toEqual(['warning'])
+    expect(auditCode([{ path: 'nuxt.config.ts', content: 'x = { background: \'#fff\' }' }])).toEqual([])
+  })
+
+  it('fica quieto no arquivo inteiro com `jade-audit-ignore-file`', () => {
+    expect(rules('/* jade-audit-ignore-file: logotipo */\n.a {\n  color: #fff;\n}')).toEqual([])
   })
 
   it('acusa variável que não existe e sugere a certa', () => {
