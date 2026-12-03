@@ -63,9 +63,9 @@ describe('auditCode', () => {
     expect(found('<v-btn color="primary" :color="cor" class="bg-surface text-on-surface text-medium-emphasis jade-text jade-bg-subtle text-center border-b-2" />')).toEqual([])
   })
 
-  it('avisa sobre cor do tema como texto no Vuetify e no UnoCSS', () => {
+  it('na CSS, avisa sobre cor do Vuetify como texto; classes como `text-primary` passam', () => {
     const findings = auditCode([{ path: 'a.vue', content: '<p class="text-primary">x</p>\n<style>\n.a { color: rgb(var(--v-theme-error)); }\n</style>' }])
-    expect(findings.map(f => [f.rule, f.severity])).toEqual([['brand-text', 'warning'], ['brand-text', 'warning']])
+    expect(findings.map(f => [f.line, f.rule, f.severity])).toEqual([[3, 'brand-text', 'warning']])
   })
 
   it('sugere a correção como o projeto escreve', () => {
@@ -74,6 +74,11 @@ describe('auditCode', () => {
     expect(message('<i class="text-red-500" />', { unocss: true })).toContain('class `jade-text-error`')
     expect(message('<i class="bg-grey-lighten-3" />', { vuetify: true })).toContain('class `bg-surface`')
     expect(message('<v-btn color="green" />', { vuetify: true })).toContain('color="success"')
+  })
+
+  it('não alerta sobre fundo preto translúcido nem enfeite quase transparente', () => {
+    expect(rules('.a { background: rgba(0, 0, 0, 0.5); } .b { background: linear-gradient(transparent, rgba(8, 5, 4, 0)); } .c { opacity: 0.08; }')).toEqual([])
+    expect(rules('.a { background: rgba(8, 5, 4, 0.8); color: rgba(0, 0, 0, 0.5); }')).toEqual(['fixed-color', 'fixed-color'])
   })
 
   it('aceita a cor escrita pelo Vuetify, com os canais numa variável', () => {

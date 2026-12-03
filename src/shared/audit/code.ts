@@ -69,6 +69,9 @@ const SEE_THROUGH_BLACK = /(?<![\w-])(?:rgba?\(\s*0(?:\s*,\s*|\s+)0(?:\s*,\s*|\s
 // In a shadow, black and white of any strength
 const SHADOW_NEUTRAL = /(?<![\w-])(?:rgba?\(\s*(0|255)(?:\s*,\s*|\s+)\1(?:\s*,\s*|\s+)\1(?![\d.])[^)]*\)|#(?:000(?:000)?|fff(?:fff)?)(?:[\da-f]{2})?(?![\w-])|black(?![\w-])|white(?![\w-]))/gi
 
+/** A color with no opacity at all, as the end of a fade. */
+const CLEAR = /(?<![\w-])(?:rgba|hsla)\([^()]*,\s*0(?:\.0+)?\s*\)/gi
+
 const UTILITY = '(?:text|bg|border(?:-[trblxyse])?|ring(?:-offset)?|outline|fill|stroke|from|via|to|decoration|divide|accent|caret|placeholder|shadow)'
 const PALETTE = 'slate|gray|grey|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose'
 // Vuetify's own names, besides the ones above
@@ -82,8 +85,6 @@ const PALETTE_VALUE = new RegExp(`^(?:${SHADE}|white|black)$`)
 const COLOR_ATTRIBUTE = /(?<![\w-])(:?)((?:[a-z]+-)*color)="([^"]*)"/g
 /** The classes of the UnoCSS preset, to tell the ones that don't exist. */
 const JADE_CLASS = /(?<![\w$.-])jade-((?:bg|text|fill|on|border)(?:-[a-z0-9]+)*)(?![\w-])/g
-/** A theme color as text, in the classes of Vuetify and of the UnoCSS preset. */
-const BRAND_TEXT_CLASS = new RegExp(`(?<![\\w$.-])text-(${TOKEN_ROLES.join('|')})(?![\\w-])`, 'g')
 
 /** `color: '#f00'` in a `:style` binding or an object in a script. */
 const SCRIPT_COLOR = /(?<![\w$-])['"]?(color|background|background-?[cC]olor|border-?[cC]olor|fill|stroke)['"]?\s*:\s*(['"`])((?:(?!\2).)*)\2/g
@@ -324,10 +325,6 @@ export function auditCode(sources: SourceFile[], stack: Stack = {}): CodeFinding
         for (const [found, name] of text.matchAll(JADE_CLASS)) {
           if (!KNOWN.has(name!)) report({ property: 'class', value: found, line }, 'error', 'unknown-var', `\`${found}\` doesn't exist. Did you mean \`jade-${closest(name!)}\`?`)
         }
-        for (const [found, role] of text.matchAll(BRAND_TEXT_CLASS)) {
-          const instead = stack.unocss ? `the class \`jade-text-${role}\`` : `\`var(--jade-text-${role})\` in the CSS`
-          report({ property: 'class', value: found, line }, 'warning', 'brand-text', `A theme color as text isn't legible on every theme. Use ${instead}.`)
-        }
         if (/\.(?:vue|[jt]sx)$/.test(file.path)) {
           for (const [, bound, property, value] of text.matchAll(COLOR_ATTRIBUTE)) {
             // A bound one is an expression: only the strings in it are colors
@@ -391,7 +388,9 @@ export function auditCode(sources: SourceFile[], stack: Stack = {}): CodeFinding
         const isText = TEXT_PROPERTIES.includes(property)
         const isBackground = BACKGROUND_PROPERTIES.includes(property)
         const painted = isText || isBackground || BORDER_PROPERTIES.test(property)
-        const literal = painted && withoutVars(value.replace(/url\([^)]*\)/g, ' ').replace(COLOR_OF_VAR, ' '))
+        // A backdrop or a fade: black or nothing that lets the page through
+        const painting = isBackground ? value.replace(SEE_THROUGH_BLACK, ' ').replace(CLEAR, ' ') : value
+        const literal = painted && withoutVars(painting.replace(/url\([^)]*\)/g, ' ').replace(COLOR_OF_VAR, ' '))
 
         if (literal && (LITERAL_COLOR.test(literal) || NAMED_COLORS.test(literal))) {
           const use = isText ? '--jade-text' : isBackground ? '--jade-bg-subtle' : '--jade-border'
@@ -400,7 +399,8 @@ export function auditCode(sources: SourceFile[], stack: Stack = {}): CodeFinding
         if ((isText || isBackground) && value.includes('color-mix(')) {
           report(declaration, 'warning', 'mixed-color', 'A mixed color has no guaranteed contrast. Use a token: `bg-<role>` is the soft tone of a color.')
         }
-        if (property === 'opacity' && /^(?:0?\.\d+|\d{1,2}%)$/.test(value) && !/:disabled|\[disabled|aria-disabled|^(?:from|to|\d+%)/.test(rule.selector)) {
+        // Under 0.4 nobody could read it: it is a decoration, not faded text
+        if (property === 'opacity' && /^(?:0?\.[4-9]\d*|[4-9]\d%)$/.test(value) && !/:disabled|\[disabled|aria-disabled|^(?:from|to|\d+%)/.test(rule.selector)) {
           report(declaration, 'warning', 'faded', 'Faded text loses contrast. Use `var(--jade-text-muted)`.')
         }
       }

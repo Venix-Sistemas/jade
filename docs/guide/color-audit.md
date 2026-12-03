@@ -16,7 +16,7 @@ Pass folders to check only them (`npx venix-jade audit app components`; the defa
 
 | Code finding | What it catches |
 | --- | --- |
-| `brand-text` | A theme color as it is (`--jade-primary`, `--jade-fill-*`) used as text, also through your own variables (a warning for `text-primary` and `rgb(var(--v-theme-primary))`) |
+| `brand-text` | A theme color as it is (`--jade-primary`, `--jade-fill-*`) used as text, also through your own variables (a warning for `rgb(var(--v-theme-primary))`; classes such as `text-primary` are left to the screen check) |
 | `on-mismatch` | Text over a fill that isn't its `--jade-on-*`, or an `on-*` color off its fill |
 | `fixed-color` | A literal color in text or backgrounds, also in `:style`, scripts and props such as `color="red"` (a warning on outlines, colored shadows and plain `.ts`/`.js` files) |
 | `new-color` | A variable of the project holding a literal color (`--brand: #f0a`, `$brand`, `@brand`) |
@@ -32,7 +32,8 @@ The screen check measures the contrast of each visible text against WCAG AA (4.5
 
 It exits with `1` on an error, so it can run in CI. A comment with `jade-audit-ignore` on a line, or the line above, silences the code check there, and `jade-audit-ignore-file` silences a whole file, such as a chart
 with its own palette. `--ignore <path>` leaves a file or folder out, and `--json` prints the
-findings as data. Test files, `*.min.*`, `dist` and hidden folders are never read; theme colors
+findings as data. Test files, `*.min.*`, `dist` and hidden folders are never read, nor the root's `docs` and the
+scripts in `server` folders (e-mails and documents, where the theme doesn't reach); theme colors
 set in `*.config.*` files are not findings.
 
 To run it before your tests:
@@ -40,6 +41,28 @@ To run it before your tests:
 ```json
 "scripts": { "pretest": "venix-jade audit" }
 ```
+
+## Pages with a design of their own
+
+A landing or institutional page, with video, animation, effects over photos or a game's art, may
+need colors that no token has. That is a design decision, so say which files it covers; the rest
+of the project stays checked.
+
+| To leave out | Use |
+| --- | --- |
+| One line, such as white text over a video | `jade-audit-ignore: why`, on the line or the one above |
+| One component | `jade-audit-ignore-file: why`, in a comment anywhere in it |
+| A folder of them | `audit.ignore` (below) and `--ignore` in the command |
+
+```vue
+<!-- jade-audit-ignore-file: institutional hero, white text and shadows over a video -->
+<template>…</template>
+```
+
+Keep these designs in their own components or folder (such as `app/components/institutional/`), so
+what is left out stays small: a menu or a form in the same file would go unchecked too. Such a page
+doesn't follow the visitor's theme and mode, so check its legibility by eye: the screen check
+doesn't measure text over video, images or gradients.
 
 ## In `nuxt dev` and `nuxt build`
 

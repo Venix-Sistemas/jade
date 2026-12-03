@@ -20,6 +20,9 @@ function isIgnored(path: string, root: string, ignore: string[]): boolean {
   })
 }
 
+/** Server code writes e-mails and documents, where the theme doesn't reach. */
+const SERVER_SCRIPT = /(?:^|\/)server\/.*\.(?:[jt]s|mjs|mts)$/
+
 function collect(path: string, skip: (path: string) => boolean, files: string[] = []): string[] {
   if (statSync(path).isFile()) {
     if (SOURCES.test(path) && !skip(path)) files.push(path)
@@ -39,9 +42,15 @@ function collect(path: string, skip: (path: string) => boolean, files: string[] 
   return files
 }
 
+/** The root's `docs` and server scripts, unless that folder was asked for by name. */
+function isOutsideTheApp(found: string, asked: string): boolean {
+  if (/^(?:\.\/)?(?:docs|server)(?:\/|$)/.test(slashes(asked))) return false
+  return found === 'docs' || SERVER_SCRIPT.test(found)
+}
+
 /** The sources under `paths`, with their path relative to `root`. */
 export function readSources(root: string, paths: string[] = ['.'], ignore: string[] = []): SourceFile[] {
-  return paths.flatMap(path => collect(resolve(root, path), found => isIgnored(found, root, ignore)))
+  return paths.flatMap(path => collect(resolve(root, path), found => isIgnored(found, root, ignore) || isOutsideTheApp(slashes(relative(root, found)), path)))
     .map(path => ({ path: slashes(relative(root, path)), content: readFileSync(path, 'utf-8') }))
 }
 

@@ -14,6 +14,13 @@ don't turn it off, unless the user asks.
 
 The audit also runs by itself in `nuxt dev` and `nuxt build`: read its warnings in the terminal.
 
+## Pages with a design of their own
+
+An institutional or landing page (video, animation, effects, art) may have its own colors **when
+the user says so**. Then keep it in its own component and start it with
+`<!-- jade-audit-ignore-file: why -->`. Don't assume it: ask first. Menus, forms, dialogs and the
+rest of the app still use the tokens.
+
 ## Use only the semantic tokens
 
 | What you are painting | Background | Text on it |
