@@ -28,7 +28,15 @@ CSS, Vuetify and UnoCSS are all fine, mixed too. The fix is suggested the way th
 `color="error"` with Vuetify installed, `jade-text-error` with the UnoCSS preset in
 `uno.config.*`, else `var(--jade-text-error)`.
 
-The screen check measures the contrast of each visible text against WCAG AA (4.5:1, 3:1 for large text), so it catches mistakes however they are written; it needs Playwright (`npm install -D playwright`) and uses the installed Chrome or Edge when there is no browser of its own. It sees what the page shows when it loads: menus and tabs that are closed aren't measured, and neither is text over an image or a gradient. Neither check judges taste, like an area that barely stands out from the page.
+The screen check measures what is on screen against WCAG AA, so it catches mistakes however they are written: text and placeholders (4.5:1, 3:1 for large text), icons (`.v-icon` and Iconify) and field outlines (3:1). Disabled controls are exempt, and `data-jade-audit-skip` leaves out a decorative icon. It needs Playwright (`npm install -D playwright`) and uses the installed Chrome or Edge when there is no browser of its own.
+
+It sees what the page shows when it loads. For a menu, a dialog or a tab, give what opens it, and each theme is also checked with it clicked (then `Escape`):
+
+```bash
+npx venix-jade audit --url http://localhost:3000 --open "[aria-label='Account']" --open "#new-item"
+```
+
+Only what you name is clicked, so choose elements that open something, never ones that save or delete. Hover and focus states aren't measured, and neither is anything over an image or a gradient. Neither check judges taste, like an area that barely stands out from the page.
 
 It exits with `1` on an error, so it can run in CI. A comment with `jade-audit-ignore` on a line, or the line above, silences the code check there, and `jade-audit-ignore-file` silences a whole file, such as a chart
 with its own palette. `--ignore <path>` leaves a file or folder out, and `--json` prints the

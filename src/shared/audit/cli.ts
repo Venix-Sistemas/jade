@@ -15,6 +15,7 @@ const HELP = `venix-jade: checks how a project uses the Jade colors
 
   venix-jade audit [folders...]       the code (default: the current folder)
   venix-jade audit --url <address>    also the page on screen, on every theme (repeatable)
+      --open <selector>           also with this clicked, for menus and dialogs (repeatable)
       --ignore <path>             leaves a file or folder out (repeatable)
       --no-code                       only the pages
       --json                          the findings as JSON
@@ -51,10 +52,24 @@ async function loadBrowser() {
 
 type ScreenIssue = PageIssue & { url: string, themes: string[] }
 
-async function auditPages(urls: string[]): Promise<{ issues: ScreenIssue[], themes: number }> {
+async function auditPages(urls: string[], open: string[]): Promise<{ issues: ScreenIssue[], themes: number }> {
   const browser = await loadBrowser()
   const found = new Map<string, ScreenIssue>()
   let themes = 0
+  const opened = new Set<string>()
+  const add = (url: string, theme: string, issues: PageIssue[]) => {
+    for (const issue of issues) {
+      const key = `${url} ${issue.kind} ${issue.selector} ${issue.colorToken} ${issue.backgroundToken}`
+      const known = found.get(key)
+      if (known) {
+        if (!known.themes.includes(theme)) known.themes.push(theme)
+        if (issue.ratio < known.ratio) Object.assign(known, issue)
+      }
+      else {
+        found.set(key, { ...issue, url, themes: [theme] })
+      }
+    }
+  }
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
     for (const url of urls) {
@@ -63,19 +78,20 @@ async function auditPages(urls: string[]): Promise<{ issues: ScreenIssue[], them
       if (!ids.length) throw new Error(`No Jade theme on ${url}`)
       themes = Math.max(themes, ids.length)
       for (const theme of ids) {
-        for (const issue of await page.evaluate(auditTheme, theme) as PageIssue[]) {
-          const key = `${url} ${issue.selector} ${issue.colorToken} ${issue.backgroundToken}`
-          const known = found.get(key)
-          if (known) {
-            if (!known.themes.includes(theme)) known.themes.push(theme)
-            if (issue.ratio < known.ratio) Object.assign(known, issue)
-          }
-          else {
-            found.set(key, { ...issue, url, themes: [theme] })
-          }
+        add(url, theme, await page.evaluate(auditTheme, theme) as PageIssue[])
+        for (const selector of open) {
+          const activator = page.locator(selector).first()
+          if (!await activator.isVisible()) continue
+          await activator.click()
+          opened.add(selector)
+          add(url, theme, await page.evaluate(auditTheme, theme) as PageIssue[])
+          await page.keyboard.press('Escape')
+          await page.waitForTimeout(300)
         }
       }
     }
+    const missing = open.filter(selector => !opened.has(selector))
+    if (missing.length) throw new Error(`Nothing to click for --open ${missing.join(', ')}`)
   }
   finally {
     await browser.close()
@@ -97,10 +113,10 @@ function printCode(findings: CodeFinding[], files: number) {
 
 function printPages(issues: ScreenIssue[], themes: number) {
   for (const issue of issues) {
-    console.log(`\n${issue.selector}  "${issue.text}"\n  ${issue.ratio}:1, needs ${issue.min}:1  ${issue.color}${issue.colorToken ? ` (${issue.colorToken})` : ''} on ${issue.background}${issue.backgroundToken ? ` (${issue.backgroundToken})` : ''}`)
+    console.log(`\n${issue.selector}  ${issue.kind} "${issue.text}"\n  ${issue.ratio}:1, needs ${issue.min}:1  ${issue.color}${issue.colorToken ? ` (${issue.colorToken})` : ''} on ${issue.background}${issue.backgroundToken ? ` (${issue.backgroundToken})` : ''}`)
     console.log(`  ${plural(issue.themes.length, 'theme')}: ${issue.themes.slice(0, 6).join(', ')}${issue.themes.length > 6 ? '…' : ''}  ${issue.url}\n  ${issue.fix}`)
   }
-  console.log(`\nScreen: ${plural(issues.length, 'text')} short of the contrast, over ${plural(themes, 'theme variant')}.`)
+  console.log(`\nScreen: ${plural(issues.length, 'element')} short of the contrast, over ${plural(themes, 'theme variant')}.`)
 }
 
 export async function run(argv: string[]): Promise<number> {
@@ -119,11 +135,13 @@ export async function run(argv: string[]): Promise<number> {
 
   const urls: string[] = []
   const paths: string[] = []
+  const open: string[] = []
   const ignore: string[] = []
   for (let i = 0; i < rest.length; i++) {
     const argument = rest[i]!
     if (argument === '--url' && rest[i + 1]) urls.push(rest[++i]!)
     else if (argument === '--ignore' && rest[i + 1]) ignore.push(rest[++i]!)
+    else if (argument === '--open' && rest[i + 1]) open.push(rest[++i]!)
     else if (!argument.startsWith('--')) paths.push(argument)
     else if (argument !== '--no-code' && argument !== '--json') {
       console.error(`Unknown option: ${argument}`)
@@ -147,7 +165,7 @@ export async function run(argv: string[]): Promise<number> {
   let screen: ScreenIssue[] = []
   if (urls.length) {
     try {
-      const result = await auditPages(urls)
+      const result = await auditPages(urls, open)
       screen = result.issues
       if (!json) printPages(screen, result.themes)
     }

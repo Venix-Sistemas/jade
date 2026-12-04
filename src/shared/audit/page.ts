@@ -4,6 +4,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 export interface PageIssue {
+  /** What falls short. Icons and field outlines need 3:1. */
+  kind: 'text' | 'icon' | 'placeholder' | 'outline'
   /** Where: the element and its parent, by tag and classes. */
   selector: string
   text: string
@@ -36,7 +38,10 @@ export function listThemes(): string[] {
   return [...ids].sort()
 }
 
-/** Puts the page on a theme variant and returns the text that falls short of WCAG AA on it. */
+/**
+ * Puts the page on a theme variant and returns what falls short of WCAG AA on it:
+ * text and placeholders (4.5:1, 3:1 when large), icons and field outlines (3:1).
+ */
 export async function auditTheme(theme: string): Promise<PageIssue[]> {
   const win = globalThis as any
   const doc = win.document
@@ -89,9 +94,17 @@ export async function auditTheme(theme: string): Promise<PageIssue[]> {
     for (let node = element; node; node = node.parentElement) {
       const style = win.getComputedStyle(node)
       if (style.backgroundImage !== 'none') return null
+      // The tint of a tonal or filled component is a child of it (Vuetify)
+      for (const child of Array.from<any>(node.children)) {
+        if (!Array.from<string>(child.classList).some(c => /^v-[\w-]+__(?:underlay|overlay)$/.test(c))) continue
+        const tint = win.getComputedStyle(child)
+        const paint = rgba(tint.backgroundColor)
+        const alpha = paint[3]! * Number(tint.opacity)
+        if (alpha > 0) layers.push([paint[0]!, paint[1]!, paint[2]!, alpha])
+      }
       const color = rgba(style.backgroundColor)
       if (color[3]! > 0) {
-        if (!layers.length) from = node
+        if (from === element) from = node
         layers.push(color)
         if (color[3] === 1) break
       }
@@ -113,35 +126,40 @@ export async function auditTheme(theme: string): Promise<PageIssue[]> {
     })
   }
 
-  const SKIPPED = 'script, style, noscript, template, option, [aria-hidden="true"], :disabled, [aria-disabled="true"], #nuxt-devtools-container, nuxt-devtools-frame, #vue-inspector-container, [data-jade-audit-skip]'
+  // Inactive controls are exempt from the contrast minimums
+  const DISABLED = ':disabled, [aria-disabled="true"], ' + ['btn', 'card', 'chip', 'field', 'input', 'list-item', 'selection-control'].map(name => `.v-${name}--disabled`).join(', ')
+  const IGNORED = `script, style, noscript, template, option, #nuxt-devtools-container, nuxt-devtools-frame, #vue-inspector-container, [data-jade-audit-skip], ${DISABLED}`
+  const ICONS = '.v-icon, .iconify'
   const issues: PageIssue[] = []
+  const name = (node: any) => node ? [node.tagName.toLowerCase(), ...Array.from<string>(node.classList).slice(0, 2)].join('.') : ''
 
-  for (const element of Array.from<any>(doc.body.querySelectorAll('*'))) {
-    const text = Array.from<any>(element.childNodes).filter(node => node.nodeType === 3).map(node => node.textContent).join('').trim()
-    // Only what can be read: letters or numbers, not an emoji or a symbol alone
-    if (!/[\p{L}\p{N}]/u.test(text) || element.closest(SKIPPED) || !element.getClientRects().length) continue
-
-    const style = win.getComputedStyle(element)
-    if (style.visibility === 'hidden' || element.getBoundingClientRect().width < 2) continue
+  /** The opacity an element ends up with, or 0 when it isn't on screen. */
+  const shownOpacity = (element: any): number => {
+    if (!element.getClientRects().length || element.getBoundingClientRect().width < 2) return 0
+    if (win.getComputedStyle(element).visibility === 'hidden') return 0
     let opacity = 1
     for (let node = element; node; node = node.parentElement) opacity *= Number(win.getComputedStyle(node).opacity)
-    if (opacity === 0) continue
+    return opacity
+  }
 
-    const background = backgroundOf(element)
-    if (!background) continue
-    const ink = rgba(style.color)
+  /** Measures `paint` at `opacity` against what is behind `behind`, and keeps it when short of `min`. */
+  const measure = (kind: PageIssue['kind'], element: any, behind: any, paint: string, opacity: number, min: number, text: string) => {
+    const background = opacity > 0 && behind && backgroundOf(behind)
+    if (!background) return
+    const ink = rgba(paint)
+    // Nothing painted: not a color to judge
+    if (ink[3] === 0) return
     const seen = over([ink[0]!, ink[1]!, ink[2]!, ink[3]! * opacity], background.color)
     const [light, dark] = [luminance(seen), luminance(background.color)].sort((a, b) => b - a)
     const ratio = (light! + 0.05) / (dark! + 0.05)
-    const size = Number.parseFloat(style.fontSize)
-    const min = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700) ? 3 : 4.5
-    if (ratio >= min) continue
+    if (ratio >= min) return
 
-    const name = (node: any) => node ? [node.tagName.toLowerCase(), ...Array.from<string>(node.classList).slice(0, 2)].join('.') : ''
     const backgroundToken = tokenOf(background.from, background.color, BACKGROUNDS)
     const fill = backgroundToken?.startsWith('fill-') ? backgroundToken.slice(5) : undefined
-    const colorToken = tokenOf(element, ink, [...TEXTS, ...ROLES.flatMap(role => [`fill-${role}`, role])])
+    const colorToken = tokenOf(element, ink, [...TEXTS, 'border-strong', 'border', ...ROLES.flatMap(role => [`fill-${role}`, role])])
+    const faded = opacity < 1 || ink[3]! < 1
     issues.push({
+      kind,
       selector: [name(element.parentElement), name(element)].join(' > '),
       text: text.slice(0, 40),
       color: hex(seen),
@@ -150,12 +168,64 @@ export async function auditTheme(theme: string): Promise<PageIssue[]> {
       min,
       colorToken: colorToken && `--jade-${colorToken}`,
       backgroundToken: backgroundToken && `--jade-${backgroundToken}`,
-      fix: opacity < 1
-        ? 'Take the opacity off and use var(--jade-text-muted).'
-        : fill
-          ? `Over a ${fill} fill the text is var(--jade-on-${fill}).`
-          : 'Use var(--jade-text), var(--jade-text-muted) or var(--jade-text-<role>); on a colored area, mark it with data-jade-surface so the tokens follow.',
+      fix: kind === 'outline'
+        ? 'Outline the field with var(--jade-border-strong), with no opacity.'
+        : faded
+          ? 'Take the opacity off and use var(--jade-text-muted).'
+          : fill
+            ? `Over a ${fill} fill the ${kind === 'icon' ? 'icon' : 'text'} is var(--jade-on-${fill}).`
+            : kind === 'icon'
+              ? 'Use var(--jade-text-muted) or var(--jade-text-<role>); mark a decorative icon with data-jade-audit-skip.'
+              : 'Use var(--jade-text), var(--jade-text-muted) or var(--jade-text-<role>); on a colored area, mark it with data-jade-surface so the tokens follow.',
     })
   }
+
+  const textMin = (style: any) => {
+    const size = Number.parseFloat(style.fontSize)
+    return size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700) ? 3 : 4.5
+  }
+
+  for (const element of Array.from<any>(doc.body.querySelectorAll('*'))) {
+    if (element.closest(IGNORED)) continue
+    const style = win.getComputedStyle(element)
+
+    // Icons are usually `aria-hidden`, with a label elsewhere, and still have to be seen
+    if (element.matches(ICONS)) {
+      measure('icon', element, element.parentElement, style.color, shownOpacity(element), 3, Array.from<string>(element.classList).find(c => /^(?:mdi|i)[-:]/.test(c)) ?? 'icon')
+      continue
+    }
+    if (element.closest('[aria-hidden="true"]') || element.closest(ICONS)) continue
+
+    if (element.matches('input[placeholder], textarea[placeholder]') && !element.value) {
+      const placeholder = win.getComputedStyle(element, '::placeholder')
+      measure('placeholder', element, element, placeholder.color, shownOpacity(element) * Number(placeholder.opacity), textMin(style), element.placeholder)
+    }
+
+    const text = Array.from<any>(element.childNodes).filter(node => node.nodeType === 3).map(node => node.textContent).join('').trim()
+    // Only what can be read: letters or numbers, not an emoji or a symbol alone
+    if (/[\p{L}\p{N}]/u.test(text)) measure('text', element, element, style.color, shownOpacity(element), textMin(style), text)
+  }
+
+  // Field outlines: Vuetify's, which are drawn apart from the input, and native borders
+  const outline = (element: any, field: any, pseudo: string | null, side: 'Top' | 'Bottom') => {
+    if (!element || field.closest(IGNORED)) return
+    const style = win.getComputedStyle(element, pseudo)
+    if (style.borderTopStyle === 'none' && style.borderBottomStyle === 'none') return
+    if (!Number.parseFloat(style[`border${side}Width`])) return
+    const opacity = shownOpacity(field) && shownOpacity(element.parentElement) * Number(style.opacity)
+    measure('outline', element, field.parentElement, style[`border${side}Color`], opacity, 3, field.textContent.trim() || 'field')
+  }
+  for (const field of Array.from<any>(doc.body.querySelectorAll('.v-field'))) {
+    if (field.classList.contains('v-field--variant-outlined')) outline(field.querySelector('.v-field__outline__start'), field, null, 'Top')
+    else if (field.matches('.v-field--variant-filled, .v-field--variant-underlined')) outline(field.querySelector('.v-field__outline'), field, '::before', 'Bottom')
+  }
+  for (const field of Array.from<any>(doc.body.querySelectorAll('input, select, textarea'))) {
+    if (field.closest('.v-field, .v-selection-control, [aria-hidden="true"]') || ['button', 'submit', 'reset', 'hidden', 'range', 'color', 'checkbox', 'radio', 'file', 'image'].includes(field.type)) continue
+    // A field with its own background is identified by it, border or not
+    const around = field.parentElement && backgroundOf(field.parentElement)
+    if (around && hex(over(rgba(win.getComputedStyle(field).backgroundColor), around.color)) !== hex(around.color)) continue
+    outline(field, field, null, 'Bottom')
+  }
+
   return issues
 }
