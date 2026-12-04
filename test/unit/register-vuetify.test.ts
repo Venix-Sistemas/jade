@@ -22,6 +22,7 @@ describe('buildVuetifyThemes', () => {
     expect(buildVuetifyThemes(colors({ flat: FLAT }))).toEqual({
       flat: {
         dark: false,
+        variables: expect.any(Object),
         colors: { 'primary': '#FF0000', 'secondary': '#FF8800', 'background': '#FAFAFA', 'background2': '#EEEEEE', 'surface': '#EEEEEE', 'inverse': '#000000', 'on-primary': '#000000', 'on-secondary': '#000000' },
       },
     })

@@ -6,6 +6,7 @@ import { isColorTheme, getThemeHexColors } from './utils/theme-resolve'
 import { generateTokens } from './css/tokens'
 import { generateBoldSurface } from './css/bold'
 import { onColor } from './utils/contrast'
+import { emphasisVariables } from './css/vuetify-emphasis'
 import { TOKEN_ROLES, tokensEnabled } from './token-names'
 
 const HEX = /^#(?:[\da-f]{3}|[\da-f]{6})$/i
@@ -13,6 +14,8 @@ const HEX = /^#(?:[\da-f]{3}|[\da-f]{6})$/i
 export interface VuetifyThemeDefinition {
   dark: boolean
   colors: Record<string, string>
+  /** Vuetify's emphasis opacities, and Jade's own, for these colors. */
+  variables: Record<string, number | string>
 }
 
 /**
@@ -65,6 +68,23 @@ function boldVuetifyColors(base: Record<string, string>, tokens: Record<string, 
   return colors
 }
 
+/** Vuetify's own, for what a theme doesn't set. */
+const VUETIFY_SURFACES = {
+  light: { background: '#FFFFFF', surface: '#FFFFFF' },
+  dark: { background: '#121212', surface: '#212121' },
+}
+
+/** A theme with the emphasis its own colors can take (see `css/vuetify-emphasis.ts`). */
+function themeDefinition(dark: boolean, colors: Record<string, string>, level: ContrastLevel): VuetifyThemeDefinition {
+  const fallback = VUETIFY_SURFACES[dark ? 'dark' : 'light']
+  const surfaces = [colors.background, colors.surface].map((color, i) => color && HEX.test(color) ? color : Object.values(fallback)[i]!)
+  const given = colors['on-surface']
+  const ink = given && HEX.test(given) ? given : onColor(surfaces[1]!)
+  // Vuetify keeps its own color for the roles a theme leaves out
+  const roles = Object.fromEntries(TOKEN_ROLES.flatMap(role => colors[role] && HEX.test(colors[role]) ? [[role, colors[role]]] : []))
+  return { dark, colors, variables: emphasisVariables(ink, surfaces, dark, level, roles) }
+}
+
 /**
  * Converts the module's color themes (real hex values, not CSS vars) to the
  * format Vuetify expects, since Vuetify computes contrast/on-colors in JS and
@@ -90,14 +110,15 @@ export function buildVuetifyThemes(colors: ColorsConfig): Record<string, Vuetify
     // themes: in 1.x Vuetify keeps theirs, see `defaultTokens`.)
     if (tokensEnabled(themeColors) && !colors.defaultTokens?.includes(name)) Object.assign(vuetifyColors, tokenSurfacesForVuetify(themeColors, colors.contrast || 'AA', !!themeColors.background2))
 
-    themes[name] = { dark: isDark, colors: vuetifyColors }
+    const level = themeColors.contrast ?? (colors.contrast || 'AA')
+    themes[name] = themeDefinition(isDark, vuetifyColors, level)
 
     // `surfaces: 'bold'`: a second Vuetify theme for the areas in the brand
     // color (`<v-navigation-drawer theme="natal-light-bold">`). Its `primary`
     // is the flipped fill (a white button on the panel), so `color="primary"`
     // reads there.
     const bold = tokensEnabled(themeColors) ? generateBoldSurface(themeColors, colors.contrast || 'AA') : null
-    if (bold) themes[`${name}-bold`] = { dark: bold.dark, colors: boldVuetifyColors(vuetifyColors, Object.fromEntries(bold.tokens), themeColors) }
+    if (bold) themes[`${name}-bold`] = themeDefinition(bold.dark, boldVuetifyColors(vuetifyColors, Object.fromEntries(bold.tokens), themeColors), level)
   }
 
   return themes

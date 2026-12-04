@@ -107,6 +107,7 @@ function vuetifyCss(id: string, colors: ThemeColors, level: ContrastLevel): stri
   return [[id, plain], [`${id}-bold`, themes[`${id}-bold`] ?? plain]]
     .map(([name, theme]) => {
       const vars = Object.entries((theme as typeof plain).colors).map(([key, value]) => `  --v-theme-${key}: ${channels(value)};`)
+      vars.push(...Object.entries((theme as typeof plain).variables).map(([key, value]) => `  --v-${key}: ${typeof value === 'string' ? channels(value) : value};`))
       return `\n:root[${LAB_ATTRIBUTE}~='${id}'] .v-theme--${name as string} {\n${vars.join('\n')}\n}\n`
     })
     .join('')

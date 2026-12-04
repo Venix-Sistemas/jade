@@ -1,9 +1,10 @@
 // src/setup/register-vuetify.ts
-import { addPlugin } from '@nuxt/kit'
+import { addPlugin, addTemplate } from '@nuxt/kit'
 import type { Resolver } from '@nuxt/kit'
 import type { Nuxt } from '@nuxt/schema'
 import type { ThemeConfig } from '../shared/types'
 import { buildVuetifyThemes } from '../shared/vuetify'
+import { generateVuetifyEmphasisCss } from '../shared/css/vuetify-emphasis'
 import type { VuetifyThemeDefinition } from '../shared/vuetify'
 
 export { buildVuetifyThemes }
@@ -52,4 +53,7 @@ export function registerThemeVuetify(nuxt: Nuxt, resolver: Resolver, theme: Them
   })
 
   addPlugin(resolver.resolve('./runtime/plugins/vuetify-theme'))
+
+  const styles = addTemplate({ filename: 'venix-vuetify-emphasis.css', getContents: generateVuetifyEmphasisCss, write: true })
+  nuxt.options.css.push(styles.dst)
 }

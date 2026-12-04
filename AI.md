@@ -81,10 +81,12 @@ custom property that reads a token (`--title: var(--jade-text)`) must be declare
 
 Jade gives every theme a legible text color for each color (`on-primary`, `on-success`…), so:
 
-- Colored components are filled: `variant="flat"` (or the default `elevated`). `outlined`,
-  `text` and `plain` write in the color itself, which is not readable on every theme.
+- Colored components are filled (`variant="flat"` or the default `elevated`), or are a `v-btn`,
+  `v-chip` or `v-alert` with `tonal`, `outlined`, `text` or `plain`, which Jade makes readable.
+  Elsewhere, `color` as text is not readable on every theme.
 - Don't set a text color on a colored component: leave it to Vuetify.
-- Vuetify fades a field's label; if the audit flags it, give it `opacity: 1` and keep its color.
+- Labels, hints, icons, placeholders and outlines already keep their contrast: don't override
+  their `opacity`.
 
 ## Before you finish
 
