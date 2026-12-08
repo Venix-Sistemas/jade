@@ -81,9 +81,12 @@ custom property that reads a token (`--title: var(--jade-text)`) must be declare
 
 Jade gives every theme a legible text color for each color (`on-primary`, `on-success`…), so:
 
-- Colored components are filled (`variant="flat"` or the default `elevated`), or are a `v-btn`,
-  `v-chip` or `v-alert` with `tonal`, `outlined`, `text` or `plain`, which Jade makes readable.
-  Elsewhere, `color` as text is not readable on every theme.
+- Colored components are filled (`variant="flat"` or the default `elevated`), or are a `v-btn`
+  (and `v-tab`), `v-chip`, `v-alert`, `v-card`, `v-list-item`, `v-avatar` or `v-snackbar` with
+  `tonal`, `outlined`, `text` or `plain`, or a `v-icon`, which Jade makes readable. Elsewhere,
+  `color` as text is not readable on every theme.
+- A progress bar or slider (`v-progress-linear`, `v-progress-circular`, `v-slider`) paints with
+  `color`: give it `color="warning"`, not a text color.
 - Don't set a text color on a colored component: leave it to Vuetify.
 - Labels, hints, icons, placeholders and outlines already keep their contrast: don't override
   their `opacity`.

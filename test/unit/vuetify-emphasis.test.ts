@@ -62,4 +62,13 @@ describe('ênfase do Vuetify', () => {
     expect(css).toContain('.v-btn--variant-plain:not(.v-btn--disabled, :hover, :focus)')
     expect(css).toContain('.v-field:not(:hover, .v-field--focused, .v-field--error) .v-field__outline')
   })
+
+  it('deve tornar legível a cor como texto também em ícones, listas, cartões, avatares e avisos', () => {
+    const css = generateVuetifyEmphasisCss()
+    for (const selector of ['.v-icon.text-warning:not(.bg-warning *)', '.v-list-item--variant-text.text-primary', '.v-card--variant-outlined.text-success', '.v-avatar--variant-tonal.text-info', '.v-snackbar--variant-tonal.text-error']) {
+      expect(css).toContain(selector)
+    }
+    // A barra de andamento pinta com a cor: fica como o tema a escreve
+    expect(css).not.toContain('progress')
+  })
 })

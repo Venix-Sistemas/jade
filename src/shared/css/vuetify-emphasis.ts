@@ -83,8 +83,8 @@ export function emphasisVariables(ink: string, surfaces: string[], dark: boolean
 }
 
 const PLAIN_COMPONENTS = ['btn', 'chip', 'card', 'list-item', 'alert']
-/** The components whose `color` is their text on the variants without a fill. */
-const COLORED_TEXT = ['btn', 'chip', 'alert']
+/** The components whose `color` is their text on the variants without a fill (a tab is a button). */
+const COLORED_TEXT = ['btn', 'chip', 'alert', 'card', 'list-item', 'avatar', 'snackbar']
 const UNFILLED = ['tonal', 'outlined', 'text', 'plain']
 
 /**
@@ -100,7 +100,11 @@ export function generateVuetifyEmphasisCss(): string {
   // Vuetify's `.text-<role>` is `!important` inside a layer, which nothing
   // outside beats: the variable it reads changes instead, on these elements
   const colored = TOKEN_ROLES.map((role) => {
-    const selectors = COLORED_TEXT.flatMap(name => UNFILLED.map(variant => `.v-${name}--variant-${variant}.text-${role}`))
+    const selectors = [
+      ...COLORED_TEXT.flatMap(name => UNFILLED.map(variant => `.v-${name}--variant-${variant}.text-${role}`)),
+      // An icon has no variant: its color is always its ink, unless it sits on its own fill
+      `.v-icon.text-${role}:not(.bg-${role} *)`,
+    ]
     return `${selectors.join(',\n')} {\n  --v-theme-${role}: var(--v-jade-text-${role});\n}\n`
   }).join('')
 
