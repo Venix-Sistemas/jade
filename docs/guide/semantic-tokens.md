@@ -90,7 +90,7 @@ color: {
 - **Scrollbars.** With the custom scrollbar on, the ones inside a panel (and the panel's own) take its colors, through `--jade-scrollbar-thumb`, `-thumb-hover`, `-track` and `-border`, which you can set on the panel to change them. A literal color in `customScrollbar.colors` stays as it is everywhere.
 - **You choose the coverage.** The module doesn't paint the page: put the attribute on the menu, the header or the cards that should carry the color, as much of the page as the design asks.
 - **Both modes.** Each light and dark variant gets its own scope, and with `color.highContrast` its AAA values too. A dark variant gets a deep panel with white text even when its seed is a light tone (a light green becomes a deep green), so the page stays dark and the brand shows in the panels, not as a neon block.
-- **Vuetify.** Each bold variant also registers a `<variant>-bold` theme (`natal-light-bold`) with the panel as `background`/`surface` and the flipped `primary`, so `<v-navigation-drawer theme="natal-light-bold">` or `<v-card theme="natal-light-bold">` paint and read right with no extra CSS.
+- **Vuetify.** The Vuetify components inside the area take its theme by themselves: the panel as `background`/`surface`, the flipped `primary`, and the mode of the panel (a dark panel on a light page fades and outlines as a dark theme). The same goes for the side menu (`data-jade-surface="menu"`), whose own color is the `surface` of the lists and fields in it. Each bold variant also registers a `<variant>-bold` theme (`natal-light-bold`), for a component outside such an area: `<v-card theme="natal-light-bold">`.
 
 ```ts
 color: {

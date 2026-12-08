@@ -5,6 +5,7 @@ import type { Nuxt } from '@nuxt/schema'
 import type { ThemeConfig } from '../shared/types'
 import { buildVuetifyThemes } from '../shared/vuetify'
 import { generateVuetifyEmphasisCss } from '../shared/css/vuetify-emphasis'
+import { generateVuetifySurfacesCss } from '../shared/css/vuetify-surfaces'
 import type { VuetifyThemeDefinition } from '../shared/vuetify'
 
 export { buildVuetifyThemes }
@@ -56,4 +57,11 @@ export function registerThemeVuetify(nuxt: Nuxt, resolver: Resolver, theme: Them
 
   const styles = addTemplate({ filename: 'venix-vuetify-emphasis.css', getContents: generateVuetifyEmphasisCss, write: true })
   nuxt.options.css.push(styles.dst)
+
+  // The areas of `data-jade-surface`, with the Vuetify theme of their own surface
+  const surfaces = generateVuetifySurfacesCss(theme.colors, themes)
+  if (surfaces) {
+    const template = addTemplate({ filename: 'venix-vuetify-surfaces.css', getContents: () => surfaces, write: true })
+    nuxt.options.css.push(template.dst)
+  }
 }

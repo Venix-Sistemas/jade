@@ -50,7 +50,7 @@ function tokenSurfacesForVuetify(themeColors: ThemeColors, level: ContrastLevel,
 }
 
 /** The Vuetify colors of the bold scope: the variant's own, with the panel as background and surface and the flipped fills. */
-function boldVuetifyColors(base: Record<string, string>, tokens: Record<string, string>, themeColors: ThemeColors): Record<string, string> {
+export function boldVuetifyColors(base: Record<string, string>, tokens: Record<string, string>, themeColors: ThemeColors): Record<string, string> {
   const colors: Record<string, string> = { ...base }
   if (tokens.bg) colors.background = tokens.bg
   if (tokens['bg-subtle']) colors.surface = tokens['bg-subtle']
@@ -75,7 +75,7 @@ const VUETIFY_SURFACES = {
 }
 
 /** A theme with the emphasis its own colors can take (see `css/vuetify-emphasis.ts`). */
-function themeDefinition(dark: boolean, colors: Record<string, string>, level: ContrastLevel): VuetifyThemeDefinition {
+export function themeDefinition(dark: boolean, colors: Record<string, string>, level: ContrastLevel): VuetifyThemeDefinition {
   const fallback = VUETIFY_SURFACES[dark ? 'dark' : 'light']
   const surfaces = [colors.background, colors.surface].map((color, i) => color && HEX.test(color) ? color : Object.values(fallback)[i]!)
   const given = colors['on-surface']
