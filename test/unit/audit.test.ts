@@ -18,6 +18,25 @@ describe('auditCode', () => {
     expect(finding!.message).toContain(token)
   })
 
+  it.each([
+    '.carga .v-progress-linear',
+    '.a :deep(.v-progress-circular)',
+    '.v-slider:hover',
+    'v-progress-linear',
+  ])('não acusa a cor de pintura de %s, que é o preenchimento da barra', (selector) => {
+    expect(rules(`${selector} { color: var(--jade-fill-warning); }`)).toEqual([])
+  })
+
+  it('continua acusando o texto dentro da barra, ou uma regra que pega outro elemento', () => {
+    expect(rules('.v-progress-linear__content { color: var(--jade-fill-warning); }')).toEqual(['brand-text'])
+    expect(rules('.v-progress-linear, .titulo { color: var(--jade-fill-warning); }')).toEqual(['brand-text'])
+  })
+
+  it('não acusa `style` de cor numa barra do Vuetify no template', () => {
+    const findings = auditCode([{ path: 'a.vue', content: '<template>\n  <v-progress-linear :model-value="40" style="color: var(--jade-fill-warning)" />\n  <span style="color: var(--jade-fill-warning)">x</span>\n</template>' }])
+    expect(findings.map(f => [f.line, f.rule])).toEqual([[3, 'brand-text']])
+  })
+
   it('segue as variáveis do próprio projeto', () => {
     const findings = auditCode([
       { path: 'a.css', content: ':root { --titulo: var(--meu); --meu: var(--jade-fill-primary); }' },

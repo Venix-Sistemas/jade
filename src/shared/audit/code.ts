@@ -172,11 +172,29 @@ function cssOf(file: SourceFile): Rule[] {
   for (const block of file.content.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)) {
     rules.push(...parseRules(block[1]!, lineAt(block.index + block[0].indexOf('>') + 1)))
   }
-  // Static `style="…"` attributes; a bound one is an expression, not CSS
+  // Static `style="…"` attributes; a bound one is an expression, not CSS. The
+  // rule is named after its tag (`v-progress-linear{…}`), for what depends on it
   for (const attribute of file.content.matchAll(/(?<![:\w-])style="([^"{}]*)"/g)) {
-    rules.push(...parseRules(`inline{${attribute[1]}}`, lineAt(attribute.index)))
+    const before = file.content.slice(0, attribute.index)
+    const tag = /^<([\w-]+)/.exec(before.slice(before.lastIndexOf('<')))?.[1] ?? 'inline'
+    rules.push(...parseRules(`${tag}{${attribute[1]}}`, lineAt(attribute.index)))
   }
   return rules
+}
+
+/**
+ * Vuetify components that paint with `color` (`currentColor`) instead of
+ * writing in it: a progress bar or a slider takes the fill, not a text color.
+ * As a class (`.v-progress-linear`) or a tag (`v-progress-linear`, `VProgressLinear`).
+ */
+const COLOR_IS_PAINT = /(?:^|[\s>+~(,.])(?:v-(?:progress-(?:linear|circular)|slider)|VProgress(?:Linear|Circular)|VSlider)(?![\w-])/
+
+/** Every selector of the rule ends on such a component, so its `color` is a fill. */
+function paintsWithColor(selector: string): boolean {
+  return selector.replace(/:(?:deep|global|slotted)\(([^()]*)\)/g, ' $1').split(',').every((part) => {
+    const last = part.trim().split(/\s*[\s>+~]\s*/).at(-1)!
+    return COLOR_IS_PAINT.test(last.replace(/:{1,2}[\w-]+(?:\([^)]*\))?/g, ''))
+  })
 }
 
 /** The name of every `var()` a value reads first: fallbacks only apply without it. */
@@ -365,12 +383,12 @@ export function auditCode(sources: SourceFile[], stack: Stack = {}): CodeFinding
           report(text, 'error', 'on-mismatch', `Over a \`${fill}\` fill the text is \`var(--jade-on-${fill})\`.`)
         }
       }
-      else if (text) {
+      else if (text && !paintsWithColor(rule.selector)) {
         const role = textReads.map(brandRole).find(Boolean)
         const inverted = backgroundReads.some(name => onRole(name) === role)
         if (role && !inverted) report(text, 'error', 'brand-text', `A theme color as text is legible only when the color helps. Use \`var(--jade-text-${role})\`, or \`var(--jade-text)\` for plain text.`)
       }
-      const vuetifyRole = text && !background && /var\(\s*--v-theme-([a-z]+)\s*[,)]/.exec(text.value)?.[1]
+      const vuetifyRole = text && !background && !paintsWithColor(rule.selector) && /var\(\s*--v-theme-([a-z]+)\s*[,)]/.exec(text.value)?.[1]
       if (text && vuetifyRole && ROLES.includes(vuetifyRole)) report(text, 'warning', 'brand-text', `A theme color as text isn't legible on every theme. Use \`var(--jade-text-${vuetifyRole})\`.`)
       const on = textReads.map(onRole).find(Boolean)
       if (text && on && background && !fill) report(text, 'error', 'on-mismatch', `\`on-${on}\` goes only over \`var(--jade-fill-${on})\`.`)
