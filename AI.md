@@ -63,7 +63,8 @@ custom property that reads a token (`--title: var(--jade-text)`) must be declare
 - A fixed color (`#fff`, `black`, `rgb(…)`), in CSS, `:style`, scripts or utility classes.
 - A new color variable of your own. A variable may only point to a token.
 - `opacity` to make text lighter: use `--jade-text-muted`.
-- `color-mix()` of tokens: the result has no guaranteed contrast.
+- `color-mix()` of tokens, or a color made from one (`rgb(from var(--jade-…) r g b / 0.5)`), for
+  text or a background with text: the result has no guaranteed contrast. A glow or a shadow is fine.
 - A separate set of colors for dark mode: the tokens already change with the mode.
 - A `--jade-*` name that isn't in this file or in the semantic tokens guide
   (<https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/semantic-tokens.md>): it won't exist.

@@ -37,6 +37,18 @@ describe('auditCode', () => {
     expect(findings.map(f => [f.line, f.rule])).toEqual([[3, 'brand-text']])
   })
 
+  it('uma cor feita de um token é mistura, não cor nova', () => {
+    const findings = css('.bloco {\n  --brilho: rgb(from var(--jade-fill-warning) r g b / 0.5);\n  box-shadow: 0 0 12px var(--brilho);\n}\n.faixa {\n  background: oklch(from var(--jade-fill-primary) l c h / 0.2);\n}')
+    expect(findings.map(f => [f.line, f.rule, f.severity])).toEqual([[2, 'mixed-color', 'warning'], [6, 'mixed-color', 'warning']])
+  })
+
+  it('continua acusando a cor nova escrita à mão, e a feita de outra cor fixa', () => {
+    expect(rules('.a { --b: rgb(255 0 0 / 0.5); }')).toEqual(['new-color'])
+    expect(rules('.a { --b: rgb(from #f00 r g b / 0.5); }')).toEqual(['new-color'])
+    // de uma variável do projeto: o Jade não sabe de onde ela vem
+    expect(rules('.a { --b: rgb(from var(--minha) r g b / 0.5); }')).toEqual(['new-color'])
+  })
+
   it('segue as variáveis do próprio projeto', () => {
     const findings = auditCode([
       { path: 'a.css', content: ':root { --titulo: var(--meu); --meu: var(--jade-fill-primary); }' },

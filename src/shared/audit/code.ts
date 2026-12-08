@@ -234,6 +234,16 @@ function withoutVars(value: string): string {
 /** `rgb(var(--v-theme-surface))`: the channels come from a variable, as Vuetify writes its colors. */
 const COLOR_OF_VAR = /(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(\s*var\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/gi
 
+/**
+ * `rgb(from var(--jade-fill-warning) r g b / 0.5)`: a color made from a token
+ * (CSS relative color syntax). It follows the theme, like `color-mix()`, with
+ * no contrast guaranteed: a mix, not a new color.
+ */
+const FROM_TOKEN = /(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*from\s+var\(\s*--(?:jade|color)-[\w-]+\s*\)(?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/gi
+
+/** Whether a value has a color made from a token. */
+const madeFromToken = (value: string) => new RegExp(FROM_TOKEN.source, 'i').test(value)
+
 /** The role a color of a palette most likely stands for, or `null` for a neutral or an unknown one. */
 function roleOf(color: string): TokenRole | null {
   if (/red|rose|pink/.test(color)) return 'error'
@@ -255,7 +265,7 @@ function insteadOfClass(found: string, stack: Stack): string {
 
 /** Whether a value writes a color of its own, outside `var()`, URLs and quotes. */
 function writesColor(value: string, allowed?: RegExp): boolean {
-  let literal = withoutVars(value.replace(/url\([^)]*\)|"[^"]*"|'[^']*'/g, ' ').replace(COLOR_OF_VAR, ' '))
+  let literal = withoutVars(value.replace(/url\([^)]*\)|"[^"]*"|'[^']*'/g, ' ').replace(FROM_TOKEN, ' ').replace(COLOR_OF_VAR, ' '))
   if (allowed) literal = literal.replace(allowed, ' ')
   return LITERAL_COLOR.test(literal) || new RegExp(`${NAMED_COLORS.source}(?!\\s*\\()`, 'i').test(literal)
 }
@@ -399,6 +409,7 @@ export function auditCode(sources: SourceFile[], stack: Stack = {}): CodeFinding
         // A variable of the project holding a color of its own
         if (/^(?:--|[$@])/.test(property)) {
           if (writesColor(value, SEE_THROUGH_BLACK)) report(declaration, 'error', 'new-color', `\`${property}\` is a new color, which doesn't follow the theme or the mode. ${NO_NEW_COLORS}`)
+          else if (madeFromToken(value)) report(declaration, 'warning', 'mixed-color', `\`${property}\` is made from a token: it follows the theme, with no contrast guaranteed. Keep it for decoration (a glow, a shadow), never for text or a background with text.`)
           continue
         }
         if (SHADOW_PROPERTIES.test(property) && writesColor(value, SHADOW_NEUTRAL)) {
@@ -413,13 +424,13 @@ export function auditCode(sources: SourceFile[], stack: Stack = {}): CodeFinding
         const painted = isText || isBackground || BORDER_PROPERTIES.test(property)
         // A backdrop or a fade: black or nothing that lets the page through
         const painting = isBackground ? value.replace(SEE_THROUGH_BLACK, ' ').replace(CLEAR, ' ') : value
-        const literal = painted && withoutVars(painting.replace(/url\([^)]*\)/g, ' ').replace(COLOR_OF_VAR, ' '))
+        const literal = painted && withoutVars(painting.replace(/url\([^)]*\)/g, ' ').replace(FROM_TOKEN, ' ').replace(COLOR_OF_VAR, ' '))
 
         if (literal && (LITERAL_COLOR.test(literal) || NAMED_COLORS.test(literal))) {
           const use = isText ? '--jade-text' : isBackground ? '--jade-bg-subtle' : '--jade-border'
           report(declaration, isText || isBackground ? 'error' : 'warning', 'fixed-color', `A fixed color doesn't follow the theme or the mode. Use a token, such as \`var(${use})\`. ${NO_NEW_COLORS}`)
         }
-        if ((isText || isBackground) && value.includes('color-mix(')) {
+        if ((isText || isBackground) && (value.includes('color-mix(') || madeFromToken(value))) {
           report(declaration, 'warning', 'mixed-color', 'A mixed color has no guaranteed contrast. Use a token: `bg-<role>` is the soft tone of a color.')
         }
         // Under 0.4 nobody could read it: it is a decoration, not faded text
