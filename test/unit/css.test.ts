@@ -461,7 +461,9 @@ describe('generateThemeVars com tokens', () => {
     const boldBlock = /\n\/\* Bold surfaces - [^\n]*\*\/\n[^\n]*\{\n[\s\S]*?\n\}\n/g
     // ...nem o menu lateral, outro bloco à parte
     const menuBlock = /\n\/\* Side menu - [^\n]*\*\/\n[^\n]*\{\n[\s\S]*?\n\}\n/g
-    expect(css.replace(tokenBlock, '').replace(boldBlock, '').replace(menuBlock, '')).toBe(processTheme(withoutTokens))
+    // ...nem a área de trabalho e as sombras, um bloco único depois dos temas
+    const layersBlock = /\n\n\/\* Workspace and shadows[^\n]*\*\/\n[^\n]*\{\n[\s\S]*?\n\}\n/
+    expect(css.replace(tokenBlock, '').replace(boldBlock, '').replace(menuBlock, '').replace(layersBlock, '')).toBe(processTheme(withoutTokens))
   })
 
   it('deve acrescentar os tokens ao bloco do tema, depois das variáveis de sempre', () => {

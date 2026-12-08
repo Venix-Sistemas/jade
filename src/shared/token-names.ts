@@ -68,6 +68,17 @@ export const TOKEN_NAMES: readonly string[] = [
   ]),
 ]
 
+/**
+ * Tokens made of the others, the same on every theme with tokens: written once
+ * on `:root` and on every `data-jade-surface` area (`css/layers.ts`), so they
+ * read the tokens of the area they are in. A workspace that sits behind what
+ * floats over it (a map, a board, the gray around a page), and the shadows of
+ * what floats. Not in `TOKEN_NAMES`, which are a theme's own values.
+ */
+export const LAYER_TOKENS = ['bg-canvas', 'shadow-color', 'shadow-color-near', 'shadow-raised', 'shadow-overlay'] as const
+
+export type LayerTokenName = typeof LAYER_TOKENS[number]
+
 /** Tokens that can be overridden: every one except `on-<role>`, which is white or black, not a step. */
 export const OVERRIDABLE_TOKEN_NAMES: readonly string[] = TOKEN_NAMES.filter(name => !name.startsWith('on-'))
 

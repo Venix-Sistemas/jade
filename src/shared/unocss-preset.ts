@@ -1,6 +1,6 @@
 // src/shared/unocss-preset.ts
 import { COLOR_PROPERTIES } from './constants'
-import { TOKEN_NAMES } from './token-names'
+import { LAYER_TOKENS, TOKEN_NAMES } from './token-names'
 
 // Minimal structural type for UnoCSS's `Preset` — we don't import from
 // `unocss`/`@unocss/core` because they're optional peers (the package isn't
@@ -95,6 +95,11 @@ export function jadeUnoPreset(options: JadeUnoPresetOptions = {}): JadeUnoPreset
     for (const name of TOKEN_NAMES) {
       const property = TOKEN_PROPERTY[name.split('-')[0]!]!
       rules.push([`jade-${name}`, { [property]: `var(--jade-${name})` }])
+    }
+    // The workspace and the shadows: `jade-bg-canvas`, `jade-shadow-raised`, `jade-shadow-overlay`
+    for (const name of LAYER_TOKENS) {
+      if (name.startsWith('shadow-color')) continue
+      rules.push([`jade-${name}`, name.startsWith('shadow-') ? { 'box-shadow': `var(--jade-${name})` } : { 'background-color': `var(--jade-${name})` }])
     }
   }
 

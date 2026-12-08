@@ -2,12 +2,12 @@
 // The audit of the source code (`venix-jade audit`): color uses that are
 // legible only by luck. Pure functions over the text of the files.
 import { COLOR_PROPERTIES } from '../constants'
-import { TOKEN_NAMES, TOKEN_ROLES } from '../token-names'
+import { LAYER_TOKENS, TOKEN_NAMES, TOKEN_ROLES } from '../token-names'
 import type { TokenRole } from '../token-names'
 
 export type Severity = 'error' | 'warning'
 
-export type CodeRule = 'brand-text' | 'on-mismatch' | 'fixed-color' | 'new-color' | 'palette-class' | 'unknown-var' | 'faded' | 'mixed-color'
+export type CodeRule = 'brand-text' | 'on-mismatch' | 'fixed-color' | 'new-color' | 'palette-class' | 'unknown-var' | 'faded' | 'mixed-color' | 'surface-shadow'
 
 export interface CodeFinding {
   file: string
@@ -52,6 +52,7 @@ const NO_NEW_COLORS = 'Don\'t create colors: use a `--jade-*` token, and ask the
 
 const KNOWN = new Set<string>([
   ...TOKEN_NAMES,
+  ...LAYER_TOKENS,
   ...COLOR_PROPERTIES,
   'scheme',
   'inverse',
@@ -84,7 +85,7 @@ const PALETTE_VALUE = new RegExp(`^(?:${SHADE}|white|black)$`)
 /** `color="red"`, `bg-color="#f00"`, `:color="ok ? 'green' : 'red'"`: component props. */
 const COLOR_ATTRIBUTE = /(?<![\w-])(:?)((?:[a-z]+-)*color)="([^"]*)"/g
 /** The classes of the UnoCSS preset, to tell the ones that don't exist. */
-const JADE_CLASS = /(?<![\w$.-])jade-((?:bg|text|fill|on|border)(?:-[a-z0-9]+)*)(?![\w-])/g
+const JADE_CLASS = /(?<![\w$.-])jade-((?:bg|text|fill|on|border|shadow)(?:-[a-z0-9]+)*)(?![\w-])/g
 
 /** `color: '#f00'` in a `:style` binding or an object in a script. */
 const SCRIPT_COLOR = /(?<![\w$-])['"]?(color|background|background-?[cC]olor|border-?[cC]olor|fill|stroke)['"]?\s*:\s*(['"`])((?:(?!\2).)*)\2/g
@@ -402,6 +403,10 @@ export function auditCode(sources: SourceFile[], stack: Stack = {}): CodeFinding
         }
         if (SHADOW_PROPERTIES.test(property) && writesColor(value, SHADOW_NEUTRAL)) {
           report(declaration, 'warning', 'fixed-color', `A colored shadow doesn't follow the theme. ${NO_NEW_COLORS}`)
+        }
+        // A shadow in the page's color: white on a light theme, where it vanishes
+        if (SHADOW_PROPERTIES.test(property) && resolve(value).some(name => /^--(?:jade|color)-(?:bg(?:-[a-z]+)?|background\d?)$/.test(name))) {
+          report(declaration, 'warning', 'surface-shadow', 'A shadow in a background color is white on a light theme, where nobody sees it. Use `var(--jade-shadow-raised)`, `var(--jade-shadow-overlay)` or `var(--jade-shadow-color)`.')
         }
         const isText = TEXT_PROPERTIES.includes(property)
         const isBackground = BACKGROUND_PROPERTIES.includes(property)

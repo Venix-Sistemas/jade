@@ -13,7 +13,7 @@ import { buildResolvedTheme } from '../../shared/utils/theme-config'
 import { findVariantOwner, isModePreference, isSelectableGroup, normalizeThemeSelection, resolveMode, resolveThemeSelection } from '../../shared/utils/theme-resolve'
 import type { ThemeSelection } from '../../shared/utils/theme-resolve'
 import type { ThemeIconFormat } from '../../shared/utils/icon'
-import type { ThemeMode, ThemeModePreference, ThemeName, ThemeOrVariantName, TokenName } from '../../shared/types'
+import type { ThemeMode, ThemeModePreference, ThemeName, ThemeOrVariantName, TokenName, LayerTokenName } from '../../shared/types'
 
 /**
  * State and actions, with no side effects of its own: every `useJade()`
@@ -664,7 +664,7 @@ export const useJade = () => {
     tokens: {
       all: tokensByTheme,
       current: computed(() => tokensByTheme[core.resolvedTheme.value]),
-      cssVar: (name: TokenName | (string & Record<never, never>)) => `var(--jade-${name})`,
+      cssVar: (name: TokenName | LayerTokenName | (string & Record<never, never>)) => `var(--jade-${name})`,
     },
     mode: {
       value: core.resolvedMode,

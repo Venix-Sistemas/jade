@@ -32,7 +32,7 @@ import { criticalThemes, registerThemeFiles } from './setup/split-styles'
 import { registerThemeIcon } from './setup/register-icon'
 import { iconDependencies, inlineModuleOptions, resolveIconOptions } from './setup/icon-dependency'
 
-export type { ThemeName, ThemeOrVariantName, TokenName } from './shared/types'
+export type { LayerTokenName, ThemeName, ThemeOrVariantName, TokenName } from './shared/types'
 
 export interface ModuleOptions {
   translation?: boolean | Partial<TranslationConfig>

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import { auditCode } from '../../src/shared/audit/code'
 import { CLAUDE_BLOCK, withClaudeBlock } from '../../src/shared/audit/claude'
-import { TOKEN_NAMES } from '../../src/shared/token-names'
+import { LAYER_TOKENS, TOKEN_NAMES } from '../../src/shared/token-names'
 
 const css = (content: string) => auditCode([{ path: 'a.css', content }])
 const rules = (content: string) => css(content).map(finding => finding.rule)
@@ -161,7 +161,7 @@ describe('guia para IA', () => {
   it('só cita variáveis que existem', () => {
     const named = [...guide.matchAll(/--jade-([a-z]+(?:-[a-z]+)*)(?![\w<-])/g)].map(match => match[1]!)
     expect(named.length).toBeGreaterThan(20)
-    expect(named.filter(name => !TOKEN_NAMES.includes(name) && !['primary', 'secondary'].includes(name))).toEqual([])
+    expect(named.filter(name => !TOKEN_NAMES.includes(name) && !(LAYER_TOKENS as readonly string[]).includes(name) && !['primary', 'secondary'].includes(name))).toEqual([])
   })
 
   it('as receitas dele passam no próprio auditor', () => {

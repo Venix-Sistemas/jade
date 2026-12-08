@@ -37,6 +37,11 @@ rest of the app still use the tokens.
 Outlines: `--jade-border` (decorative), `--jade-border-strong` (form fields), `--jade-border-focus`
 (focus ring).
 
+A workspace with panels floating over it (a map, a board): the workspace is `--jade-bg-canvas`,
+the panels `--jade-bg`. Shadows are `--jade-shadow-raised` (a toolbar, a legend, a note) and
+`--jade-shadow-overlay` (a panel, drawer or dialog), or `--jade-shadow-color` for one of your own.
+Never a shadow made of a background token: it is white on a light theme.
+
 ## Colored areas
 
 Don't paint a side menu, header or card in the brand color by hand. Mark it, and every token

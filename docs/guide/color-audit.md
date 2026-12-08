@@ -23,6 +23,7 @@ Pass folders to check only them (`npx venix-jade audit app components`; the defa
 | `palette-class` | A utility class with its own color: `text-red-500`, `text-red-darken-2`, `bg-white`, `bg-[#123456]` |
 | `unknown-var` | A `--jade-*` variable or `jade-*` class that doesn't exist, with the closest one |
 | `faded`, `mixed-color` | Warnings: text faded with `opacity`, colors mixed with `color-mix()` |
+| `surface-shadow` | A warning: a shadow made of a background token (`--jade-bg`…), which is white on a light theme; use `--jade-shadow-*` |
 
 CSS, Vuetify and UnoCSS are all fine, mixed too. The fix is suggested the way the project writes:
 `color="error"` with Vuetify installed, `jade-text-error` with the UnoCSS preset in

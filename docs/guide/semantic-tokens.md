@@ -39,7 +39,7 @@ color: {
 
 The old variables stay: a token theme still emits `--jade-primary` and `--jade-secondary` (the seeds), so CSS written for the original model works on it too. A token theme should set `background`; without one the tokens are built on `#FFFFFF` (light) or `#121212` (dark).
 
-**Names.** `--jade-<property>[-<role>][-<variant>][-<state>]`: the property says what the color is for (`bg`, `text`, `fill`, `on`, `border`), the role is `primary`, `secondary`, `accent`, `error`, `info`, `success` or `warning`, the variant is `subtle`, `muted`, `strong` or `focus`, and the state is `hover` or `active`. None of them repeats a name from the original model, so both live side by side.
+**Names.** `--jade-<property>[-<role>][-<variant>][-<state>]`: the property says what the color is for (`bg`, `text`, `fill`, `on`, `border`; `shadow` for the [shadows](#workspace)), the role is `primary`, `secondary`, `accent`, `error`, `info`, `success` or `warning`, the variant is `subtle`, `muted`, `strong` or `focus`, and the state is `hover` or `active`. None of them repeats a name from the original model, so both live side by side.
 
 Neutral tokens, built from the theme's `background` (`--jade-bg` *is* the background, exactly). On a dark variant they lean very slightly toward the hue of `primary` by default, so the surfaces feel of one piece with the theme (a light variant is [bold](#surfaces) by default, with the stronger tint described below). A `background` that already has a color of its own (a peach `#FFF8F0`, say) is not pulled toward `primary`: its own hue is kept, and the surfaces and borders get more of it the farther they sit from the page, the way a hand-made palette does, so a card doesn't look grayer than the page behind it. A gray `background` (`#FAFAFA`, `#0C0C0C`) works as described above. Set `neutralTint: false` next to `tokens: true` for plain grays instead (contrast is the same either way). The backgrounds the theme writes stay as they are; to gray them too, see [`neutralBackgrounds`](#neutral-backgrounds):
 
@@ -133,6 +133,25 @@ color: {
   <a class="hover:bg-[var(--jade-bg-hover)]">Home</a>
 </aside>
 ```
+
+<a id="workspace"></a>**Workspace and shadows.** Apps built around a big map, board or canvas, with panels and menus floating over it (like Miro, Figma or Google Docs), need what is closer to look closer. On a dark theme that comes by itself: a panel rises by taking a lighter surface. On a light one the page is already white, the ceiling, so the panels can't get lighter: the workspace has to sink instead. Five tokens, the same on every theme with tokens, do it:
+
+| Token | Light | Dark | Use |
+| ----- | ----- | ---- | --- |
+| `bg-canvas` | `bg-muted` | `bg` | The workspace behind what floats: the map, the board, the gray around a page |
+| `shadow-raised` | light black | deep black | A control that floats over the workspace: a toolbar, a zoom dock, a legend, a note |
+| `shadow-overlay` | light black | deep black | A panel, drawer, dialog or menu |
+| `shadow-color` / `shadow-color-near` | | | The two colors of those shadows, for one of your own (a drawer's sideways shadow) |
+
+Panels stay on `bg` (white on a light theme) and the workspace sinks one step, to the last one where `text-muted` still reads at the contrast level, so what sits on the map keeps its contrast. They are written on `:root` and on every `data-jade-surface` area, and follow the `color-scheme` where they are used: a dark bold panel gets dark shadows. The UnoCSS classes are `jade-bg-canvas`, `jade-shadow-raised` and `jade-shadow-overlay`.
+
+```css
+.map { background: var(--jade-bg-canvas); }
+.map-legend { background: var(--jade-bg); box-shadow: var(--jade-shadow-raised); }
+.document-drawer { background: var(--jade-bg); box-shadow: -16px 0 40px var(--jade-shadow-color); }
+```
+
+A shadow made of a background token (`color-mix(in srgb, var(--jade-bg) 60%, transparent)`) is black on a dark theme but white on a light one, where nobody sees it; the color audit warns about it.
 
 <a id="borders"></a>**Quiet outlines.** On a dark theme, a line much lighter than the card it surrounds can read as a neon glow. `borders: 'soft'` brings the outlines of cards, panels and menus next to the color of the card: `--jade-border` and `--jade-border-<role>`, also inside a bold scope. The outlines of form fields (`border-strong`) and the focus ring keep their contrast. Like `surfaces`, set it on the theme or inside `light`/`dark`; `'default'` is the standard line.
 
