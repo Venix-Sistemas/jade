@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import builtIn from '../../src/shared/theme.json'
 import { contrastRatio } from '../../src/shared/utils/contrast'
-import { SWITCHER_BACKGROUNDS, switcherThemeColor } from '../../src/shared/utils/switcher-color'
+import { SWITCHER_BACKGROUNDS, SWITCHER_THEME_MIN, switcherThemeColor } from '../../src/shared/utils/switcher-color'
 
 // Exceção à regra do seletor neutro: no menu, o nome e o ícone de cada tema
 // usam a cor `primary` dele, ajustada para continuar em AA. Nada mais muda.
@@ -23,6 +23,11 @@ describe.each(MODES)('switcherThemeColor no modo %s', (_mode, dark) => {
   it.each([...new Set([...BUILT_IN, ...HARD])])('deixa %s em AA sobre todo fundo do menu', (color) => {
     const result = switcherThemeColor(color, dark)!
     for (const background of backgrounds) expect(contrastRatio(result, background)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each([...new Set([...BUILT_IN, ...HARD])])('deixa %s com folga acima do AA no item selecionado', (color) => {
+    expect(SWITCHER_THEME_MIN).toBeGreaterThan(4.5)
+    expect(contrastRatio(switcherThemeColor(color, dark)!, backgrounds[2])).toBeGreaterThanOrEqual(SWITCHER_THEME_MIN)
   })
 
   it('mantém a cor do tema quando ela já é legível', () => {

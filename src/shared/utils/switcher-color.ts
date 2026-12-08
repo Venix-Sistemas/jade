@@ -7,7 +7,11 @@ export const SWITCHER_BACKGROUNDS = {
   dark: ['#1f1f1f', '#2b2b2b', '#363636'],
 } as const
 
-const AA = 4.5
+/**
+ * AA (4.5:1) with room to spare: at the bare minimum a saturated color (red
+ * over the dark gray of the selected row) still looks hard to read.
+ */
+export const SWITCHER_THEME_MIN = 5.5
 
 const channels = (hex: string): number[] => {
   const digits = hex.length === 4 ? hex.slice(1).replace(/./g, '$&$&') : hex.slice(1)
@@ -16,7 +20,8 @@ const channels = (hex: string): number[] => {
 
 /**
  * A theme's `color` for its name and icon in the switcher's menu: the color
- * itself when it reads at AA on every background of the mode, else the
+ * itself when it reads at `SWITCHER_THEME_MIN` (above AA) on every background
+ * of the mode, the selected one included, else the
  * closest tone toward black (light mode) or white (dark mode) that does.
  * `null` for anything that isn't a hex color, which leaves the neutral text.
  */
@@ -28,7 +33,7 @@ export function switcherThemeColor(color: string | undefined, dark: boolean): st
 
   for (let step = 0; step <= 50; step++) {
     const candidate = `#${from.map(c => Math.round(c + (end - c) * step / 50).toString(16).padStart(2, '0')).join('')}`
-    if (backgrounds.every(background => contrastRatio(candidate, background) >= AA)) return candidate
+    if (backgrounds.every(background => contrastRatio(candidate, background) >= SWITCHER_THEME_MIN)) return candidate
   }
   return null
 }
