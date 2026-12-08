@@ -2,9 +2,9 @@
 import type { ThemeMenu, ThemeBorders, ThemeSurfaces, ThemeColors, ThemeDefinition, ThemeEntry, ThemeMode, ThemePalette, ThemeVariant, ResolvedThemeGroup } from '../types'
 import { COLOR_PROPERTIES, THEME_MODES } from '../constants'
 import { tokensEnabled } from '../token-names'
-import { toneBackground } from './background-tone'
+import { plainBackgrounds, toneBackground } from './background-tone'
 
-const META_PROPERTIES = ['seasonal', 'accessibility', 'prefersContrast', 'contrast', 'dateRange', 'localeDateRanges', 'translations', 'icon', 'tokens', 'neutralTint', 'surfaces', 'borders', 'menu', 'backgroundTone'] as const
+const META_PROPERTIES = ['seasonal', 'accessibility', 'prefersContrast', 'contrast', 'dateRange', 'localeDateRanges', 'translations', 'icon', 'tokens', 'neutralTint', 'surfaces', 'borders', 'menu', 'backgroundTone', 'neutralBackgrounds'] as const
 
 /** Grouped format: at least one `light`/`dark` variant object. */
 export function isThemeDefinition(entry: Partial<ThemeEntry> | undefined): entry is ThemeDefinition {
@@ -67,9 +67,14 @@ function tokensFlag(entry: Partial<ThemeEntry>, variant?: ThemeVariant): { token
   return { tokens, ...choices }
 }
 
-/** The variant's colors, its page in the `backgroundTone` it (or its theme) asks for. */
+/**
+ * The variant's colors, its page in the `backgroundTone` it (or its theme) asks
+ * for; with `neutralBackgrounds`, every background it writes in gray.
+ */
 function tonedPalette(entry: Partial<ThemeEntry>, variant: Partial<ThemeEntry> | ThemeVariant, mode: ThemeMode): ThemePalette {
   const tone = (variant as ThemeVariant).backgroundTone ?? (entry as ThemeVariant).backgroundTone
+  const neutral = (variant as ThemeVariant).neutralBackgrounds ?? (entry as ThemeVariant).neutralBackgrounds
+  if (neutral === true) return plainBackgrounds(pickPalette(variant), tone, mode === 'dark')
   return toneBackground(pickPalette(variant), tone, mode === 'dark')
 }
 

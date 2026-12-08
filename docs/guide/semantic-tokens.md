@@ -41,7 +41,7 @@ The old variables stay: a token theme still emits `--jade-primary` and `--jade-s
 
 **Names.** `--jade-<property>[-<role>][-<variant>][-<state>]`: the property says what the color is for (`bg`, `text`, `fill`, `on`, `border`), the role is `primary`, `secondary`, `accent`, `error`, `info`, `success` or `warning`, the variant is `subtle`, `muted`, `strong` or `focus`, and the state is `hover` or `active`. None of them repeats a name from the original model, so both live side by side.
 
-Neutral tokens, built from the theme's `background` (`--jade-bg` *is* the background, exactly). On a dark variant they lean very slightly toward the hue of `primary` by default, so the surfaces feel of one piece with the theme (a light variant is [bold](#surfaces) by default, with the stronger tint described below). A `background` that already has a color of its own (a peach `#FFF8F0`, say) is not pulled toward `primary`: its own hue is kept, and the surfaces and borders get more of it the farther they sit from the page, the way a hand-made palette does, so a card doesn't look grayer than the page behind it. A gray `background` (`#FAFAFA`, `#0C0C0C`) works as described above. Set `neutralTint: false` next to `tokens: true` for plain grays instead (contrast is the same either way):
+Neutral tokens, built from the theme's `background` (`--jade-bg` *is* the background, exactly). On a dark variant they lean very slightly toward the hue of `primary` by default, so the surfaces feel of one piece with the theme (a light variant is [bold](#surfaces) by default, with the stronger tint described below). A `background` that already has a color of its own (a peach `#FFF8F0`, say) is not pulled toward `primary`: its own hue is kept, and the surfaces and borders get more of it the farther they sit from the page, the way a hand-made palette does, so a card doesn't look grayer than the page behind it. A gray `background` (`#FAFAFA`, `#0C0C0C`) works as described above. Set `neutralTint: false` next to `tokens: true` for plain grays instead (contrast is the same either way). The backgrounds the theme writes stay as they are; to gray them too, see [`neutralBackgrounds`](#neutral-backgrounds):
 
 | Token | Use |
 | ----- | --- |
@@ -110,6 +110,18 @@ color: {
 color: {
   themes: {
     venix: { dark: { backgroundTone: 'brand' } }, // the gray page of the dark Venix, with a touch of its red
+  },
+}
+```
+
+<a id="neutral-backgrounds"></a>**Neutral backgrounds.** `neutralBackgrounds: true` turns gray, at the same lightness, every background the theme writes: `background`, `background2` and `background3`, and so the page and Vuetify's `background` and `surface` under menus, drawers and dialogs. A seasonal theme's tinted page comes out clean with no colors to rewrite. Together with `neutralTint: false`, nothing of the theme's hue is left outside the brand and status colors. A `backgroundTone` that is set still chooses the page (the cards come from the gray). Set it on the theme or inside `light`/`dark`.
+
+```ts
+const NEUTRAL = { neutralTint: false, neutralBackgrounds: true }
+color: {
+  themes: {
+    natal: { light: NEUTRAL },
+    carnaval: { light: NEUTRAL },
   },
 }
 ```

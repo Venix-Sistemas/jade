@@ -51,6 +51,8 @@ export interface ThemeVariant extends ThemePalette {
   menu?: ThemeMenu
   /** `ThemeMeta.backgroundTone` for this variant only; wins over the theme's. */
   backgroundTone?: BackgroundTone
+  /** `ThemeMeta.neutralBackgrounds` for this variant only; wins over the theme's. */
+  neutralBackgrounds?: boolean
 }
 
 /** What a theme is called, how it's drawn and when it's active — shared by both variants. */
@@ -105,7 +107,8 @@ export interface ThemeMeta {
    * theme feels of one piece; a `background` with a color of its own keeps
    * its hue instead, and its surfaces gain more of it the farther from the
    * page. `false` makes them plain grays, like a theme built on
-   * `background2`/`background3` greys. Contrast is the same either way.
+   * `background2`/`background3` greys. Contrast is the same either way. The
+   * backgrounds the theme writes stay: `neutralBackgrounds` grays them.
    *
    * `'vivid'` goes the other way: the page (`bg`) stays exactly as set, but
    * every other neutral takes the hue of `primary` at a clearly visible
@@ -179,6 +182,15 @@ export interface ThemeMeta {
    *   theme's page has. A gray `primary` gives a gray page.
    */
   backgroundTone?: BackgroundTone
+  /**
+   * `true`: the backgrounds the theme writes (`background`, `background2`,
+   * `background3`) turn gray at the same lightness, so a seasonal theme's
+   * tinted page and Vuetify surfaces (menus, drawers, dialogs) come out
+   * clean with no colors to rewrite. With `neutralTint: false`, nothing of
+   * the theme's hue is left outside the brand and status colors. A
+   * `backgroundTone` that is set still chooses the page. Default: `false`.
+   */
+  neutralBackgrounds?: boolean
 }
 
 /** The color of the page itself. See `ThemeMeta.backgroundTone`. */

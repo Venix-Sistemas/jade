@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { checkTokenContrast, generateTokens } from '../../src/shared/css/tokens'
 import { generateThemeVars } from '../../src/shared/css/colors'
 import { applyChoice, choiceOf, decodeChoices, encodeChoices } from '../../src/shared/lab/choice'
-import { toneBackground, toneColor } from '../../src/shared/utils/background-tone'
+import { plainBackgrounds, toneBackground, toneColor } from '../../src/shared/utils/background-tone'
 import { mergeColorThemes, normalizeColorThemes } from '../../src/shared/utils/merge-themes'
 import { chromaOf, hexToOklab, hueOf } from '../../src/shared/utils/oklab'
 import builtIn from '../../src/shared/theme.json'
@@ -125,5 +125,56 @@ describe('backgroundTone no editor', () => {
 
   it('recusa um tom desconhecido no cookie', () => {
     expect(decodeChoices('dark,0,g,d,bx', ['dark'])).toEqual({})
+  })
+})
+
+describe('neutralBackgrounds', () => {
+  const CARNAVAL = { primary: '#C2186F', background: '#FFF7FB', background2: '#FCEAF3', background3: '#F6D8E8' }
+  const gray = (color: string) => toneColor(color, undefined, 'neutral', false)
+
+  it('deixa cinzas a página e as superfícies de um tema sazonal, na mesma luminosidade', () => {
+    const plain = plainBackgrounds(CARNAVAL, undefined, false)
+    for (const name of ['background', 'background2', 'background3'] as const) {
+      expect(chromaOf(plain[name]!), name).toBeLessThan(0.002)
+      expect(plain[name], name).toBe(gray(CARNAVAL[name]))
+    }
+    expect(plain.surfaceBase).toBeUndefined()
+    expect(plain.primary).toBe(CARNAVAL.primary)
+  })
+
+  it('um `backgroundTone` dito vale para a página; os cartões saem do cinza', () => {
+    const theme = plainBackgrounds(CARNAVAL, 'theme', false)
+    expect(theme.background).toBe(CARNAVAL.background)
+    expect(theme.surfaceBase).toBe(gray(CARNAVAL.background))
+    const brand = plainBackgrounds(CARNAVAL, 'brand', false)
+    expect(brand.background).toBe(toneColor(CARNAVAL.background, CARNAVAL.primary, 'brand', false))
+    expect(brand.background2).toBe(gray(CARNAVAL.background2))
+  })
+
+  it('um tema já cinza fica como está', () => {
+    expect(plainBackgrounds(DARK, undefined, true)).toBe(DARK)
+  })
+
+  it('na configuração: num sazonal claro, também chega ao Vuetify', () => {
+    const merged = mergeColorThemes(builtIn.colors.themes as never, { carnaval: { light: { neutralTint: false, neutralBackgrounds: true } } })
+    const { themes, groups } = normalizeColorThemes(merged)
+    const light = themes[groups.carnaval!.variants.light!]!
+    for (const name of ['background', 'background2', 'background3'] as const) expect(chromaOf(light[name]!), name).toBeLessThan(0.002)
+    expect(light).not.toHaveProperty('neutralBackgrounds')
+    // o escuro, sem a opção, continua com a cor dele
+    expect(chromaOf(themes[groups.carnaval!.variants.dark!]!.background!)).toBeGreaterThan(0.004)
+    expect(generateTokens(light).find(([name]) => name === 'bg')![1]).toBe(light.background!.toUpperCase())
+  })
+
+  it('vale no tema todo, e a variante vence', () => {
+    const merged = mergeColorThemes(builtIn.colors.themes as never, { natal: { neutralBackgrounds: true, dark: { neutralBackgrounds: false } } })
+    const { themes, groups } = normalizeColorThemes(merged)
+    expect(chromaOf(themes[groups.natal!.variants.light!]!.background2!)).toBeLessThan(0.002)
+    expect(chromaOf(themes[groups.natal!.variants.dark!]!.background!)).toBeGreaterThan(0.004)
+  })
+
+  it('sem a opção, `neutralTint: false` não mexe no fundo que o projeto escreveu', () => {
+    const { themes } = normalizeColorThemes({ posto: { tokens: true, neutralTint: false, light: { primary: '#008829', background: '#F5FBF7' } } })
+    expect(themes['posto-light']!.background).toBe('#F5FBF7')
   })
 })

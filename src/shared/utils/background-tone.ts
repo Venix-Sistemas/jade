@@ -45,3 +45,28 @@ export function toneBackground<Palette extends ThemePalette>(palette: Palette, t
   const background = toneColor(palette.background, palette.primary, tone, dark)
   return background === palette.background ? palette : { ...palette, background, surfaceBase: palette.background }
 }
+
+/**
+ * `neutralBackgrounds`: the backgrounds the theme writes (`background`,
+ * `background2`, `background3`) in gray at their own lightness, so a seasonal
+ * theme's tinted page and surfaces (Vuetify's menus, drawers, dialogs) come
+ * out clean. The page is gray unless `tone` asks for another
+ * (`'theme'`: the color written; `'brand'`: a trace of `primary`); the cards
+ * still come from the gray. The palette itself when nothing changes.
+ */
+export function plainBackgrounds<Palette extends ThemePalette>(palette: Palette, tone: BackgroundTone | undefined, dark: boolean): Palette & { surfaceBase?: string } {
+  const result: Palette & { surfaceBase?: string } = { ...palette }
+  for (const name of ['background2', 'background3'] as const) {
+    const color = palette[name]
+    if (color) result[name] = toneColor(color, undefined, 'neutral', dark)
+  }
+  const own = palette.background
+  if (own) {
+    const gray = toneColor(own, undefined, 'neutral', dark)
+    const page = tone === 'theme' ? own : tone === 'brand' ? toneColor(own, palette.primary, 'brand', dark) : gray
+    result.background = page
+    if (page !== gray) result.surfaceBase = gray
+  }
+  const changed = (['background', 'background2', 'background3'] as const).some(name => result[name] !== palette[name]) || result.surfaceBase !== undefined
+  return changed ? result : palette
+}
