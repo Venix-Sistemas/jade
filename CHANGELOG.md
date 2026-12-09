@@ -1,6 +1,55 @@
 # Changelog
 
 
+## v1.8.0
+
+[compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.7.0...v1.8.0)
+
+### 🚀 Enhancements
+
+- **audit:** Catch new colors and run it in dev and build ([225be12](https://github.com/Venix-Sistemas/jade/commit/225be12))
+- **audit:** Cover Vuetify and UnoCSS colors, suggest in their terms ([f662c8e](https://github.com/Venix-Sistemas/jade/commit/f662c8e))
+- **audit:** Check icons, outlines and placeholders on screen ([97332a9](https://github.com/Venix-Sistemas/jade/commit/97332a9))
+- **color:** Add neutralBackgrounds to gray what a theme writes ([18fda03](https://github.com/Venix-Sistemas/jade/commit/18fda03))
+- **vuetify:** Give data-jade-surface areas their own Vuetify theme ([bd9be63](https://github.com/Venix-Sistemas/jade/commit/bd9be63))
+- **tokens:** Add a workspace background and shadow tokens ([1b4ed97](https://github.com/Venix-Sistemas/jade/commit/1b4ed97))
+
+### 🔥 Performance
+
+- **tokens:** Send token values only to apps that read them ([bbbde6b](https://github.com/Venix-Sistemas/jade/commit/bbbde6b))
+- **colors:** Load a theme's stylesheet only for who is on it ([a5495f8](https://github.com/Venix-Sistemas/jade/commit/a5495f8))
+
+### 🩹 Fixes
+
+- **colors:** Mark a failed theme stylesheet without an inline handler ([3232e6b](https://github.com/Venix-Sistemas/jade/commit/3232e6b))
+- **deps:** Update cross-spawn to 7.1.2 ([cb9cb32](https://github.com/Venix-Sistemas/jade/commit/cb9cb32))
+- **audit:** Drop false alerts and document custom-design pages ([c3dd58a](https://github.com/Venix-Sistemas/jade/commit/c3dd58a))
+- **vuetify:** Keep contrast where Vuetify fades with opacity ([217b5f4](https://github.com/Venix-Sistemas/jade/commit/217b5f4))
+- **audit:** Accept color on Vuetify progress bars and sliders ([0f79625](https://github.com/Venix-Sistemas/jade/commit/0f79625))
+- **switcher:** Give theme names room above AA on the selected row ([47a2cd8](https://github.com/Venix-Sistemas/jade/commit/47a2cd8))
+- **vuetify:** Make colored text readable on more components ([53e6e78](https://github.com/Venix-Sistemas/jade/commit/53e6e78))
+- **audit:** Treat a color made from a token as mixed, not new ([6f6fffc](https://github.com/Venix-Sistemas/jade/commit/6f6fffc))
+- **deps:** Update the packages and force tar 8 ([7a7c2a6](https://github.com/Venix-Sistemas/jade/commit/7a7c2a6))
+
+### 📖 Documentation
+
+- Add a security policy and the known mout alert ([7e1c23a](https://github.com/Venix-Sistemas/jade/commit/7e1c23a))
+- **ai:** Follow the project's own patterns before the token tables ([aacd057](https://github.com/Venix-Sistemas/jade/commit/aacd057))
+
+### ✅ Tests
+
+- Give the hooks the same 60 s timeout as the tests ([2ab6492](https://github.com/Venix-Sistemas/jade/commit/2ab6492))
+- Group the theme-init parity combinations by date ([6855ff1](https://github.com/Venix-Sistemas/jade/commit/6855ff1))
+- Pin the browser clock outside any season ([513ef3d](https://github.com/Venix-Sistemas/jade/commit/513ef3d))
+
+### 🤖 CI
+
+- Pin the actions and tools of the workflows ([6749124](https://github.com/Venix-Sistemas/jade/commit/6749124))
+
+### ❤️ Contributors
+
+- Vinicius ([@VBviniciusVB](https://github.com/VBviniciusVB))
+
 ## v1.7.0
 
 [compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.6.1...v1.7.0)
