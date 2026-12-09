@@ -1,8 +1,9 @@
 // runtime/scripts/theme-init.ts
+// The imports below end in .js on purpose: the module itself loads this file in Node (init-script.ts), where the published copy needs the extension.
 import type { ResolvedTheme } from '../../shared/types'
-import { createThemeResolver } from '../../shared/utils/theme-resolver'
+import { createThemeResolver } from '../../shared/utils/theme-resolver.js'
 import type { ThemeResolver } from '../../shared/utils/theme-resolver'
-import { toInlineScriptJson } from '../../shared/utils/inline-script'
+import { toInlineScriptJson } from '../../shared/utils/inline-script.js'
 import {
   THEME_PREFERENCE_COOKIE,
   THEME_MODE_COOKIE,
@@ -22,7 +23,7 @@ import {
   LEGACY_CURSOR_ATTRIBUTE,
   LEGACY_FONT_ATTRIBUTE,
   THEME_STYLES_ATTRIBUTE,
-} from '../../shared/constants'
+} from '../../shared/constants.js'
 
 declare global {
   interface Window {
