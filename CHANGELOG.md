@@ -1,6 +1,22 @@
 # Changelog
 
 
+## v1.8.1
+
+[compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.8.0...v1.8.1)
+
+### 🚀 Enhancements
+
+- **audit:** Warn about a fixed system cursor over the module's ([bf6f456](https://github.com/Venix-Sistemas/jade/commit/bf6f456))
+
+### 🩹 Fixes
+
+- **build:** End the init script's imports in .js so Node loads it ([40373a9](https://github.com/Venix-Sistemas/jade/commit/40373a9))
+
+### ❤️ Contributors
+
+- Vinicius ([@VBviniciusVB](https://github.com/VBviniciusVB))
+
 ## v1.8.0
 
 [compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.7.0...v1.8.0)
