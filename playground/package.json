@@ -9,14 +9,14 @@
     "generate": "nuxt generate"
   },
   "dependencies": {
-    "nuxt": "^4.7.0"
+    "nuxt": "^4.7.1"
   },
   "devDependencies": {
-    "@nuxtjs/i18n": "^10.7.0",
-    "@unocss/nuxt": "^66.13.0",
+    "@nuxtjs/i18n": "^10.8.0",
+    "@unocss/nuxt": "^66.14.0",
     "@vuetify/v0": "1.4.0",
-    "unocss": "^66.13.0",
-    "vuetify": "^4.3.4",
+    "unocss": "^66.14.0",
+    "vuetify": "^4.3.6",
     "vuetify-nuxt-module": "1.0.0-rc.7"
   }
 }

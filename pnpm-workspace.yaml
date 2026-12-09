@@ -13,3 +13,6 @@ overrides:
   eslint-plugin-import-x: '>=4.18.1'
   # GHSA-ghv9-86vm-4v8m: command injection with batch files on Windows
   cross-spawn@>=7.0.0 <7.1.0: '^7.1.0'
+  # GHSA-343g-5v7x-x325 and others: node-tar before 8.0.2, through nuxt > nitropack >
+  # @vercel/nft > @mapbox/node-pre-gyp, which still asks for ^7 (tar 8 keeps the CommonJS entry)
+  tar@<8.0.2: '^8.0.2'
