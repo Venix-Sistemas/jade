@@ -54,6 +54,10 @@ export function readSources(root: string, paths: string[] = ['.'], ignore: strin
     .map(path => ({ path: slashes(relative(root, path)), content: readFileSync(path, 'utf-8') }))
 }
 
+const NUXT_CONFIGS = ['nuxt.config.ts', 'nuxt.config.js', 'nuxt.config.mjs']
+/** `cursor: false` (or `enabled: false`) in the module's options. */
+const CURSOR_OFF = /(?<![\w-])cursor\s*:\s*(?:false|\{\s*enabled\s*:\s*false)/
+
 const UNO_CONFIGS = ['uno.config.ts', 'uno.config.js', 'uno.config.mjs', 'unocss.config.ts', 'unocss.config.js']
 
 /** What the project at `root` paints with: Vuetify in its dependencies, the Jade preset in its UnoCSS config. */
@@ -62,5 +66,6 @@ export function detectStack(root: string): Stack {
   return {
     vuetify: /"(?:vuetify|vuetify-nuxt-module)"\s*:/.test(read('package.json')),
     unocss: UNO_CONFIGS.some(name => /(?:jade|venix)UnoPreset/.test(read(name))),
+    cursor: !NUXT_CONFIGS.some(name => CURSOR_OFF.test(read(name))),
   }
 }

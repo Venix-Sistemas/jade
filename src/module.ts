@@ -240,7 +240,7 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     await registerThemePlugins(nuxt, resolver, shouldApplyColors)
 
     if (shouldApplyColors) {
-      registerAudit(nuxt, resolveFeatureOption<AuditOptions>(options.audit, { enabled: true, failOnError: false, ignore: [] }))
+      registerAudit(nuxt, resolveFeatureOption<AuditOptions>(options.audit, { enabled: true, failOnError: false, ignore: [] }), theme.customCursor?.enabled !== false)
     }
 
     // 7. Register the color themes with Vuetify, if enabled

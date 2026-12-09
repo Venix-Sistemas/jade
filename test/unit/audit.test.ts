@@ -162,6 +162,18 @@ describe('auditCode', () => {
     expect(findings.map(f => [f.file, f.line, f.rule])).toEqual([['a.vue', 2, 'fixed-color'], ['a.vue', 3, 'brand-text'], ['b.scss', 4, 'fixed-color']])
   })
 
+  it('avisa do cursor do sistema escrito à mão, que passa por cima do cursor do tema', () => {
+    const content = '.mapa {\n  cursor: grab;\n}\n.mapa--arrastando {\n  cursor: grabbing !important;\n}\n.item {\n  cursor: pointer;\n}'
+    const findings = css(content)
+    expect(findings.map(f => [f.line, f.rule, f.severity])).toEqual([[2, 'system-cursor', 'warning'], [5, 'system-cursor', 'warning'], [8, 'system-cursor', 'warning']])
+    expect(findings[0]!.message).toContain('var(--jade-cursor-grab, grab)')
+  })
+
+  it('aceita o cursor do jade, os que ele não troca e o projeto sem cursor do jade', () => {
+    expect(rules('.a {\n  cursor: var(--jade-cursor-grab, grab);\n  cursor: move;\n  cursor: inherit;\n  cursor: url(/mao.png) 4 4, grab;\n}')).toEqual([])
+    expect(auditCode([{ path: 'a.css', content: '.a {\n  cursor: pointer;\n}' }], { cursor: false })).toEqual([])
+  })
+
   it('fica quieto com `jade-audit-ignore` na linha ou na de cima', () => {
     expect(rules('.a {\n  /* jade-audit-ignore: logotipo */\n  color: #fff;\n  background: #000; /* jade-audit-ignore */\n}')).toEqual([])
   })

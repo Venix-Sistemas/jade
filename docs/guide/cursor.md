@@ -66,7 +66,7 @@ The custom cursor is set on `<html>` and reaches the rest of the page by inherit
 .my-card:active { cursor: var(--jade-cursor-grabbing); }
 ```
 
-They follow the color theme and switch to the system's cursors when the visitor turns the custom cursor off. The utility classes `cursor-default`, `cursor-pointer`, `cursor-text`, `cursor-grab` and `cursor-grabbing` (Vuetify's, and UnoCSS's with the [UnoCSS preset](unocss.md)) use them too.
+They follow the color theme and switch to the system's cursors when the visitor turns the custom cursor off. The utility classes `cursor-default`, `cursor-pointer`, `cursor-text`, `cursor-grab` and `cursor-grabbing` (Vuetify's, and UnoCSS's with the [UnoCSS preset](unocss.md)) use them too. The [audit](color-audit.md) warns about a fixed one (`system-cursor`).
 
 The module already gives the variables to what browsers and Vuetify 4 style with a fixed cursor: links, buttons, form fields, and Vuetify's clickable components (table rows with `@click:row`, sortable headers, `v-card` with `hover`, chip close buttons, `v-select`, switches, sliders, menu activators and so on). Its CSS is outside any `@layer`, so it wins over Vuetify's, which is layered, without `!important`. Your own rules (outside a layer, too) still win over it when they are more specific. For a table with `@click:row` where only some rows do something:
 

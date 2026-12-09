@@ -24,6 +24,7 @@ Pass folders to check only them (`npx venix-jade audit app components`; the defa
 | `unknown-var` | A `--jade-*` variable or `jade-*` class that doesn't exist, with the closest one |
 | `faded`, `mixed-color` | Warnings: text faded with `opacity`, colors mixed with `color-mix()` or made from a token (`rgb(from var(--jade-fill-warning) r g b / 0.5)`, fine for a glow, not for text) |
 | `surface-shadow` | A warning: a shadow made of a background token (`--jade-bg`…), which is white on a light theme; use `--jade-shadow-*` |
+| `system-cursor` | A warning: `cursor: pointer`, `default`, `text`, `grab` or `grabbing` written as the system's keyword, which shows the system's cursor over the theme's; use `var(--jade-cursor-grab, grab)`. Quiet when the project turns the [cursor](cursor.md) off |
 
 CSS, Vuetify and UnoCSS are all fine, mixed too. The fix is suggested the way the project writes:
 `color="error"` with Vuetify installed, `jade-text-error` with the UnoCSS preset in

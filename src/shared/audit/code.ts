@@ -7,7 +7,7 @@ import type { TokenRole } from '../token-names'
 
 export type Severity = 'error' | 'warning'
 
-export type CodeRule = 'brand-text' | 'on-mismatch' | 'fixed-color' | 'new-color' | 'palette-class' | 'unknown-var' | 'faded' | 'mixed-color' | 'surface-shadow'
+export type CodeRule = 'brand-text' | 'on-mismatch' | 'fixed-color' | 'new-color' | 'palette-class' | 'unknown-var' | 'faded' | 'mixed-color' | 'surface-shadow' | 'system-cursor'
 
 export interface CodeFinding {
   file: string
@@ -40,6 +40,8 @@ export interface Stack {
   vuetify?: boolean
   /** UnoCSS with the Jade preset: the `jade-*` classes exist. */
   unocss?: boolean
+  /** The module's cursor: `false` when the project turned it off, so the system's cursors are the right ones. */
+  cursor?: boolean
 }
 
 /** On a line, or the one above it, keeps the audit quiet about it. */
@@ -63,6 +65,9 @@ const OPEN_FAMILIES = ['cursor-', 'scrollbar-', 'font-']
 const ROLES = TOKEN_ROLES as readonly string[]
 const NAMED_COLORS = /(?<![\w-])(?:white|black|red|blue|green|yellow|orange|purple|pink|gray|grey|silver|navy|teal|brown|gold|lime|cyan|magenta)(?![\w-])/i
 const LITERAL_COLOR = /#[\da-f]{3,8}(?![\w-])|(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/i
+
+/** A cursor the module replaces, written as the system's keyword: it shows the system's, not the theme's. */
+const SYSTEM_CURSOR = /^(default|pointer|text|grab|grabbing)(?:\s*!important)?$/
 
 const SHADOW_PROPERTIES = /^(?:box-shadow|text-shadow)$/
 // Black that lets the page through, as shadows and backdrops use it
@@ -432,6 +437,11 @@ export function auditCode(sources: SourceFile[], stack: Stack = {}): CodeFinding
         }
         if ((isText || isBackground) && (value.includes('color-mix(') || madeFromToken(value))) {
           report(declaration, 'warning', 'mixed-color', 'A mixed color has no guaranteed contrast. Use a token: `bg-<role>` is the soft tone of a color.')
+        }
+        // `cursor: grab` beats the module's cursor, inherited from `html`
+        const cursor = property === 'cursor' && stack.cursor !== false && SYSTEM_CURSOR.exec(value)
+        if (cursor) {
+          report(declaration, 'warning', 'system-cursor', `\`cursor: ${cursor[1]}\` shows the system's cursor, not the theme's. Use \`var(--jade-cursor-${cursor[1]}, ${cursor[1]})\`.`)
         }
         // Under 0.4 nobody could read it: it is a decoration, not faded text
         if (property === 'opacity' && /^(?:0?\.[4-9]\d*|[4-9]\d%)$/.test(value) && !/:disabled|\[disabled|aria-disabled|^(?:from|to|\d+%)/.test(rule.selector)) {
