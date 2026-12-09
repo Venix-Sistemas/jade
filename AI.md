@@ -4,6 +4,15 @@ This project's colors come from `@venix-sistemas/jade`. Themes, light and dark m
 visitor's own choices change them at runtime, so a color is right only if it is right on **all**
 of them. Follow these rules, then run the audit.
 
+## Follow the project's own patterns first
+
+Jade says which colors are legible, not how this project looks. Before you style an element, find
+how the project already paints the same thing (a card title, a table header, a form, a status
+badge): search its components and stylesheets, its design docs and the screens nearest to yours.
+When there is a component or a class for it, use that one, even if another token pair would also
+pass the audit. A new look for something that already has one only when the user asks. The
+tables below are for what the project hasn't decided yet.
+
 ## No new colors
 
 The tokens below are all the colors there are. Never write a hex, `rgb()` or named color, never
