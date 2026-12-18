@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v1.8.2
+
+[compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.8.1...v1.8.2)
+
+### 🩹 Fixes
+
+- **color:** Switch themes without the cross-fade on big pages, where it took over a second; `color.transition` (`true | false | 'auto'`, default `'auto'`) and `color.transitionMaxNodes` choose when it animates ([4ac7501](https://github.com/Venix-Sistemas/jade/commit/4ac7501))
+
+### ❤️ Contributors
+
+- Vinicius ([@VBviniciusVB](https://github.com/VBviniciusVB))
+
 ## v1.8.1
 
 [compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.8.0...v1.8.1)
