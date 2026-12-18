@@ -38,7 +38,8 @@ export function processTheme(theme: ThemeConfig, include?: (id: string) => boole
   // Colors
   if (theme.colors?.enabled !== false) {
     if (theme.colors?.themes) {
-      output.push(generateThemeTransitionCSS())
+      // `color.transition: false`: the switch never animates, nothing to style
+      if (theme.colors.transition !== false) output.push(generateThemeTransitionCSS())
       const colors = generateColorThemesCSS(theme, include)
       if (colors) output.push(colors)
       if (needsLayers(theme.colors.themes)) output.push(generateLayersCss())

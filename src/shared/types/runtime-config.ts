@@ -38,6 +38,10 @@ export interface VenixRuntimeConfig {
     /** Changes with the built CSS, so a cached custom CSS of another build isn't reused. */
     version: string
   }
+  /** `color.transition`: whether the theme switch cross-fades (`'auto'`: only on light pages). */
+  transition: boolean | 'auto'
+  /** `color.transitionMaxNodes`: with `'auto'`, the most elements a page may have to animate. */
+  transitionMaxNodes: number
   /** `color.splitStyles`: the themes' own stylesheets; absent in development and when off. */
   themeStyles?: ThemeStyles
   icon: {

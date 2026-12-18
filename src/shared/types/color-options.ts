@@ -112,6 +112,22 @@ export interface ColorOptions {
    * Default: `true`.
    */
   splitStyles: boolean
+  /**
+   * Whether the theme switch cross-fades with the browser's View Transitions
+   * API. To animate, the browser renders and captures the whole page before
+   * and after the switch; on a big page (a table of hundreds of rows) that
+   * blocks for about a second. `'auto'` animates only while the page has at
+   * most `transitionMaxNodes` elements, and stops animating after a
+   * transition whose capture took more than 150 ms. `true` always animates,
+   * `false` never does (and leaves the transition CSS out). Visitors with
+   * `prefers-reduced-motion: reduce` never get the animation. Default: `'auto'`.
+   */
+  transition: boolean | 'auto'
+  /**
+   * With `transition: 'auto'`, the most elements a page may have for the
+   * switch to animate. Default: `1500`.
+   */
+  transitionMaxNodes: number
 }
 
 /** The themes' own stylesheets (`color.splitStyles`). */

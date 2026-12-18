@@ -29,6 +29,8 @@ Every theme has a light and a dark palette, exposed as CSS variables (`--jade-pr
 | `runtimeTokens`  | `boolean \| 'auto'`      | `'auto'` | Whether the values behind `useJade().tokens` go along in every page's HTML. `'auto'` sends them only when the app or one of its layers reads `tokens` — see [Semantic tokens](semantic-tokens.md) |
 | `splitStyles`    | `boolean`                   | `true`   | In production, keep only the default theme's light and dark in the app's stylesheet; each other theme has a file of its own, loaded only for who is on it. `false` keeps a single stylesheet, for a tool or a test that sets `data-jade-theme` on its own |
 | `themeColorMeta` | `boolean \| string`      | `false`  | Keep `<meta name="theme-color">` in step with the theme, so the browser bar on phones and installed apps follows it: `true` uses the variant's `background`, a color name (`'primary'`, `'background2'`…) uses that one. Written before the first paint and updated on each switch; remove a `theme-color` of your own, or there will be two |
+| `transition`     | `boolean \| 'auto'`      | `'auto'` | Cross-fade on theme switches: `true` always, `false` never (and no transition CSS), `'auto'` only on light pages — see [Theme transition](#theme-transition) |
+| `transitionMaxNodes` | `number`                | `1500`   | With `transition: 'auto'`, the most elements a page may have for the switch to animate |
 | `lab`            | `boolean`                | `false`  | Experimental. A pencil in the switcher, where the visitor changes the style and colors of the theme — see [Theme lab](theme-lab.md) |
 
 ## Themes
@@ -63,7 +65,26 @@ Each variant is applied as `<html data-jade-theme="<id>">`, and the id is also i
 
 ## Theme transition
 
-Every theme switch — manual, through the switcher, or an automatic system/seasonal change — cross-fades using the browser's native [View Transitions API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transitions_API), with no setup. Browsers without support switch instantly, and the animation is skipped for users with `prefers-reduced-motion: reduce`.
+Every theme switch — manual, through the switcher, or an automatic system/seasonal change — can cross-fade using the browser's native [View Transitions API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transitions_API). Browsers without support switch instantly, and the animation is always skipped for users with `prefers-reduced-motion: reduce`.
+
+To animate, the browser renders and captures the whole page before and after the switch. On a big page (a table of a few hundred rows, around 5,000 elements) that capture blocks for about a second, longer than the switch itself, and the animation drops frames. So `color.transition` decides when to animate:
+
+| Value | The switch |
+| ----- | ---------- |
+| `'auto'` (default) | Animates while the page has at most `transitionMaxNodes` elements (`1500` by default). After a transition whose capture took more than 150 ms, the page stops animating until it is reloaded |
+| `true` | Always animates (the behavior up to 1.8) |
+| `false` | Never animates, and the `::view-transition-*` CSS is left out |
+
+```typescript
+venixJade: {
+  color: {
+    transition: 'auto',
+    transitionMaxNodes: 3000, // a page that stays smooth with more elements
+  },
+}
+```
+
+With or without the animation, the switch is the same: `data-jade-theme` changes at once, integrations (such as [Vuetify](vuetify.md)) follow it in the same step, and the custom cursor is only pinned while an animation runs.
 
 ## Flat format (deprecated)
 

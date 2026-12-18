@@ -5,6 +5,7 @@ import { loadTheme } from './shared/utils/load'
 import type { TypographyConfig, ScrollbarConfig, CursorConfig, ColorOptions, TranslationConfig, VuetifyOptions, IconOptions, ExperimentalConfig, VenixRuntimeConfig } from './shared/types'
 import { COLOR_PROPERTIES, DEFAULT_LOCALE, DEFAULT_LOCALE_COOKIE_NAME, DEFAULT_THEME } from './shared/constants'
 import { resolveThemeColorName } from './shared/utils/theme-color'
+import { DEFAULT_TRANSITION_MAX_NODES, resolveTransitionMaxNodes, resolveTransitionMode } from './shared/utils/theme-transition'
 import { withAppBaseURL } from './shared/utils/base-url'
 import { resolveFeatureOption } from './shared/utils/options'
 import { findDeprecatedThemeEntries, findThemeConfigIssues, overridesBrandColors } from './shared/utils/merge-themes'
@@ -173,10 +174,18 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       lab: false,
       runtimeTokens: 'auto',
       splitStyles: true,
+      transition: 'auto',
+      transitionMaxNodes: DEFAULT_TRANSITION_MAX_NODES,
     })
     const themeColorMeta = resolveThemeColorName(colorOptions.themeColorMeta)
     if (colorOptions.themeColorMeta && !themeColorMeta) {
       useLogger('jade').warn(`\`color.themeColorMeta\` is \`${String(colorOptions.themeColorMeta)}\`, which is not a theme color (${COLOR_PROPERTIES.join(', ')}): \`theme-color\` is left alone.`)
+    }
+    if (resolveTransitionMode(colorOptions.transition) !== colorOptions.transition) {
+      useLogger('jade').warn(`\`color.transition\` is \`${String(colorOptions.transition)}\`, which is not \`true\`, \`false\` or \`'auto'\`: using \`'auto'\`.`)
+    }
+    if (resolveTransitionMaxNodes(colorOptions.transitionMaxNodes) !== colorOptions.transitionMaxNodes) {
+      useLogger('jade').warn(`\`color.transitionMaxNodes\` is \`${String(colorOptions.transitionMaxNodes)}\`, which is not a positive whole number: using ${DEFAULT_TRANSITION_MAX_NODES}.`)
     }
     for (const message of findDeprecatedThemeEntries(getBaseThemeEntries(), colorOptions.themes)) {
       useLogger('jade').warn(message)
@@ -277,6 +286,8 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       requireConsent: colorOptions.requireConsent,
       seasonal: colorOptions.seasonal,
       accessibility: colorOptions.accessibility,
+      transition: resolveTransitionMode(colorOptions.transition),
+      transitionMaxNodes: resolveTransitionMaxNodes(colorOptions.transitionMaxNodes),
       legacyNames,
       ...(themeColorMeta && { themeColorMeta }),
       ...(lab && { lab }),

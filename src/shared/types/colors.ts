@@ -259,6 +259,8 @@ export interface ColorsConfig {
   highContrast?: boolean
   /** The visitor may customize the colors (`color.lab`). Build time only. */
   lab?: boolean
+  /** Whether the theme switch may animate (`color.transition`); `false` leaves the View Transition CSS out. Build time only. */
+  transition?: boolean | 'auto'
   /**
    * The variants (ids in `themes`) whose tokens are the module's own default
    * for its built-in themes, not something the project asked for with

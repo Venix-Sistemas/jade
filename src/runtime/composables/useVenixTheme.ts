@@ -10,6 +10,7 @@ import { hasCookieConsent } from '../../shared/utils/consent'
 import { themeColorOf } from '../../shared/utils/theme-color'
 import { pendingThemeStyles, themeStylesHref } from '../../shared/utils/theme-styles'
 import { buildResolvedTheme } from '../../shared/utils/theme-config'
+import { createThemeTransition } from '../../shared/utils/theme-transition'
 import { findVariantOwner, isModePreference, isSelectableGroup, normalizeThemeSelection, resolveMode, resolveThemeSelection } from '../../shared/utils/theme-resolve'
 import type { ThemeSelection } from '../../shared/utils/theme-resolve'
 import type { ThemeIconFormat } from '../../shared/utils/icon'
@@ -182,17 +183,16 @@ function createThemeCore() {
   }
 
   // Animates the theme switch with the View Transitions API (the browser's
-  // native cross-fade) when available; without it the switch is instant.
+  // native cross-fade) when `color.transition` allows it on this page (see
+  // shared/utils/theme-transition.ts); otherwise the switch is instant. Either
+  // way `apply` runs once, synchronously from the browser's point of view, so
+  // THEME_APPLIED_EVENT (and Vuetify with it) behaves the same.
+  const themeTransition = createThemeTransition({
+    mode: themeConfig?.transition ?? 'auto',
+    maxNodes: themeConfig?.transitionMaxNodes,
+  })
+
   const applyWithTransition = (selection: ThemeSelection) => {
-    const canAnimate = typeof document !== 'undefined'
-      && typeof document.startViewTransition === 'function'
-      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (!canAnimate) {
-      apply(selection)
-      return
-    }
-
     // During the transition, Chromium-based browsers revert to the OS
     // default cursor instead of the custom one. The custom cursor is defined
     // on `html` and inherited by `body` (see shared/css/cursor.ts) — pinning
@@ -208,32 +208,34 @@ function createThemeCore() {
     // the project actually has a custom cursor enabled; otherwise the
     // result would always be 'auto' and this whole block would be wasted work.
     // (Read from the runtime config: the cursor options only exist at build time.)
-    const body = document.body
-    // (And not on a touch-only device, which shows no cursor at all.)
-    const hasCustomCursor = cursorAvailable && cursorEnabled.value
+    // The pin only happens when the switch animates, and is always removed
+    // when the animation ends or is aborted: a switch without animation
+    // leaves `body` alone.
+    const hasCustomCursor = () => cursorAvailable && cursorEnabled.value
+      // (And not on a touch-only device, which shows no cursor at all.)
       && window.matchMedia('(any-pointer: fine)').matches
+    let pinned = false
     const pinCursor = () => {
+      const body = document.body
       body.style.removeProperty('cursor')
       const cursor = getComputedStyle(body).cursor
       if (cursor && cursor !== 'auto') body.style.setProperty('cursor', cursor, 'important')
     }
-    if (hasCustomCursor) pinCursor()
 
-    const restoreCursor = () => body.style.removeProperty('cursor')
-
-    // `.ready`/`.finished` reject when the browser skips or aborts the
-    // transition (e.g. a new switch arrives before the previous one
-    // finishes, or the tab is hidden) — an expected outcome, not a real
-    // error; without the `.catch()`s, this turns into "Uncaught (in
-    // promise)" in the console.
-    const transition = document.startViewTransition(() => {
-      apply(selection)
+    themeTransition.run(() => apply(selection), {
+      beforeAnimate: () => {
+        pinned = hasCustomCursor()
+        if (pinned) pinCursor()
+      },
       // The cursor is drawn in the theme's color: pin the new theme's one,
       // so it changes along with the colors rather than when the animation ends.
-      if (hasCustomCursor) pinCursor()
+      afterUpdate: () => {
+        if (pinned) pinCursor()
+      },
+      done: () => {
+        if (pinned) document.body.style.removeProperty('cursor')
+      },
     })
-    transition.ready.catch(() => {})
-    transition.finished.then(restoreCursor).catch(restoreCursor)
   }
 
   // Re-reads consent and syncs the theme cookies accordingly — called

@@ -51,6 +51,7 @@ export function customizeTheme(baseTheme: ThemeConfig, options: ModuleOptions): 
     if (colorOption.contrast !== undefined) customized.colors.contrast = colorOption.contrast
     if (colorOption.highContrast !== undefined) customized.colors.highContrast = colorOption.highContrast
     if (colorOption.lab !== undefined) customized.colors.lab = colorOption.lab
+    if (colorOption.transition !== undefined) customized.colors.transition = colorOption.transition
   }
 
   // ===== EXPERIMENTAL =====
