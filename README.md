@@ -36,6 +36,7 @@
 * 📜 **Scrollbar customization**
 * 🖱️ **Cursor customization**
 * 🎛️ **Ready-made theme switcher**: accessible, phone-friendly, with no UI kit dependency
+* 🎞️ **Smooth theme switch**: a native cross-fade, skipped on big pages where it would be slow ([`color.transition`](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/colors.md#theme-transition))
 * 🖥️ **System preference detection**, including seasonal themes by date
 * 💾 **Cookie-consent-aware persistence**: nothing is written until the user opts in
 * 🌐 **i18n**: internationalization and locale detection for theme names and your own strings

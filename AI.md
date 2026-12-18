@@ -106,6 +106,13 @@ Jade gives every theme a legible text color for each color (`on-primary`, `on-su
 - Labels, hints, icons, placeholders and outlines already keep their contrast: don't override
   their `opacity`.
 
+## Theme switch on big pages
+
+A theme switch cross-fades only while the page is light: `color.transition` is `'auto'` by default,
+which skips the animation past `color.transitionMaxNodes` elements (1500) or after a slow one. If
+switching feels slow, change those options in `nuxt.config` (`false` never animates). Don't write
+`::view-transition-*` CSS or call `document.startViewTransition()` for the theme yourself.
+
 ## Before you finish
 
 ```bash
