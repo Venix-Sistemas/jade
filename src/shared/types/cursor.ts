@@ -28,7 +28,7 @@ export interface CursorConfig {
    * every theme without an entry in `themeCursors`. Default: `true`.
    */
   themed?: boolean
-  /** The default cursors, and the fallback of the drawn ones. */
+  /** The cursors of the themes on `'base'`. A drawn cursor falls back to the system's, not to these. */
   defaultCursors: Record<string, CursorImage>
   /**
    * Cursor per color theme, by theme name (both its variants, e.g. `venix`)

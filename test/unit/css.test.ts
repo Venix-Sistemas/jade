@@ -169,7 +169,7 @@ describe('generateCustomCursorCSS', () => {
     const css = generateCustomCursorCSS(theme)
     const halloween = block(css, 'halloween') ?? ''
     for (const type of ['default', 'pointer', 'text']) {
-      expect(halloween).toMatch(new RegExp(`--jade-cursor-${type}: url\\("data:image/svg\\+xml,[^"]+"\\) \\d+ \\d+, url\\('[^']+'\\)`))
+      expect(halloween).toMatch(new RegExp(`--jade-cursor-${type}: url\\("data:image/svg\\+xml,[^"]+"\\) \\d+ \\d+, ${type}`))
     }
     // O tom claro do primary (#FF8A3D)
     expect(decodeURIComponent(halloween)).toContain('fill=\'#FFDDCA\'')
@@ -287,6 +287,26 @@ describe('generateCustomCursorCSS', () => {
     expect(block(own, 'dark')).toBeUndefined()
     expect(own).toContain('--jade-cursor-grab: url(\'/mao.png\'), grab;')
     expect(withCursor({ themed: false })).not.toContain('data:image/svg+xml')
+  })
+
+  it('não deve referir as imagens do módulo fora dos blocos do Venix num projeto com tema próprio', () => {
+    const own = customizeTheme(loadTheme(), { cursor: true, color: { defaultColor: 'so', themes: { so: { light: { primary: '#0B3D91' } } } } })
+    expect(own.customCursor.themed).toBe(true)
+    const venix = ['dark', 'light']
+    // A folha do app com `color.splitStyles`: sem os blocos do Venix, nenhuma referência
+    expect(generateCustomCursorCSS(own, id => !venix.includes(id))).not.toContain('/_jade/images/ui/cursor/')
+    const css = generateCustomCursorCSS(own)
+    for (const id of venix) {
+      expect(block(css, id)).toContain('--jade-cursor-default: url(\'/_jade/images/ui/cursor/cursor.png\') 4 0, default;')
+    }
+  })
+
+  it('deve deixar o cursor do sistema como reserva dos desenhados', () => {
+    const css = generateCustomCursorCSS(theme)
+    for (const type of ['default', 'pointer', 'text']) {
+      expect(block(css, 'natal')).toMatch(new RegExp(`--jade-cursor-${type}: url\\("data:image/svg\\+xml,[^"]+"\\) \\d+ \\d+, ${type};`))
+    }
+    expect(block(css, 'natal')).not.toContain('.png')
   })
 
   it('não deve desenhar cursores com themed: false', () => {

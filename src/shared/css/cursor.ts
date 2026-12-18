@@ -2,7 +2,7 @@ import type { CursorImage, CursorType, ThemeConfig } from '../types'
 import { isColorTheme } from '../utils/theme-resolve'
 import { chromaOf, colorWithHue, hexToOklab, oklabToHex } from '../utils/oklab'
 import { generateCursorSVG } from './cursor-svg'
-import { CURSOR_ATTRIBUTE, THEME_ATTRIBUTE } from '../constants'
+import { CURSOR_ATTRIBUTE, DEFAULT_THEME, THEME_ATTRIBUTE } from '../constants'
 
 const CURSOR_TYPES: CursorType[] = ['default', 'pointer', 'text', 'grab', 'grabbing']
 
@@ -123,16 +123,16 @@ const rule = (selectors: string[], type: CursorType): string =>
 const imageValue = (image: CursorImage, type: CursorType): string =>
   `url('${image.path}')${image.hotspot ? ` ${image.hotspot}` : ''}, ${type}`
 
-/** The cursor values of each color variant that differ from `:root`. */
-function variantCursors(theme: ThemeConfig): Array<[string, Partial<Record<CursorType, string>>]> {
+/**
+ * The cursor values of `:root` and of each color variant; a type a variant
+ * leaves out is the `:root` one.
+ */
+function cursorValues(theme: ThemeConfig): { root: Record<CursorType, string>, variants: Array<[string, Partial<Record<CursorType, string>>]> } {
+  const root = Object.fromEntries(CURSOR_TYPES.map(type => [type, type])) as Record<CursorType, string>
   const cursor = theme.customCursor
-  if (!cursor || !cursor.enabled) return []
+  if (!cursor || !cursor.enabled) return { root, variants: [] }
 
   const images = cursor.defaultCursors ?? {}
-
-  // The configured image, then the browser's own cursor: the `:root` value,
-  // and what shows when a drawn cursor can't be used.
-  const fallback = (type: CursorType): string => images[type] ? imageValue(images[type], type) : type
 
   // The theme each variant belongs to, so `cursor.themeCursors.venix` reaches
   // both `light` and `dark`.
@@ -161,20 +161,42 @@ function variantCursors(theme: ThemeConfig): Array<[string, Partial<Record<Curso
         }
         else if ((mode === 'themed' || (mode === 'base' && cursor.themed !== false && !images[type] && HANDS.includes(type))) && colors.primary?.startsWith('#')) {
           const { url, hotspot } = generateCursorSVG(type, cursorColor(colors.primary))
-          values[type] = `url("${url}") ${hotspot}, ${fallback(type)}`
+          // Only the system's cursor behind it: Chromium shows the next one in
+          // the list when a cursor doesn't fit near the edge of the window, so
+          // an image here would show up there, in any theme.
+          values[type] = `url("${url}") ${hotspot}, ${type}`
         }
         // 'base', or no `primary` to draw with: the `:root` value
       }
-      if (Object.keys(values).length) variants.push([id, values])
+      variants.push([id, values])
     }
   }
 
-  return variants
+  // `:root` has an image only when the default theme shows it (Venix, on
+  // `'base'`), or with no color themes at all. Otherwise the themes on `'base'`
+  // carry it themselves, so it stays out of every other theme.
+  const chosen = theme.colors?.defaultColor
+  const initial = !chosen || chosen === 'system' ? DEFAULT_THEME : chosen
+  const group = owners[initial] ?? initial
+  const initialVariants = variants.filter(([id]) => (owners[id] ?? id) === group)
+  for (const type of CURSOR_TYPES) {
+    const image = images[type]
+    if (!image) continue
+
+    if (!variants.length || initialVariants.some(([, values]) => !values[type])) {
+      root[type] = imageValue(image, type)
+    }
+    else {
+      for (const [, values] of variants) values[type] ??= imageValue(image, type)
+    }
+  }
+
+  return { root, variants }
 }
 
 /** One block per `data-jade-theme` value, like the color variables (see colors.ts), of the variants `include` accepts. */
-function variantBlocks(variants: ReturnType<typeof variantCursors>, include: (id: string) => boolean): string {
-  return variants.filter(([id]) => include(id)).map(([id, values]) => {
+function variantBlocks(variants: ReturnType<typeof cursorValues>['variants'], include: (id: string) => boolean): string {
+  return variants.filter(([id, values]) => include(id) && Object.keys(values).length).map(([id, values]) => {
     const vars = CURSOR_TYPES.filter(type => values[type]).map(type => `  --jade-cursor-${type}: ${values[type]};`)
     return `:root[${THEME_ATTRIBUTE}='${id}'] {\n${vars.join('\n')}\n}\n`
   }).join('')
@@ -182,7 +204,7 @@ function variantBlocks(variants: ReturnType<typeof variantCursors>, include: (id
 
 /** Only the variants' own cursor values: their share of a theme's own stylesheet (`color.splitStyles`). */
 export function generateCursorThemesCSS(theme: ThemeConfig, include: (id: string) => boolean): string {
-  return variantBlocks(variantCursors(theme), include)
+  return variantBlocks(cursorValues(theme).variants, include)
 }
 
 /** The whole cursor CSS; with `include`, only those variants' own values. */
@@ -191,8 +213,7 @@ export function generateCustomCursorCSS(theme: ThemeConfig, include: (id: string
   if (!cursor || !cursor.enabled) return ''
 
   const images = cursor.defaultCursors ?? {}
-  const fallback = (type: CursorType): string => images[type] ? imageValue(images[type], type) : type
-  const variants = variantCursors(theme)
+  const { root, variants } = cursorValues(theme)
 
   const types = CURSOR_TYPES.filter(type => images[type] || variants.some(([, values]) => values[type]))
   if (!types.length) return ''
@@ -206,7 +227,7 @@ export function generateCustomCursorCSS(theme: ThemeConfig, include: (id: string
   css += '\n/* 0. Cursor values: the default cursors, then each theme\'s own (drawn in its color, its images or the system\'s) */\n'
   // The names up to 1.5, aliases of the new ones on the same element, so they follow every block below
   const aliases = theme.legacyNames !== false ? types.map(type => `  --cursor-${type}: var(--jade-cursor-${type});`) : []
-  css += `:root {\n${[...types.map(type => `  --jade-cursor-${type}: ${fallback(type)};`), ...aliases].join('\n')}\n}\n`
+  css += `:root {\n${[...types.map(type => `  --jade-cursor-${type}: ${root[type]};`), ...aliases].join('\n')}\n}\n`
   css += variantBlocks(variants, include)
   // The visitor turned the custom cursor off (see `cursor.set()`): the
   // system's cursors, as with `'none'`, whatever the theme. Same specificity
