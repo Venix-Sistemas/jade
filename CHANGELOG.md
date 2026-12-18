@@ -1,6 +1,22 @@
 # Changelog
 
 
+## v1.8.3
+
+[compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.8.2...v1.8.3)
+
+### 🩹 Fixes
+
+- **cursor:** Keep the Venix images out of the drawn cursors' fallback ([df74900](https://github.com/Venix-Sistemas/jade/commit/df74900))
+
+### 📖 Documentation
+
+- Mention color.transition in the README and AI.md ([fd9480b](https://github.com/Venix-Sistemas/jade/commit/fd9480b))
+
+### ❤️ Contributors
+
+- Vinicius ([@VBviniciusVB](https://github.com/VBviniciusVB))
+
 ## v1.8.2
 
 [compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.8.1...v1.8.2)
