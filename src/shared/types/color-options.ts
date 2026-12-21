@@ -128,7 +128,27 @@ export interface ColorOptions {
    * switch to animate. Default: `1500`.
    */
   transitionMaxNodes: number
+  /**
+   * Experimental. Colors that mean something by themselves and stay the same
+   * on every theme: the rarity of an item, a game's elements, a medal. A
+   * color (`gold: '#D4AF37'`) or a group of them (`rarity: { common:
+   * '#9E9E9E', rare: '#2196F3' }`, named `rarity-common`, `rarity-rare`). Names
+   * are lowercase, with digits and hyphens.
+   *
+   * Each one gets, on every theme variant and inside its bold and menu areas:
+   * `--jade-fixed-<name>`, the color as given (fills, frames, glows);
+   * `--jade-on-fixed-<name>`, white or black text over it;
+   * `--jade-text-fixed-<name>`, the color as text, as given wherever it
+   * already reaches the contrast level and moved only as far as needed where
+   * it doesn't; `--jade-bg-fixed-<name>`, a soft background of it for text;
+   * `--jade-border-fixed-<name>`, an outline at 3:1. `useJade().fixed` has
+   * the colors as given, for a canvas. Default: `{}`.
+   */
+  fixed: FixedColorsOption
 }
+
+/** `color.fixed`: a color by name, or a group of them by name. */
+export type FixedColorsOption = Record<string, string | Record<string, string>>
 
 /** The themes' own stylesheets (`color.splitStyles`). */
 export interface ThemeStyles {

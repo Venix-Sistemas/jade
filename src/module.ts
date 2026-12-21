@@ -11,6 +11,8 @@ import { resolveFeatureOption } from './shared/utils/options'
 import { findDeprecatedThemeEntries, findThemeConfigIssues, overridesBrandColors } from './shared/utils/merge-themes'
 import { buildResolvedTheme, findInvalidDefaultColor, getBaseThemeEntries } from './shared/utils/theme-config'
 import { collectTokens, findTokenContrastIssues, findTokenOverrideIssues } from './shared/css/tokens'
+import { collectFixedTokens } from './shared/css/fixed'
+import { normalizeFixedColors } from './shared/utils/fixed-colors'
 import { registerAudit } from './setup/register-audit'
 import type { AuditOptions } from './setup/register-audit'
 import { openColorCache } from './setup/color-cache'
@@ -33,7 +35,7 @@ import { criticalThemes, registerThemeFiles } from './setup/split-styles'
 import { registerThemeIcon } from './setup/register-icon'
 import { iconDependencies, inlineModuleOptions, resolveIconOptions } from './setup/icon-dependency'
 
-export type { LayerTokenName, ThemeName, ThemeOrVariantName, TokenName } from './shared/types'
+export type { FixedColorName, FixedColorsOption, FixedTokenName, LayerTokenName, ThemeName, ThemeOrVariantName, TokenName } from './shared/types'
 
 export interface ModuleOptions {
   translation?: boolean | Partial<TranslationConfig>
@@ -176,6 +178,7 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       splitStyles: true,
       transition: 'auto',
       transitionMaxNodes: DEFAULT_TRANSITION_MAX_NODES,
+      fixed: {},
     })
     const themeColorMeta = resolveThemeColorName(colorOptions.themeColorMeta)
     if (colorOptions.themeColorMeta && !themeColorMeta) {
@@ -193,6 +196,9 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     if (colorOptions.enabled) {
       for (const message of findThemeConfigIssues(getBaseThemeEntries(), colorOptions.themes)) {
         useLogger('jade').warn(message)
+      }
+      for (const message of normalizeFixedColors(colorOptions.fixed).issues) {
+        useLogger('jade').warn(`${message} It was left out of \`color.fixed\`.`)
       }
     }
     if (colorOptions.enabled && !colorOptions.allowVenixOverride && overridesBrandColors(getBaseThemeEntries(), colorOptions.themes)) {
@@ -249,7 +255,7 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     await registerThemePlugins(nuxt, resolver, shouldApplyColors)
 
     if (shouldApplyColors) {
-      registerAudit(nuxt, resolveFeatureOption<AuditOptions>(options.audit, { enabled: true, failOnError: false, ignore: [] }), theme.customCursor?.enabled !== false)
+      registerAudit(nuxt, resolveFeatureOption<AuditOptions>(options.audit, { enabled: true, failOnError: false, ignore: [] }), theme.customCursor?.enabled !== false, Object.keys(theme.colors.fixed ?? {}))
     }
 
     // 7. Register the color themes with Vuetify, if enabled
@@ -272,7 +278,7 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     // 9. Configure runtimeConfig
     // Only for `useJade().tokens`: they'd weigh on every page's HTML for nothing otherwise
     const tokens = colorOptions.enabled && needsRuntimeTokens(nuxt, colorOptions.runtimeTokens)
-      ? collectTokens(theme.colors.themes, colorOptions.contrast || 'AA')
+      ? withFixedTokens(collectTokens(theme.colors.themes, colorOptions.contrast || 'AA'), collectFixedTokens(theme.colors.themes, theme.colors.fixed, colorOptions.contrast || 'AA'))
       : {}
     const runtimeConfig: VenixRuntimeConfig = {
       defaultTheme: theme.colors?.defaultColor || DEFAULT_THEME,
@@ -293,6 +299,7 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       ...(lab && { lab }),
       ...(themeStyles && { themeStyles }),
       tokens,
+      ...(colorOptions.enabled && theme.colors.fixed && { fixed: theme.colors.fixed }),
       icon: {
         aliases: iconOptions.aliases,
       },
@@ -316,5 +323,12 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     colorCache.save()
   },
 })
+
+/** Each variant's tokens with its fixed colors' added, also for a variant without semantic tokens. */
+function withFixedTokens(tokens: Record<string, Record<string, string>>, fixed: Record<string, Record<string, string>>): Record<string, Record<string, string>> {
+  const merged = { ...tokens }
+  for (const [id, values] of Object.entries(fixed)) merged[id] = { ...merged[id], ...values }
+  return merged
+}
 
 export default jadeModule

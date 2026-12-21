@@ -49,6 +49,7 @@ export const useThemeLab = () => {
     vuetify0: config?.lab?.vuetify0 === true,
     vuetify: config?.enabled?.vuetify === true,
     legacyNames: config?.legacyNames !== false,
+    fixed: config?.fixed,
   })
 
   const render = async () => {

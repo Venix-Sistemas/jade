@@ -26,3 +26,15 @@ export type ThemeName = Suggest<Registered<'themes'> | 'system'>
 
 /** What `toggle()` takes: a theme, `'system'`, or a variant id (`'dark'`, `'natal-light'`). */
 export type ThemeOrVariantName = Suggest<Registered<'themes'> | Registered<'variants'> | 'system'>
+
+/** A fixed color of the project (`color.fixed`), flattened: `'rarity-rare'`, `'gold'`. */
+export type FixedColorName = Registered<'fixed'>
+
+/** The tokens of the project's fixed colors: `'fixed-rarity-rare'`, `'text-fixed-rarity-rare'`… */
+export type FixedTokenName = `${'' | 'on-' | 'bg-' | 'text-' | 'border-'}fixed-${FixedColorName}`
+
+/**
+ * `useJade().fixed`: each fixed color as given, by name. Typed with the
+ * project's names once the generated types exist; plain strings before.
+ */
+export type FixedColors = [FixedColorName] extends [never] ? Readonly<Record<string, string | undefined>> : Readonly<Record<FixedColorName, string>>

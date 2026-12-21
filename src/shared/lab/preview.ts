@@ -20,6 +20,8 @@ export interface LabBuildOptions {
   vuetify0: boolean
   /** Also Vuetify's `--v-theme-*` (the `vuetify` option). */
   vuetify?: boolean
+  /** `color.fixed`, flattened, placed again over the visitor's surfaces. */
+  fixed?: Record<string, string>
 }
 
 /**
@@ -123,6 +125,7 @@ export function choicesCss(themes: Record<string, ThemeColors>, choices: LabChoi
         legacyNames: options.legacyNames,
         vuetify0: options.vuetify0,
         lab: 'preview',
+        fixed: options.fixed,
       })
       return options.vuetify ? css + vuetifyCss(id, colors, options.contrast) : css
     })

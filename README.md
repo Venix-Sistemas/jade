@@ -32,6 +32,7 @@
 * 🎨 **Color customization**, with dark and light themes included
 * 🌗 **Theme and mode picked separately**: any theme (Venix, Carnival, Christmas…) in light or dark, each following the system or fixed
 * 🎃 **Seasonal themes**: Carnival, Halloween, Christmas and more
+* 🏷️ **Fixed colors** (experimental): colors of the art, such as a game's rarities, kept the same on every theme, with legible text, soft backgrounds and outlines worked out for each one ([`color.fixed`](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/colors.md#fixed-colors))
 * 📝 **Typography and font faces customization**
 * 📜 **Scrollbar customization**
 * 🖱️ **Cursor customization**

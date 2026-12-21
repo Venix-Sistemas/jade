@@ -442,6 +442,65 @@ export function generateScale(
   return { steps, on }
 }
 
+/** The tokens of a fixed color (`color.fixed`) over one set of surfaces. */
+export interface FixedSteps {
+  /** The color as given. */
+  fill: string
+  /** White or black, whichever contrasts more with `fill`. */
+  on: '#FFFFFF' | '#000000'
+  /** A soft background of the color, with the area's text and `text` legible on it. */
+  bg: string
+  /** The color as text: `fill` when it reaches the level, else the nearest tone of it that does. */
+  text: string
+  /** An outline: `fill` when it reaches 3:1, else the nearest tone of it that does. */
+  border: string
+}
+
+/** Where a fixed color's background moves, each closer to the page, when the area's text doesn't read on step 3. */
+const FIXED_BG_FALLBACKS = [1.12, 1.05]
+
+/**
+ * A fixed color over the surfaces of an area (the page, a bold panel, a side
+ * menu): `surfaces` are its `bg`, `bg-subtle` and `bg-muted`, and `text` its
+ * main text, when it has one. Unlike a role, the color itself is kept
+ * wherever it works: as text when it reaches the level on all of the
+ * surfaces and on its own background, as an outline when it reaches 3:1 on
+ * the first two. Where it doesn't, the nearest tone of its own scale that
+ * does is used, so the hue stays.
+ */
+export function generateFixedSteps(
+  color: string,
+  surfaces: [string, string, string],
+  level: ContrastLevel = 'AA',
+  text?: string,
+): FixedSteps {
+  const fill = normalizeHex(color)
+  const page = surfaces[0]
+  const target = TARGETS[level].text
+  const place = (ratio: number) => generateSteps(fill, page, [ratio])[0]!
+
+  const on = contrastRatio(fill, '#000000') >= contrastRatio(fill, '#FFFFFF') ? '#000000' : '#FFFFFF'
+
+  // Step 3 of its scale, as a role's soft background; closer to the page when the area's text would lose the level on it
+  const seedRatio = contrastRatio(fill, page)
+  const candidates = [fitUnderSeed(seedRatio)[2]!, ...FIXED_BG_FALLBACKS]
+  let bg = page
+  for (const ratio of candidates) {
+    const candidate = place(ratio)
+    if (text && contrastRatio(text, candidate) < target) continue
+    bg = candidate
+    break
+  }
+
+  const textOver = [...surfaces, bg]
+  const asText = worstContrast(fill, textOver) >= target ? fill : reachTarget(target, target, textOver, place).color
+
+  const outlineOver = [surfaces[0], surfaces[1]]
+  const border = worstContrast(fill, outlineOver) >= OUTLINE_TARGET ? fill : reachTarget(OUTLINE_TARGET, OUTLINE_TARGET, outlineOver, place).color
+
+  return { fill, on, bg, text: asText, border }
+}
+
 /**
  * The neutral scale and one scale per role, for one theme variant.
  * `seeds` maps each role (`primary`, `secondary`…) to its seed color; the

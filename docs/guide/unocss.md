@@ -26,6 +26,23 @@ It maps every [theme color](colors.md#themes), plus `inverse`, to its CSS variab
 
 The [semantic tokens](semantic-tokens.md) (experimental) are classes named after their CSS variable, with the `jade-` prefix: `--jade-bg-subtle` → `jade-bg-subtle`, `jade-text-muted`, `jade-border-strong`, `jade-fill-primary`, `jade-on-primary`, `hover:jade-bg-hover`. Each sets the property the token is for (`bg-*` and `fill-*` the background, `text-*` and `on-*` the text color, `border-*` the border color). The prefix keeps them apart from other color systems' classes (Vuetify's `text-primary`, or the `text-muted` and `bg-muted` of Bootstrap and shadcn), and from the plain `bg-primary` / `text-primary` above. They are rules, not theme colors, so there is no `/50` opacity (it doesn't apply to a `var()` anyway) and no ring, divider or gradient version. They only have a value on themes with `tokens: true`. Pass `jadeUnoPreset({ tokens: false })` to leave them out.
 
+The [fixed colors](colors.md#fixed-colors) (`color.fixed`) have classes too, once the preset knows their names: pass it the same object as the module option, from a file both configs import.
+
+```typescript
+// colors.ts
+export const fixed = { rarity: { common: '#F6F8FF', rare: '#60CDFF', legendary: '#FFCE64' } }
+
+// uno.config.ts
+import { fixed } from './colors'
+export default defineConfig({ presets: [jadeUnoPreset({ fixed })] })
+
+// nuxt.config.ts
+import { fixed } from './colors'
+export default defineNuxtConfig({ venixJade: { color: { fixed } } })
+```
+
+Each color gets `jade-fixed-rarity-rare` (background), `jade-on-fixed-rarity-rare`, `jade-text-fixed-rarity-rare`, `jade-bg-fixed-rarity-rare` and `jade-border-fixed-rarity-rare`.
+
 It also makes `cursor-default`, `cursor-pointer`, `cursor-text`, `cursor-grab` and `cursor-grabbing` use the [custom cursor](cursor.md#cursors-in-your-own-css) (`cursor: var(--jade-cursor-pointer, pointer)`, the system's when the module's cursor is off), with variants and `!` included (`hover:cursor-pointer`, `!cursor-default`). These replace `presetWind`'s rules of the same name wherever the preset sits in `presets`.
 
 The preset has to be added by hand: `@unocss/nuxt` re-reads `uno.config.ts` from disk and discards a `theme` injected by other modules whenever your file declares its own `theme` key. As a preset in your own file, the colors survive that.

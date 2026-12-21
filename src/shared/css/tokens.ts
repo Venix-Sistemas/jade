@@ -21,7 +21,7 @@ import type { TokenRole } from '../token-names'
  */
 
 /** Used when a token theme variant sets no `background`. */
-const FALLBACK_BACKGROUND = { light: '#FFFFFF', dark: '#121212' } as const
+export const FALLBACK_BACKGROUND = { light: '#FFFFFF', dark: '#121212' } as const
 
 const tokenCache = new Map<string, Array<[string, string]>>()
 

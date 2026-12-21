@@ -41,6 +41,8 @@ The old variables stay: a token theme still emits `--jade-primary` and `--jade-s
 
 **Names.** `--jade-<property>[-<role>][-<variant>][-<state>]`: the property says what the color is for (`bg`, `text`, `fill`, `on`, `border`; `shadow` for the [shadows](#workspace)), the role is `primary`, `secondary`, `accent`, `error`, `info`, `success` or `warning`, the variant is `subtle`, `muted`, `strong` or `focus`, and the state is `hover` or `active`. None of them repeats a name from the original model, so both live side by side.
 
+Colors that belong to the art and not to the theme (the rarities of a game, a medal's gold) are not roles: name them in [`color.fixed`](colors.md#fixed-colors), and each gets `fixed-<name>`, `on-fixed-<name>`, `text-fixed-<name>`, `bg-fixed-<name>` and `border-fixed-<name>`, placed with the same rules.
+
 Neutral tokens, built from the theme's `background` (`--jade-bg` *is* the background, exactly). On a dark variant they lean very slightly toward the hue of `primary` by default, so the surfaces feel of one piece with the theme (a light variant is [bold](#surfaces) by default, with the stronger tint described below). A `background` that already has a color of its own (a peach `#FFF8F0`, say) is not pulled toward `primary`: its own hue is kept, and the surfaces and borders get more of it the farther they sit from the page, the way a hand-made palette does, so a card doesn't look grayer than the page behind it. A gray `background` (`#FAFAFA`, `#0C0C0C`) works as described above. Set `neutralTint: false` next to `tokens: true` for plain grays instead (contrast is the same either way). The backgrounds the theme writes stay as they are; to gray them too, see [`neutralBackgrounds`](#neutral-backgrounds):
 
 | Token | Use |

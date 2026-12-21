@@ -13,7 +13,7 @@ function generateColorThemesCSS(theme: ThemeConfig, include: (id: string) => boo
   const output: string[] = []
   for (const [themeName, themeColors] of Object.entries(theme.colors?.themes ?? {})) {
     if (themeName === 'system' || !isColorTheme(themeColors) || !include(themeName)) continue
-    output.push(generateThemeVars(themeName, themeColors, theme.colors.contrast || undefined, theme.colors.highContrast === true, { legacyNames: theme.legacyNames, vuetify0: theme.vuetify0, lab: theme.colors.lab ? 'guard' : undefined }))
+    output.push(generateThemeVars(themeName, themeColors, theme.colors.contrast || undefined, theme.colors.highContrast === true, { legacyNames: theme.legacyNames, vuetify0: theme.vuetify0, lab: theme.colors.lab ? 'guard' : undefined, fixed: theme.colors.fixed }))
   }
   return output.join('\n')
 }

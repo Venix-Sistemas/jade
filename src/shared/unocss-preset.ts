@@ -1,6 +1,8 @@
 // src/shared/unocss-preset.ts
 import { COLOR_PROPERTIES } from './constants'
-import { LAYER_TOKENS, TOKEN_NAMES } from './token-names'
+import { FIXED_TOKENS, LAYER_TOKENS, TOKEN_NAMES } from './token-names'
+import { normalizeFixedColors } from './utils/fixed-colors'
+import type { FixedColorsOption } from './types'
 
 // Minimal structural type for UnoCSS's `Preset` — we don't import from
 // `unocss`/`@unocss/core` because they're optional peers (the package isn't
@@ -26,6 +28,14 @@ export interface JadeUnoPresetOptions {
    * themes with `tokens: true`. Default: `true`.
    */
   tokens?: boolean
+  /**
+   * The project's fixed colors, the same object as `color.fixed` (keep it in
+   * a file both configs import): each one gets the classes of its tokens,
+   * `jade-fixed-rarity-rare` (background), `jade-on-fixed-rarity-rare`,
+   * `jade-text-fixed-rarity-rare`, `jade-bg-fixed-rarity-rare` and
+   * `jade-border-fixed-rarity-rare`. Only with `tokens`.
+   */
+  fixed?: FixedColorsOption
 }
 
 const CURSOR_TYPES = ['default', 'pointer', 'text', 'grab', 'grabbing'] as const
@@ -37,6 +47,7 @@ const CURSOR_TYPES = ['default', 'pointer', 'text', 'grab', 'grabbing'] as const
  */
 const TOKEN_PROPERTY: Record<string, string> = {
   bg: 'background-color',
+  fixed: 'background-color',
   fill: 'background-color',
   text: 'color',
   on: 'color',
@@ -100,6 +111,13 @@ export function jadeUnoPreset(options: JadeUnoPresetOptions = {}): JadeUnoPreset
     for (const name of LAYER_TOKENS) {
       if (name.startsWith('shadow-color')) continue
       rules.push([`jade-${name}`, name.startsWith('shadow-') ? { 'box-shadow': `var(--jade-${name})` } : { 'background-color': `var(--jade-${name})` }])
+    }
+    // `color.fixed`: `jade-fixed-rarity-rare`, `jade-text-fixed-rarity-rare`…
+    for (const name of Object.keys(normalizeFixedColors(options.fixed).colors)) {
+      for (const [prefix] of FIXED_TOKENS) {
+        const token = `${prefix}fixed-${name}`
+        rules.push([`jade-${token}`, { [TOKEN_PROPERTY[token.split('-')[0]!]!]: `var(--jade-${token})` }])
+      }
     }
   }
 

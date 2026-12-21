@@ -25,11 +25,14 @@ export interface VenixRuntimeConfig {
   themeColorMeta?: string
   /**
    * The semantic tokens of every theme variant with `tokens: true`, by
-   * variant id (`{ 'light': { 'text-primary': '#CF0000', ... } }`).
+   * variant id (`{ 'light': { 'text-primary': '#CF0000', ... } }`), with
+   * the tokens of the fixed colors (`color.fixed`) of every variant.
    * Generated at build time; empty when no theme uses tokens (the
    * built-in themes do, so only with `color: false` is it empty).
    */
   tokens?: Record<string, Record<string, string>>
+  /** `color.fixed`, flattened: each fixed color as given (`#RRGGBB`) by name (`rarity-rare`). Absent without any. */
+  fixed?: Record<string, string>
   /** `color.lab`: what the browser needs to build a visitor's colors; absent when off. */
   lab?: {
     contrast: 'AA' | 'AAA'

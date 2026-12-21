@@ -2,7 +2,7 @@
 // The audit of the source code (`venix-jade audit`): color uses that are
 // legible only by luck. Pure functions over the text of the files.
 import { COLOR_PROPERTIES } from '../constants'
-import { LAYER_TOKENS, TOKEN_NAMES, TOKEN_ROLES } from '../token-names'
+import { LAYER_TOKENS, TOKEN_NAMES, TOKEN_ROLES, parseFixedToken } from '../token-names'
 import type { TokenRole } from '../token-names'
 
 export type Severity = 'error' | 'warning'
@@ -42,6 +42,12 @@ export interface Stack {
   unocss?: boolean
   /** The module's cursor: `false` when the project turned it off, so the system's cursors are the right ones. */
   cursor?: boolean
+  /**
+   * The names of the project's fixed colors (`color.fixed`, flattened:
+   * `rarity-rare`), when known: then a `--jade-*fixed-*` token of another
+   * name is reported. Unknown (`undefined`), any name is accepted.
+   */
+  fixed?: readonly string[]
 }
 
 /** On a line, or the one above it, keeps the audit quiet about it. */
@@ -90,7 +96,7 @@ const PALETTE_VALUE = new RegExp(`^(?:${SHADE}|white|black)$`)
 /** `color="red"`, `bg-color="#f00"`, `:color="ok ? 'green' : 'red'"`: component props. */
 const COLOR_ATTRIBUTE = /(?<![\w-])(:?)((?:[a-z]+-)*color)="([^"]*)"/g
 /** The classes of the UnoCSS preset, to tell the ones that don't exist. */
-const JADE_CLASS = /(?<![\w$.-])jade-((?:bg|text|fill|on|border|shadow)(?:-[a-z0-9]+)*)(?![\w-])/g
+const JADE_CLASS = /(?<![\w$.-])jade-((?:bg|text|fill|on|border|shadow|fixed)(?:-[a-z0-9]+)*)(?![\w-])/g
 
 /** `color: '#f00'` in a `:style` binding or an object in a script. */
 const SCRIPT_COLOR = /(?<![\w$-])['"]?(color|background|background-?[cC]olor|border-?[cC]olor|fill|stroke)['"]?\s*:\s*(['"`])((?:(?!\2).)*)\2/g
@@ -275,16 +281,50 @@ function writesColor(value: string, allowed?: RegExp): boolean {
   return LITERAL_COLOR.test(literal) || new RegExp(`${NAMED_COLORS.source}(?!\\s*\\()`, 'i').test(literal)
 }
 
-/** The role of a variable that is a theme color as it is (a fill or a seed), or `null`. */
+/**
+ * The role of a variable that is a theme color as it is (a fill or a seed),
+ * or `null`. A fixed color as given (`--jade-fixed-rarity-rare`) is one too,
+ * as `fixed-rarity-rare`: its text is `on-fixed-rarity-rare`.
+ */
 function brandRole(name: string): string | null {
+  const fixed = /^--jade-(fixed-[a-z0-9-]+)$/.exec(name)
+  if (fixed) return fixed[1]!
   const match = /^--(?:jade|color)-(?:fill-)?([a-z]+)(?:-hover)?$/.exec(name)
   return match && ROLES.includes(match[1]!) ? match[1]! : null
 }
 
-const onRole = (name: string): string | null => /^--jade-on-([a-z]+)$/.exec(name)?.[1] ?? null
+const onRole = (name: string): string | null => /^--jade-on-([a-z]+|fixed-[a-z0-9-]+)$/.exec(name)?.[1] ?? null
+
+/** The fill of a role, as a variable: `--jade-fill-primary`, or the fixed color itself. */
+const fillOf = (role: string) => role.startsWith('fixed-') ? `--jade-${role}` : `--jade-fill-${role}`
+
+/** What a theme color or a fixed one is called in a message. */
+const colorKind = (role: string) => role.startsWith('fixed-') ? 'A fixed color' : 'A theme color'
+
+/**
+ * Whether a token name exists: one every theme has, or one of a fixed color
+ * (`text-fixed-rarity-rare`), of the project's names when they are known.
+ */
+function isKnown(name: string, stack: Stack): boolean {
+  if (KNOWN.has(name)) return true
+  const fixed = parseFixedToken(name)
+  return !!fixed && (!stack.fixed || stack.fixed.includes(fixed.name))
+}
+
+/** `closest`, among the project's fixed color tokens too when the name looks like one of them. */
+function closestName(name: string, stack: Stack): string {
+  if (!name.includes('fixed-') || !stack.fixed?.length) return closest(name)
+  const prefix = /^(?:on-|bg-|text-|border-)?/.exec(name)![0]
+  return closestOf(name, stack.fixed.map(fixedName => `${prefix}fixed-${fixedName}`))
+}
 
 /** The closest known name, for a variable that doesn't exist. */
 function closest(name: string): string {
+  return closestOf(name, [...KNOWN])
+}
+
+/** The closest of `candidates` to `name`. */
+function closestOf(name: string, candidates: string[]): string {
   const distance = (a: string, b: string) => {
     const row = Array.from({ length: b.length + 1 }, (_, i) => i)
     for (let i = 1; i <= a.length; i++) {
@@ -300,8 +340,8 @@ function closest(name: string): string {
   }
   // The same words in another order (`primary-text` for `text-primary`) count as closest
   const words = (value: string) => value.split('-').sort().join('-')
-  return [...KNOWN].find(known => words(known) === words(name))
-    ?? [...KNOWN].reduce((best, known) => distance(name, known) < distance(name, best) ? known : best)
+  return candidates.find(known => words(known) === words(name))
+    ?? candidates.reduce((best, known) => distance(name, known) < distance(name, best) ? known : best)
 }
 
 export function auditCode(sources: SourceFile[], stack: Stack = {}): CodeFinding[] {
@@ -336,13 +376,13 @@ export function auditCode(sources: SourceFile[], stack: Stack = {}): CodeFinding
       // A comment names things that nothing reads
       if (COMMENT_LINE.test(text)) return
       for (const [, name] of text.matchAll(/var\(\s*--jade-([a-z][a-z0-9-]*)(?=\s*[,)])/g)) {
-        if (KNOWN.has(name!) || OPEN_FAMILIES.some(family => name!.startsWith(family))) continue
-        report({ property: 'var', value: `--jade-${name}`, line: index + 1 }, 'error', 'unknown-var', `\`--jade-${name}\` doesn't exist. Did you mean \`--jade-${closest(name!)}\`?`)
+        if (isKnown(name!, stack) || OPEN_FAMILIES.some(family => name!.startsWith(family))) continue
+        report({ property: 'var', value: `--jade-${name}`, line: index + 1 }, 'error', 'unknown-var', `\`--jade-${name}\` doesn't exist. Did you mean \`--jade-${closestName(name!, stack)}\`?`)
       }
       // Utility classes with an arbitrary value: `text-[var(--jade-fill-primary)]`
       for (const [found, name] of text.matchAll(/(?<![\w-])text-\[var\((--(?:jade|color)-[\w-]+)\)\]/g)) {
         const role = brandRole(name!)
-        if (role) report({ property: 'class', value: found, line: index + 1 }, 'error', 'brand-text', `A theme color as text is legible only when the color helps. Use \`--jade-text-${role}\`.`)
+        if (role) report({ property: 'class', value: found, line: index + 1 }, 'error', 'brand-text', `${colorKind(role)} as text is legible only when the color helps. Use \`--jade-text-${role}\`.`)
       }
     })
 
@@ -357,7 +397,7 @@ export function auditCode(sources: SourceFile[], stack: Stack = {}): CodeFinding
           report({ property: 'class', value: found, line }, 'error', 'palette-class', `This color doesn't follow the theme or the mode. ${insteadOfClass(found, stack)} ${NO_NEW_COLORS}`)
         }
         for (const [found, name] of text.matchAll(JADE_CLASS)) {
-          if (!KNOWN.has(name!)) report({ property: 'class', value: found, line }, 'error', 'unknown-var', `\`${found}\` doesn't exist. Did you mean \`jade-${closest(name!)}\`?`)
+          if (!isKnown(name!, stack)) report({ property: 'class', value: found, line }, 'error', 'unknown-var', `\`${found}\` doesn't exist. Did you mean \`jade-${closestName(name!, stack)}\`?`)
         }
         if (/\.(?:vue|[jt]sx)$/.test(file.path)) {
           for (const [, bound, property, value] of text.matchAll(COLOR_ATTRIBUTE)) {
@@ -402,12 +442,12 @@ export function auditCode(sources: SourceFile[], stack: Stack = {}): CodeFinding
       else if (text && !paintsWithColor(rule.selector)) {
         const role = textReads.map(brandRole).find(Boolean)
         const inverted = backgroundReads.some(name => onRole(name) === role)
-        if (role && !inverted) report(text, 'error', 'brand-text', `A theme color as text is legible only when the color helps. Use \`var(--jade-text-${role})\`, or \`var(--jade-text)\` for plain text.`)
+        if (role && !inverted) report(text, 'error', 'brand-text', `${colorKind(role)} as text is legible only when the color helps. Use \`var(--jade-text-${role})\`, or \`var(--jade-text)\` for plain text.`)
       }
       const vuetifyRole = text && !background && !paintsWithColor(rule.selector) && /var\(\s*--v-theme-([a-z]+)\s*[,)]/.exec(text.value)?.[1]
       if (text && vuetifyRole && ROLES.includes(vuetifyRole)) report(text, 'warning', 'brand-text', `A theme color as text isn't legible on every theme. Use \`var(--jade-text-${vuetifyRole})\`.`)
       const on = textReads.map(onRole).find(Boolean)
-      if (text && on && background && !fill) report(text, 'error', 'on-mismatch', `\`on-${on}\` goes only over \`var(--jade-fill-${on})\`.`)
+      if (text && on && background && !fill) report(text, 'error', 'on-mismatch', `\`on-${on}\` goes only over \`var(${fillOf(on)})\`.`)
 
       for (const declaration of rule.declarations) {
         const { property, value } = declaration

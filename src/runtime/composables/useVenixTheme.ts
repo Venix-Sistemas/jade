@@ -14,7 +14,7 @@ import { createThemeTransition } from '../../shared/utils/theme-transition'
 import { findVariantOwner, isModePreference, isSelectableGroup, normalizeThemeSelection, resolveMode, resolveThemeSelection } from '../../shared/utils/theme-resolve'
 import type { ThemeSelection } from '../../shared/utils/theme-resolve'
 import type { ThemeIconFormat } from '../../shared/utils/icon'
-import type { ThemeMode, ThemeModePreference, ThemeName, ThemeOrVariantName, TokenName, LayerTokenName } from '../../shared/types'
+import type { FixedColors, FixedTokenName, ThemeMode, ThemeModePreference, ThemeName, ThemeOrVariantName, TokenName, LayerTokenName } from '../../shared/types'
 
 /**
  * State and actions, with no side effects of its own: every `useJade()`
@@ -642,6 +642,7 @@ export const useJade = () => {
   // Typed here, not read off the config: the config's type is inferred from the
   // app's own values, which have no `tokens` unless some theme uses them.
   const tokensByTheme: Record<string, Record<string, string> | undefined> = (core.themeConfig as { tokens?: Record<string, Record<string, string>> } | undefined)?.tokens ?? {}
+  const fixed = ((core.themeConfig as { fixed?: Record<string, string> } | undefined)?.fixed ?? {}) as FixedColors
 
   return {
     theme: {
@@ -658,16 +659,24 @@ export const useJade = () => {
     themes: core.colors.themes,
     /**
      * The semantic color tokens (experimental, v1.4.0) of the themes with
-     * `tokens: true`. `current` follows the applied theme and is `undefined`
-     * when it has none; `all` is every variant's tokens by `data-jade-theme` id.
+     * `tokens: true`, and the fixed colors' (`color.fixed`) of every theme.
+     * `current` follows the applied theme and is `undefined` when it has none; `all` is every variant's tokens by `data-jade-theme` id.
      * `cssVar('text-primary')` is `'var(--jade-text-primary)'`, to use in
      * styles that should follow the theme without reading the value.
      */
     tokens: {
       all: tokensByTheme,
       current: computed(() => tokensByTheme[core.resolvedTheme.value]),
-      cssVar: (name: TokenName | LayerTokenName | (string & Record<never, never>)) => `var(--jade-${name})`,
+      cssVar: (name: TokenName | LayerTokenName | FixedTokenName | (string & Record<never, never>)) => `var(--jade-${name})`,
     },
+    /**
+     * The fixed colors (`color.fixed`, experimental) as given, by name
+     * (`fixed['rarity-rare']`): the same on every theme, for what CSS can't
+     * paint, such as a canvas. Their tokens for text, backgrounds and
+     * outlines, placed for the theme in effect, are in `tokens`
+     * (`text-fixed-rarity-rare`…).
+     */
+    fixed,
     mode: {
       value: core.resolvedMode,
       preference: core.modePreference,

@@ -4,6 +4,7 @@ import { getThemeHexColors } from '../utils/theme-resolve'
 import { tokensEnabled } from '../token-names'
 import { generateBoldCss } from './bold'
 import { generateMenuCss } from './menu'
+import { generateFixedCss } from './fixed'
 import { generateHighContrastVars, generateTokenVars } from './tokens'
 import { vuetify0Vars } from './vuetify0'
 import { themeSelector } from './selector'
@@ -16,6 +17,8 @@ export interface ThemeVarsOptions {
   vuetify0?: boolean
   /** With `color.lab`: `'guard'` for the built CSS, `'preview'` for the visitor's own. */
   lab?: LabSelector
+  /** `color.fixed`, flattened: `#RRGGBB` by name. */
+  fixed?: Record<string, string>
 }
 
 export function generateThemeVars(mode: string, colors: ThemeColors, contrast?: ContrastLevel, highContrast = false, options: ThemeVarsOptions = {}): string {
@@ -50,6 +53,10 @@ export function generateThemeVars(mode: string, colors: ThemeColors, contrast?: 
   // The side menu (`data-jade-surface="menu"`)
   const menuBlock = generateMenuCss(mode, colors, contrast, highContrast, options.vuetify0, options.lab)
 
+  // `color.fixed`: on the page here, and in the bold panel and the side menu after their own blocks
+  const fixed = generateFixedCss(mode, colors, options.fixed, contrast, highContrast, options.lab)
+  const fixedVars = fixed.vars ? `\n  /* Fixed colors */\n${fixed.vars}` : ''
+
   const isDark = colors.dark === true
   const colorScheme = isDark ? 'dark' : 'light'
   const inverseColor = isDark ? '#FFFFFF' : '#000000'
@@ -61,9 +68,10 @@ export function generateThemeVars(mode: string, colors: ThemeColors, contrast?: 
     + `  color-scheme: ${colorScheme};\n`
     + `  --jade-scheme: ${colorScheme === 'dark' ? '#000000' : '#FFFFFF'};\n`
     + `  --jade-inverse: ${inverseColor};\n`
-    + colorVars + legacyVars + tokenVars + v0Vars + '\n'
+    + colorVars + legacyVars + tokenVars + fixedVars + v0Vars + '\n'
     + `}\n`
     + highContrastBlock
     + boldBlock
     + menuBlock
+    + fixed.css
 }

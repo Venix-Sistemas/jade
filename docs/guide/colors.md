@@ -32,6 +32,7 @@ Every theme has a light and a dark palette, exposed as CSS variables (`--jade-pr
 | `transition`     | `boolean \| 'auto'`      | `'auto'` | Cross-fade on theme switches: `true` always, `false` never (and no transition CSS), `'auto'` only on light pages — see [Theme transition](#theme-transition) |
 | `transitionMaxNodes` | `number`                | `1500`   | With `transition: 'auto'`, the most elements a page may have for the switch to animate |
 | `lab`            | `boolean`                | `false`  | Experimental. A pencil in the switcher, where the visitor changes the style and colors of the theme — see [Theme lab](theme-lab.md) |
+| `fixed`          | `object`                 | `{}`     | Experimental. Colors that mean something by themselves and stay the same on every theme (a rarity, an element), each with tokens for text, backgrounds and outlines — see [Fixed colors](#fixed-colors) |
 
 ## Themes
 
@@ -62,6 +63,58 @@ color: {
 Available colors: `primary`, `secondary`, `accent`, `error`, `info`, `success`, `warning`, `background`, `background2`, `background3`. Each becomes a `--jade-<name>` CSS variable, plus `--jade-inverse` (white on dark variants, black on light ones). For colors that meet WCAG contrast by construction, the built-in themes also ship [semantic tokens](semantic-tokens.md) (experimental), and your own themes can opt in.
 
 Each variant is applied as `<html data-jade-theme="<id>">`, and the id is also its Vuetify theme name. It defaults to `<theme>-<mode>` (`summerSale-light`); set `id` on a variant to choose it. The built-in themes keep the ids they had before light/dark became separate: `dark` and `light` for Venix, `carnaval`, `natal` and `halloween` for the dark seasonal variants (their light ones are `carnaval-light` and so on). Easter and Valentine's Day, added later, use the default ids (`pascoa-light`, `namorados-dark`…).
+
+## Fixed colors
+
+> **Experimental**, like the [semantic tokens](semantic-tokens.md) it is built on.
+
+Some colors are part of the art, not of the theme: the rarity of an item in a game (common white, uncommon green, rare blue…), the elements of a board, gold, silver and bronze. They must be the same on every theme, but a white "common" is invisible on a light page, and a dark blue on a dark one. `color.fixed` names them once, and Jade works out what goes with each color on every theme:
+
+```typescript
+venixJade: {
+  color: {
+    fixed: {
+      rarity: {
+        common: '#F6F8FF',
+        uncommon: '#75FF9D',
+        rare: '#60CDFF',
+        epic: '#CA89FF',
+        legendary: '#FFCE64',
+        mythic: '#FF323C',
+      },
+      gold: '#D4AF37', // a color on its own, without a group
+    },
+  },
+}
+```
+
+A group's colors are named `<group>-<name>` (`rarity-rare`); a color on its own keeps its name (`gold`). Names are lowercase letters, digits and hyphens; colors are `#RGB` or `#RRGGBB` (no transparency, since its contrast would depend on what is behind it). An entry that breaks these rules is left out with a `[jade]` warning. Each color gets five tokens:
+
+| Token | Use | Value |
+| ----- | --- | ----- |
+| `--jade-fixed-<name>` | Fills, frames, badges, glows, the art itself | The color exactly as given, on every theme |
+| `--jade-on-fixed-<name>` | Text and icons over `--jade-fixed-<name>` | White or black, whichever contrasts more |
+| `--jade-text-fixed-<name>` | The color as text: an item's name, a label | The color as given wherever it already reaches the contrast level over the page, the cards (`bg-subtle`, `bg-muted`) and its own soft background; elsewhere, the nearest tone of the same color that does |
+| `--jade-bg-fixed-<name>` | A soft background of the color, with text over it (a row, a chip, a recipe) | A light tone of the color on a light page, a deep one on a dark page; `--jade-text` and `--jade-text-fixed-<name>` reach the level on it |
+| `--jade-border-fixed-<name>` | An outline that identifies the thing (3:1) | The color as given when it reaches 3:1 over the page and the cards, else the nearest tone that does |
+
+```css
+.item-name { color: var(--jade-text-fixed-rarity-legendary); }
+.item-slot { border: 2px solid var(--jade-border-fixed-rarity-legendary); }
+.recipe { background: var(--jade-bg-fixed-rarity-legendary); color: var(--jade-text); }
+.badge { background: var(--jade-fixed-rarity-legendary); color: var(--jade-on-fixed-rarity-legendary); }
+.glow { box-shadow: 0 0 12px var(--jade-fixed-rarity-legendary); }
+```
+
+The tokens are written for the page of every theme variant (with or without `tokens: true`; without, over the backgrounds the theme writes), and again inside its [bold panel](semantic-tokens.md#surfaces) and [side menu](semantic-tokens.md#side-menu), so a rarity name reads in a colored header too. On a dark theme where the colors already read, `text-fixed-*` and `border-fixed-*` are the colors as given: nothing about the art changes. With [`contrast: 'AAA'`](semantic-tokens.md) (or `highContrast`, for visitors who ask their system for more contrast) `text-fixed-*` reaches 7:1 like the other text tokens; `on-fixed-*` stays the better of black and white, which may fall short of 7:1 on a mid-tone color.
+
+To keep a group in order (rarities by rank), keep the keys in that order: the CSS, the types and `useJade().fixed` follow it. What the color means (that epic is above rare) stays with your app.
+
+**In JavaScript.** `useJade().fixed` has each color as given (`fixed['rarity-rare']` is `'#60CDFF'`), for what CSS can't paint, such as a canvas; the names are typed from your config. The tokens placed for the theme in effect are in `useJade().tokens.current` (`'text-fixed-rarity-rare'`…), on every variant, also one without `tokens: true`.
+
+**With UnoCSS**, pass the same object to the preset (keep it in a file both configs import): `jadeUnoPreset({ fixed })` adds `jade-fixed-rarity-rare`, `jade-text-fixed-rarity-rare` and the other classes. See [UnoCSS preset](unocss.md).
+
+**Color alone isn't enough.** Many colors of a group look alike to someone with color blindness, and the [accessibility themes](accessibility-themes.md) don't change fixed colors. Show the name or an icon of the rarity next to its color.
 
 ## Theme transition
 
@@ -95,5 +148,6 @@ Before themes had two variants, each one was a single flat set of colors with a 
 - [Seasonal themes](seasonal-themes.md): themes that take over by date.
 - [Accessibility themes](accessibility-themes.md): high contrast, color blindness, photophobia and dyslexia.
 - [Semantic tokens](semantic-tokens.md) (experimental): colors named for where they go, built for WCAG contrast.
+- [Fixed colors](#fixed-colors) (experimental): colors of the art, the same on every theme.
 - [Checking colors](color-audit.md): the `venix-jade audit` command.
 - [Theme switcher](theme-switcher.md), [theme lab](theme-lab.md), [`useJade()`](use-jade.md) and [saving preferences](saving-preferences.md).

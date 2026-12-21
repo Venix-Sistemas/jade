@@ -30,14 +30,17 @@ export function auditReport(findings: CodeFinding[]): string {
   ].join('\n')
 }
 
-/** `cursor`: whether the module's cursor is on, which the config file alone may not tell. */
-export function registerAudit(nuxt: Nuxt, options: AuditOptions, cursor = true) {
+/**
+ * `cursor`: whether the module's cursor is on, which the config file alone may not tell.
+ * `fixed`: the names of the fixed colors (`color.fixed`), so a token of another name is reported.
+ */
+export function registerAudit(nuxt: Nuxt, options: AuditOptions, cursor = true, fixed: readonly string[] = []) {
   // `nuxt prepare` (on install) has nothing to say
   if (!options.enabled || nuxt.options._prepare) return
 
   const logger = useLogger('jade')
   const root = nuxt.options.rootDir
-  const audit = () => auditCode(readSources(root, ['.'], options.ignore), { ...detectStack(root), cursor })
+  const audit = () => auditCode(readSources(root, ['.'], options.ignore), { ...detectStack(root), cursor, fixed })
 
   nuxt.hook('build:before', () => {
     const findings = audit()

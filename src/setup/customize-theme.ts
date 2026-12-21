@@ -5,6 +5,7 @@ import { resolveFeatureOption } from '../shared/utils/options'
 import { buildResolvedTheme, getBaseThemeEntries } from '../shared/utils/theme-config'
 import { tokensEnabled } from '../shared/token-names'
 import { isColorTheme } from '../shared/utils/theme-resolve'
+import { normalizeFixedColors } from '../shared/utils/fixed-colors'
 
 export function customizeTheme(baseTheme: ThemeConfig, options: ModuleOptions): ThemeConfig {
   const customized = structuredClone(baseTheme)
@@ -52,6 +53,9 @@ export function customizeTheme(baseTheme: ThemeConfig, options: ModuleOptions): 
     if (colorOption.highContrast !== undefined) customized.colors.highContrast = colorOption.highContrast
     if (colorOption.lab !== undefined) customized.colors.lab = colorOption.lab
     if (colorOption.transition !== undefined) customized.colors.transition = colorOption.transition
+    // Checked again in module.ts, which warns about what was left out
+    const fixed = normalizeFixedColors(colorOption.fixed).colors
+    if (Object.keys(fixed).length) customized.colors.fixed = fixed
   }
 
   // ===== EXPERIMENTAL =====

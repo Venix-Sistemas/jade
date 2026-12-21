@@ -79,6 +79,40 @@ export const LAYER_TOKENS = ['bg-canvas', 'shadow-color', 'shadow-color-near', '
 
 export type LayerTokenName = typeof LAYER_TOKENS[number]
 
+/**
+ * The tokens of each fixed color (`color.fixed`), by what they are for: the
+ * color as given, the text over it, a soft background, the color as text and
+ * an outline. Named `<prefix>fixed-<name>`: `fixed-rarity-rare`,
+ * `text-fixed-rarity-rare`… Not in `TOKEN_NAMES`, whose names every project shares.
+ */
+export const FIXED_TOKENS = [
+  ['', 'fill'],
+  ['on-', 'on'],
+  ['bg-', 'bg'],
+  ['text-', 'text'],
+  ['border-', 'border'],
+] as const satisfies ReadonlyArray<readonly [prefix: string, kind: string]>
+
+export type FixedTokenKind = typeof FIXED_TOKENS[number][1]
+
+/** `fixedTokenName('text', 'rarity-rare')` → `'text-fixed-rarity-rare'`. */
+export function fixedTokenName(kind: FixedTokenKind, name: string): string {
+  const prefix = FIXED_TOKENS.find(([, k]) => k === kind)![0]
+  return `${prefix}fixed-${name}`
+}
+
+/**
+ * The fixed color a token name belongs to, and which of its tokens it is:
+ * `'text-fixed-rarity-rare'` → `{ kind: 'text', name: 'rarity-rare' }`, or
+ * `null` for any other name.
+ */
+export function parseFixedToken(token: string): { kind: FixedTokenKind, name: string } | null {
+  const match = /^(on-|bg-|text-|border-)?fixed-([a-z][a-z0-9]*(?:-[a-z0-9]+)*)$/.exec(token)
+  if (!match) return null
+  const prefix = match[1] ?? ''
+  return { kind: FIXED_TOKENS.find(([p]) => p === prefix)![1], name: match[2]! }
+}
+
 /** Tokens that can be overridden: every one except `on-<role>`, which is white or black, not a step. */
 export const OVERRIDABLE_TOKEN_NAMES: readonly string[] = TOKEN_NAMES.filter(name => !name.startsWith('on-'))
 

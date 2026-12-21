@@ -18,7 +18,8 @@ tables below are for what the project hasn't decided yet.
 The tokens below are all the colors there are. Never write a hex, `rgb()` or named color, never
 create a color variable (`--brand-blue`, `$accent`), and never use palette classes
 (`text-red-500`, `bg-white`, `bg-[#123456]`). When no token fits, **stop and ask the user**:
-don't make one up. Fix what the audit reports; don't silence it with `jade-audit-ignore`, and
+don't make one up. A color of the art that must be the same on every theme
+(a rarity, an element) goes in [`color.fixed`](#colors-of-the-art-colorfixed), also asked of the user first. Fix what the audit reports; don't silence it with `jade-audit-ignore`, and
 don't turn it off, unless the user asks.
 
 The audit also runs by itself in `nuxt dev` and `nuxt build`: read its warnings in the terminal.
@@ -50,6 +51,25 @@ A workspace with panels floating over it (a map, a board): the workspace is `--j
 the panels `--jade-bg`. Shadows are `--jade-shadow-raised` (a toolbar, a legend, a note) and
 `--jade-shadow-overlay` (a panel, drawer or dialog), or `--jade-shadow-color` for one of your own.
 Never a shadow made of a background token: it is white on a light theme.
+
+## Colors of the art (`color.fixed`)
+
+Some colors mean something by themselves and stay the same on every theme: the rarity of an item,
+a game's elements, a medal. The project names them in `color.fixed` (in `nuxt.config`), and each one,
+`rarity-rare` say, has its own tokens:
+
+| What you are painting | Token |
+| --- | --- |
+| A fill, a frame, a badge, a glow: the art itself | `--jade-fixed-<name>` |
+| Text or an icon over that fill | **only** `--jade-on-fixed-<name>` |
+| The color as text (an item's name) | `--jade-text-fixed-<name>` |
+| A soft background of the color, with text on it | `--jade-bg-fixed-<name>`, text `--jade-text` or `--jade-text-fixed-<name>` |
+| An outline of the color | `--jade-border-fixed-<name>` |
+
+`--jade-fixed-<name>` is never a text color, like the fills. Use only the names that are in
+`color.fixed`; for a color of the art that isn't there, ask the user to add it. Don't write its hex
+in a component, and don't mix it with `color-mix()` for text or a background with text (a glow is
+fine). In JavaScript, a canvas reads the colors from `useJade().fixed['<name>']`.
 
 ## Colored areas
 
