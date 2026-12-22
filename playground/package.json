@@ -17,6 +17,6 @@
     "@vuetify/v0": "1.4.0",
     "unocss": "^66.14.0",
     "vuetify": "^4.3.6",
-    "vuetify-nuxt-module": "1.0.0-rc.7"
+    "vuetify-nuxt-module": "1.0.0-rc.9"
   }
 }
