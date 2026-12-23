@@ -381,13 +381,15 @@ const copyConfig = async () => {
     const found = Object.entries(theme.colors.groups).find(([, group]) => Object.values(group.variants).includes(variant))
     const name = found?.[0] ?? variant
     const side = found?.[1].variants.dark === variant ? 'dark' : 'light'
-    const applied = applyChoice(theme.colors.themes[variant]!, choice)
+    const own = theme.colors.themes[variant]!
+    const applied = applyChoice(own, choice)
     entries[name] ||= {}
     entries[name][side] = {
       // Only what was changed: the rest is the theme's already
       ...Object.fromEntries(LAB_COLORS.filter(color => choice.colors?.[color]).map(color => [color, applied[color]])),
       ...(choice.bold && { surfaces: 'bold' }),
-      neutralTint: choice.tint,
+      // Left out when the theme sets the same: its `'gray'` reads as `false` here
+      ...(own.neutralTint !== choice.tint && { neutralTint: choice.tint }),
       borders: choice.borders,
       ...(choice.menu && { menu: choice.menu }),
       ...(choice.tone && choice.tone !== 'theme' && { backgroundTone: choice.tone }),

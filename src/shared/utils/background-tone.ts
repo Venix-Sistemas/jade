@@ -47,7 +47,7 @@ export function toneBackground<Palette extends ThemePalette>(palette: Palette, t
 }
 
 /**
- * `neutralBackgrounds`: the backgrounds the theme writes (`background`,
+ * `neutralTint: 'gray'`: the backgrounds the theme writes (`background`,
  * `background2`, `background3`) in gray at their own lightness, so a seasonal
  * theme's tinted page and surfaces (Vuetify's menus, drawers, dialogs) come
  * out clean. The page is gray unless `tone` asks for another

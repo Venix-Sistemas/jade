@@ -128,7 +128,7 @@ describe('backgroundTone no editor', () => {
   })
 })
 
-describe('neutralBackgrounds', () => {
+describe('neutralTint: "gray"', () => {
   const CARNAVAL = { primary: '#C2186F', background: '#FFF7FB', background2: '#FCEAF3', background3: '#F6D8E8' }
   const gray = (color: string) => toneColor(color, undefined, 'neutral', false)
 
@@ -156,24 +156,29 @@ describe('neutralBackgrounds', () => {
   })
 
   it('na configuração: num sazonal claro, também chega ao Vuetify', () => {
-    const merged = mergeColorThemes(builtIn.colors.themes as never, { carnaval: { light: { neutralTint: false, neutralBackgrounds: true } } })
+    const merged = mergeColorThemes(builtIn.colors.themes as never, { carnaval: { light: { neutralTint: 'gray' } } })
     const { themes, groups } = normalizeColorThemes(merged)
     const light = themes[groups.carnaval!.variants.light!]!
     for (const name of ['background', 'background2', 'background3'] as const) expect(chromaOf(light[name]!), name).toBeLessThan(0.002)
-    expect(light).not.toHaveProperty('neutralBackgrounds')
+    expect(light.neutralTint).toBe(false)
     // o escuro, sem a opção, continua com a cor dele
     expect(chromaOf(themes[groups.carnaval!.variants.dark!]!.background!)).toBeGreaterThan(0.004)
     expect(generateTokens(light).find(([name]) => name === 'bg')![1]).toBe(light.background!.toUpperCase())
   })
 
   it('vale no tema todo, e a variante vence', () => {
-    const merged = mergeColorThemes(builtIn.colors.themes as never, { natal: { neutralBackgrounds: true, dark: { neutralBackgrounds: false } } })
+    const merged = mergeColorThemes(builtIn.colors.themes as never, { natal: { neutralTint: 'gray', dark: { neutralTint: true } } })
     const { themes, groups } = normalizeColorThemes(merged)
     expect(chromaOf(themes[groups.natal!.variants.light!]!.background2!)).toBeLessThan(0.002)
     expect(chromaOf(themes[groups.natal!.variants.dark!]!.background!)).toBeGreaterThan(0.004)
   })
 
-  it('sem a opção, `neutralTint: false` não mexe no fundo que o projeto escreveu', () => {
+  it.each([undefined, 'theme', 'neutral', 'brand'] as const)('o nome antigo, `neutralBackgrounds` com `neutralTint: false`, dá as mesmas cores (página: %s)', (backgroundTone) => {
+    const resolve = (options: object) => normalizeColorThemes({ t: { tokens: true, ...options, backgroundTone, light: CARNAVAL } }).themes['t-light']
+    expect(resolve({ neutralTint: 'gray' })).toEqual(resolve({ neutralTint: false, neutralBackgrounds: true }))
+  })
+
+  it('sem ele, `neutralTint: false` não mexe no fundo que o projeto escreveu', () => {
     const { themes } = normalizeColorThemes({ posto: { tokens: true, neutralTint: false, light: { primary: '#008829', background: '#F5FBF7' } } })
     expect(themes['posto-light']!.background).toBe('#F5FBF7')
   })

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { mergeColorThemes, normalizeColorThemes, findDeprecatedSurfaces, findDeprecatedThemeEntries, overridesBrandColors } from '../../src/shared/utils/merge-themes'
+import { mergeColorThemes, normalizeColorThemes, findDeprecatedNeutralBackgrounds, findDeprecatedSurfaces, findDeprecatedThemeEntries, overridesBrandColors } from '../../src/shared/utils/merge-themes'
 import { buildResolvedTheme, findInvalidDefaultColor, getBaseThemeEntries } from '../../src/shared/utils/theme-config'
 import type { VenixRuntimeThemeConfig } from '../../src/shared/utils/theme-config'
 import { customizeTheme } from '../../src/setup/customize-theme'
@@ -133,6 +133,29 @@ describe('findDeprecatedSurfaces', () => {
   })
 })
 
+describe('findDeprecatedNeutralBackgrounds', () => {
+  const light = { primary: '#C2186F', background: '#FFF7FB' }
+  const dark = { primary: '#C2186F', background: '#121212' }
+
+  it('names what replaces it on each variant that uses it', () => {
+    const messages = findDeprecatedNeutralBackgrounds({}, {
+      a: { neutralBackgrounds: true, neutralTint: false, light, dark },
+      b: { light: { ...light, neutralBackgrounds: true }, dark },
+    })
+
+    expect(messages).toHaveLength(3)
+    expect(messages[0]).toBe('`neutralBackgrounds` on `color.themes.a.light` is deprecated and goes away in 2.0. Use `neutralTint: \'gray\'` there instead.')
+    expect(messages[1]).toContain('`color.themes.a.dark` is deprecated and goes away in 2.0. Remove it')
+    expect(messages[2]).toMatch(/`color\.themes\.b\.light`.*Write the gray backgrounds there instead: `background: '#[\dA-F]{6}'`\.$/)
+  })
+
+  it('is silent without it, and on a variant that turns it off', () => {
+    expect(findDeprecatedNeutralBackgrounds({}, undefined)).toEqual([])
+    expect(findDeprecatedNeutralBackgrounds({}, { a: { neutralTint: 'gray', light, dark } })).toEqual([])
+    expect(findDeprecatedNeutralBackgrounds({}, { a: { neutralBackgrounds: true, light: { ...light, neutralBackgrounds: false } } })).toEqual([])
+  })
+})
+
 describe('overridesBrandColors', () => {
   it('flags color changes to venix, by name or by its variant ids', () => {
     expect(overridesBrandColors(baseEntries, { venix: { dark: { primary: '#000000' } } })).toBe(true)
@@ -259,7 +282,7 @@ describe('useVenixTheme().themes / modes', () => {
   })
 })
 
-describe('tokens (experimental)', () => {
+describe('tokens', () => {
   const light = { primary: '#FF0000', background: '#FAFAFA' }
   const dark = { primary: '#FF6B6B', background: '#0C0C0C' }
 
@@ -297,7 +320,7 @@ describe('tokens (experimental)', () => {
   })
 })
 
-describe('neutralTint (experimental)', () => {
+describe('neutralTint', () => {
   const light = { primary: '#FF0000', background: '#FAFAFA' }
   const dark = { primary: '#FF6B6B', background: '#0C0C0C' }
 

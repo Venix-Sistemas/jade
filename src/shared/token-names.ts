@@ -1,5 +1,7 @@
 // src/shared/token-names.ts
 
+import type { NeutralTint } from './types'
+
 /**
  * Names of the semantic color tokens (v1.4.0, experimental), kept apart from
  * the code that generates their values (`css/tokens.ts`, which pulls in the
@@ -147,7 +149,7 @@ export function parseStepRef(ref: unknown): { scale: string, step: number } | nu
  * that doesn't choose its neutrals with `neutralTint` either. A dark variant
  * has none by default.
  */
-export function surfacesOf(entry: { dark?: boolean, neutralTint?: boolean | 'vivid', surfaces?: string }): 'bold' | undefined {
+export function surfacesOf(entry: { dark?: boolean, neutralTint?: NeutralTint, surfaces?: string }): 'bold' | undefined {
   const byDefault = entry.dark === false && entry.neutralTint === undefined
   return entry.surfaces === 'bold' || byDefault ? 'bold' : undefined
 }
@@ -164,5 +166,6 @@ export function levelOf<Level extends 'AA' | 'AAA'>(colors: { contrast?: 'AAA' }
  * `surfacesOf`), else `true`.
  */
 export function neutralTintOf(entry: Parameters<typeof surfacesOf>[0]): boolean | 'vivid' {
+  if (entry.neutralTint === 'gray') return false // its backgrounds are gray by now, see `neutralsOf` in merge-themes.ts
   return entry.neutralTint ?? (surfacesOf(entry) === 'bold' ? 'vivid' : true)
 }

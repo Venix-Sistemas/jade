@@ -153,17 +153,23 @@ Every option here goes on the theme, for both modes, or inside `light`/`dark` fo
 
 | Option | Values | Default | What it changes |
 | ------ | ------ | ------- | --------------- |
-| [`neutralTint`](#neutral-tint) | `true`, `false`, `'vivid'` | `true` on a dark variant, `'vivid'` on a light one | How much of the brand's hue the cards, borders and texts take |
+| [`neutralTint`](#neutral-tint) | `'vivid'`, `true`, `false`, `'gray'` | `true` on a dark variant, `'vivid'` on a light one | How much color the cards, borders and texts take, from the most to none |
 | [`surfaces`](#surfaces) | `'bold'` | `'bold'` on a light variant without `neutralTint` | Adds areas painted in the brand color |
 | [`menu`](#side-menu) | `'plain'`, `'faint'`, `'soft'`, `'bold'` | `'bold'` on a bold variant, else `'faint'` (dark) or `'soft'` (light) | How much brand color a side menu takes |
 | [`backgroundTone`](#background-tone) | `'theme'`, `'neutral'`, `'brand'` | `'theme'` | The color of the page, and only of it |
-| [`neutralBackgrounds`](#neutral-backgrounds) | `true`, `false` | `false` | Turns every background the theme writes gray |
 | [`borders`](#borders) | `'default'`, `'soft'` | `'default'` | How much the outlines of cards and menus stand out |
 | [`tokens`](#moving-a-token) | `true`, `false`, an object | `true` on the built-in themes | Moves single tokens to a stronger or weaker step |
 
 ### Neutral tint
 
-On a dark variant the neutral tokens lean very slightly toward the hue of `primary` by default, so the surfaces feel of one piece with the theme (a light variant is [bold](#surfaces) by default, with the stronger tint described below). A `background` that already has a color of its own (a peach `#FFF8F0`, say) is not pulled toward `primary`: its own hue is kept, and the surfaces and borders get more of it the farther they sit from the page, the way a hand-made palette does, so a card doesn't look grayer than the page behind it. A gray `background` (`#FAFAFA`, `#0C0C0C`) works as described above. Set `neutralTint: false` next to `tokens: true` for plain grays instead (contrast is the same either way). The backgrounds the theme writes stay as they are; to gray them too, see [`neutralBackgrounds`](#neutral-backgrounds).
+| `neutralTint` | Cards, borders and texts | The backgrounds the theme writes |
+| --- | --- | --- |
+| `'vivid'` | The hue of `primary`, clearly visible | As written |
+| `true` | A trace of the hue of `primary`, or of the `background`'s own | As written |
+| `false` | Nothing of `primary`: plain grays over a gray `background`, a trace of its hue over a colored one | As written |
+| `'gray'` | Pure gray | Turned gray |
+
+On a dark variant the neutral tokens lean very slightly toward the hue of `primary` by default, so the surfaces feel of one piece with the theme (a light variant is [bold](#surfaces) by default, with the stronger tint described below). A `background` that already has a color of its own (a peach `#FFF8F0`, say) is not pulled toward `primary`: its own hue is kept, and the surfaces and borders get more of it the farther they sit from the page, the way a hand-made palette does, so a card doesn't look grayer than the page behind it. A gray `background` (`#FAFAFA`, `#0C0C0C`) works as described above. Set `neutralTint: false` to leave `primary` out of them (contrast is the same either way).
 
 **A colorful light theme.** `neutralTint: 'vivid'` keeps the page (`bg`) exactly as the `background` and gives every other neutral the hue of `primary` at a clearly visible strength: cards and panels (`bg-subtle`, `bg-muted`) come out tinted, borders colored and text a deep tone of the hue, so a white page full of cards reads as colorful instead of white on white. The contrast pairs and the steps are the same as the default; only the chroma changes. For a stronger card, lift it to a later step: `tokens: { 'bg-subtle': 'neutral-4' }` (muted text is placed to reach the level over it). Combine it with the role tokens (`bg-success`, `bg-warning`, `fill-primary`…) for status cards and headers in their own colors.
 
@@ -241,19 +247,22 @@ color: {
 }
 ```
 
-### Neutral backgrounds
+<a id="neutral-backgrounds"></a>
 
-`neutralBackgrounds: true` turns gray, at the same lightness, every background the theme writes: `background`, `background2` and `background3`, and so the page and Vuetify's `background` and `surface` under menus, drawers and dialogs. A seasonal theme's tinted page comes out clean with no colors to rewrite. Together with `neutralTint: false`, nothing of the theme's hue is left outside the brand and status colors. A `backgroundTone` that is set still chooses the page (the cards come from the gray). Set it on the theme or inside `light`/`dark`.
+### Pure gray
+
+`neutralTint: 'gray'` leaves no hue outside the brand and status colors. It also turns gray, at the same lightness, every background the theme writes: `background`, `background2` and `background3`, and so the page and Vuetify's `background` and `surface` under menus, drawers and dialogs. A seasonal theme's tinted page comes out clean with no colors to rewrite. A `backgroundTone` that is set still chooses the page: `'theme'` keeps the page as written, with pure gray cards on it. Set it on the theme or inside `light`/`dark`.
 
 ```ts
-const NEUTRAL = { neutralTint: false, neutralBackgrounds: true }
 color: {
   themes: {
-    natal: { light: NEUTRAL },
-    carnaval: { light: NEUTRAL },
+    natal: { light: { neutralTint: 'gray' } },
+    carnaval: { light: { neutralTint: 'gray' } },
   },
 }
 ```
+
+> **Deprecated:** `neutralBackgrounds: true` with `neutralTint: false` is the older way to write `neutralTint: 'gray'`. It keeps working in 1.x, with a build warning that shows the replacement, and goes away in 2.0.
 
 <a id="borders"></a>
 
@@ -325,7 +334,7 @@ The tokens are generated at build time with [Adobe Leonardo](https://github.com/
 
 ## Built-in themes and `experimental`
 
-Venix, Neutral, the seasonal themes and the accessibility themes ship with `tokens: true`, **next to** the old model: `--jade-primary`, `--jade-background2`… keep the values they had (the light Venix red is the one change: `#d80000`, so the text on it is white). Their light variants (the accessibility themes aside) are bold, as any light variant is by default: the page keeps its `background`, cards, borders and text take the hue of the theme's `primary`, and elements with `data-jade-surface="bold"` are painted in it. The dark Venix keeps plain grays (`neutralTint: false`, `backgroundTone: 'neutral'`), with a `'faint'` side menu; the dark seasonal themes keep the hue of their own `background`. Set `surfaces: 'soft'` on a theme to give its light variant the subtle tint too, or `surfaces: 'bold'` to make the dark one bold. Neutral keeps plain grays in both modes (`neutralTint: false`), with a `'soft'` side menu. The accessibility themes have no bold areas, which would blur the difference between their status colors.
+Venix, Neutral, the seasonal themes and the accessibility themes ship with `tokens: true`, **next to** the old model: `--jade-primary`, `--jade-background2`… keep the values they had (the light Venix red is the one change: `#d80000`, so the text on it is white). Their light variants (the accessibility themes aside) are bold, as any light variant is by default: the page keeps its `background`, cards, borders and text take the hue of the theme's `primary`, and elements with `data-jade-surface="bold"` are painted in it. The dark Venix keeps plain grays (`neutralTint: false`, `backgroundTone: 'neutral'`), with a `'faint'` side menu; the dark seasonal themes keep the hue of their own `background`. Set `neutralTint: true` on a theme to give its light variant the subtle tint too (and no brand areas), or `surfaces: 'bold'` to make the dark one bold. Neutral keeps plain grays in both modes (`neutralTint: false`), with a `'soft'` side menu. The accessibility themes have no bold areas, which would blur the difference between their status colors.
 
 Two things are left as they were for projects that already exist:
 

@@ -57,7 +57,7 @@ describe('findThemeConfigIssues', () => {
     expect(messages).toHaveLength(3)
     expect(messages[0]).toContain('`color.themes.promo.surfaces` is `"bolder"`')
     expect(messages[0]).toContain('(`\'bold\'`)')
-    expect(messages[1]).toContain('`true`, `false`, `\'vivid\'`')
+    expect(messages[1]).toContain('(`true`, `false`, `\'vivid\'`, `\'gray\'`)')
     expect(messages[2]).toContain('`color.themes.promo.dark.neutralBackgrounds`')
   })
 
@@ -65,7 +65,7 @@ describe('findThemeConfigIssues', () => {
     expect(issues({
       full: {
         accessibility: true, prefersContrast: true, contrast: 'AAA', translations: { 'en-US': 'Full' }, icon: '🎨', tokens: { 'bg-subtle': 'neutral-3' },
-        neutralTint: 'vivid', surfaces: 'bold', borders: 'soft', menu: 'plain', backgroundTone: 'brand', neutralBackgrounds: true,
+        neutralTint: 'gray', surfaces: 'bold', borders: 'soft', menu: 'plain', backgroundTone: 'brand', neutralBackgrounds: true,
         light: { id: 'full', primary: '#ff0000', background: '#fff', background2: '#eee', background3: '#ddd', neutralTint: false, surfaces: 'soft', borders: 'default', menu: 'faint', backgroundTone: 'theme', neutralBackgrounds: false },
       },
       old: { dark: true, primary: '#ff0000', translations: { 'en-US': 'Old' } },

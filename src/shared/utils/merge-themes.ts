@@ -12,7 +12,7 @@ const META_PROPERTIES = ['seasonal', 'accessibility', 'prefersContrast', 'contra
  * Anything else is ignored, and reported at build time by `findThemeConfigIssues`.
  */
 const CHOICES = {
-  neutralTint: [true, false, 'vivid'],
+  neutralTint: [true, false, 'vivid', 'gray'],
   surfaces: ['bold'],
   borders: ['default', 'soft'],
   menu: ['plain', 'faint', 'soft', 'bold'],
@@ -62,25 +62,40 @@ function pickPalette(entry: Partial<ThemeEntry> | ThemeVariant): ThemePalette {
 }
 
 /**
+ * How the neutrals of a variant come out, its own choices winning over the
+ * theme's: the `neutralTint` its tokens take, if one is set, and whether the
+ * backgrounds it writes turn gray. `neutralTint: 'gray'` is both at once:
+ * `false`, over gray backgrounds. The deprecated names go through here too: a
+ * `surfaces` of `'soft'` or `'vivid'` wins over the `neutralTint` set, and
+ * `neutralBackgrounds` grays the backgrounds under any tint.
+ */
+function neutralsOf(entry: Partial<ThemeEntry>, variant?: ThemeVariant): { neutralTint?: boolean | 'vivid', grayBackgrounds: boolean } {
+  const choice = <Name extends 'neutralTint' | 'surfaces' | 'neutralBackgrounds'>(name: Name) => variant?.[name] ?? (entry as ThemeVariant)[name]
+  const tint = DEPRECATED_SURFACES.get(choice('surfaces')) ?? choice('neutralTint')
+  return {
+    neutralTint: tint === 'gray' ? false : isChoice('neutralTint', tint) ? tint : undefined,
+    grayBackgrounds: tint === 'gray' || choice('neutralBackgrounds') === true,
+  }
+}
+
+/**
  * `{ tokens: true }` for a theme that opted in, `{ tokens: false }` for one that
  * opted out on purpose (the `experimental` option leaves it alone). With them go
  * `neutralTint`, `surfaces`, `borders` and `menu`, the variant's winning over the theme's, also
  * without `tokens`, since `experimental` turns them on later. A variant that
- * sets none of these stays as it was. A deprecated `surfaces` (`'soft'`,
- * `'vivid'`) becomes the `neutralTint` it stands for, winning over the one set.
+ * sets none of these stays as it was.
  */
 function tokensFlag(entry: Partial<ThemeEntry>, variant?: ThemeVariant): { tokens?: boolean | Record<string, string>, neutralTint?: boolean | 'vivid', surfaces?: 'bold', borders?: ThemeBorders, menu?: ThemeMenu, contrast?: 'AAA' } {
   if (entry.tokens === false) return { tokens: false }
   const {
-    neutralTint = (entry as ThemeColors).neutralTint,
     surfaces = (entry as ThemeColors).surfaces,
     borders = (entry as ThemeColors).borders,
     menu = (entry as ThemeColors).menu,
   } = variant ?? {}
-  const tint = DEPRECATED_SURFACES.get(surfaces) ?? neutralTint
+  const { neutralTint } = neutralsOf(entry, variant)
   const choices = {
     ...((entry as ThemeColors).contrast === 'AAA' ? { contrast: 'AAA' as const } : {}),
-    ...(isChoice('neutralTint', tint) ? { neutralTint: tint } : {}),
+    ...(neutralTint !== undefined ? { neutralTint } : {}),
     ...(surfaces === 'bold' ? { surfaces } : {}),
     ...(isChoice('borders', borders) ? { borders } : {}),
     ...(isChoice('menu', menu) ? { menu } : {}),
@@ -92,12 +107,11 @@ function tokensFlag(entry: Partial<ThemeEntry>, variant?: ThemeVariant): { token
 
 /**
  * The variant's colors, its page in the `backgroundTone` it (or its theme) asks
- * for; with `neutralBackgrounds`, every background it writes in gray.
+ * for; with gray backgrounds (see `neutralsOf`), every one it writes in gray.
  */
 function tonedPalette(entry: Partial<ThemeEntry>, variant: Partial<ThemeEntry> | ThemeVariant, mode: ThemeMode): ThemePalette {
   const tone = (variant as ThemeVariant).backgroundTone ?? (entry as ThemeVariant).backgroundTone
-  const neutral = (variant as ThemeVariant).neutralBackgrounds ?? (entry as ThemeVariant).neutralBackgrounds
-  if (neutral === true) return plainBackgrounds(pickPalette(variant), tone, mode === 'dark')
+  if (neutralsOf(entry, variant as ThemeVariant).grayBackgrounds) return plainBackgrounds(pickPalette(variant), tone, mode === 'dark')
   return toneBackground(pickPalette(variant), tone, mode === 'dark')
 }
 
@@ -426,6 +440,43 @@ export function findDeprecatedSurfaces(overrides?: Record<string, Partial<ThemeE
       // Without its own `surfaces`, the variant would follow the theme's
       const bold = entry !== theme && theme.surfaces === 'bold' ? ' The theme\'s `surfaces: \'bold\'` then goes inside the other variant only.' : ''
       messages.push(`\`color.themes.${path}.surfaces: '${entry.surfaces}'\` is deprecated and goes away in 2.0. Use \`neutralTint: ${value}\`${replaced} instead.${bold}`)
+    }
+  }
+
+  return messages
+}
+
+/**
+ * The project's variants that get gray backgrounds from `neutralBackgrounds`,
+ * with what replaces it on each one: `neutralTint: 'gray'` where the neutrals
+ * have no tint, else the gray colors themselves. Logged once at build time by
+ * `module.ts`.
+ */
+export function findDeprecatedNeutralBackgrounds(
+  baseThemes: Record<string, ThemeEntry>,
+  overrides?: Record<string, Partial<ThemeEntry>>,
+): string[] {
+  const messages: string[] = []
+  const merged = mergeColorThemes(baseThemes, overrides)
+
+  for (const themeName of Object.keys(overrides ?? {})) {
+    const entry = merged[themeName]
+    if (!entry) continue
+    const variants = isThemeDefinition(entry)
+      ? THEME_MODES.flatMap(mode => entry[mode] ? [{ path: `${themeName}.${mode}`, variant: entry[mode], dark: mode === 'dark' }] : [])
+      : [{ path: themeName, variant: entry as ThemeVariant, dark: (entry as ThemeColors).dark !== false }]
+
+    for (const { path, variant, dark } of variants) {
+      if ((variant.neutralBackgrounds ?? (entry as ThemeVariant).neutralBackgrounds) !== true) continue
+      const palette = pickPalette(variant)
+      const gray = plainBackgrounds(palette, undefined, dark)
+      const changed = (['background', 'background2', 'background3'] as const).filter(name => gray[name] !== palette[name])
+      const instead = !changed.length
+        ? 'Remove it: the backgrounds there are gray already.'
+        : neutralsOf(entry, variant).neutralTint === false
+          ? 'Use `neutralTint: \'gray\'` there instead.'
+          : `Write the gray backgrounds there instead: ${changed.map(name => `\`${name}: '${gray[name]}'\``).join(', ')}.`
+      messages.push(`\`neutralBackgrounds\` on \`color.themes.${path}\` is deprecated and goes away in 2.0. ${instead}`)
     }
   }
 
