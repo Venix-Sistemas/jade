@@ -34,6 +34,8 @@ Every theme has a light and a dark palette, exposed as CSS variables (`--jade-pr
 | `lab`            | `boolean`                | `false`  | Experimental. A pencil in the switcher, where the visitor changes the style and colors of the theme — see [Theme lab](theme-lab.md) |
 | `fixed`          | `object`                 | `{}`     | Experimental. Colors that mean something by themselves and stay the same on every theme (a rarity, an element), each with tokens for text, backgrounds and outlines — see [Fixed colors](#fixed-colors) |
 
+A name in `venixJade`, `color` or a theme that doesn't exist, or a value it doesn't take, is ignored with a `[jade]` warning at build time, which names the closest one (`primry` → `primary`).
+
 ## Themes
 
 Each theme has a `light` and a `dark` variant, plus a name (`translations`) and an `icon` shared by both. The module ships with **Venix** (`venix`), **Neutral** (`neutral`: black, white and grays, with color only on the error, warning, success and info roles), the [seasonal themes](seasonal-themes.md) and the [accessibility themes](accessibility-themes.md), all in both modes. To start new visitors on Neutral, set `color.defaultColor: 'neutral'`. `color.themes` extends that set:

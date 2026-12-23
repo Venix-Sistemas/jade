@@ -12,6 +12,11 @@ export const TEXT_MIN: Record<ContrastLevel, number> = { AA: 4.5, AAA: 7 }
 /** What an outline that identifies a control needs, at both levels (WCAG 1.4.11). */
 export const OUTLINE_MIN = 3
 
+/** `color.contrast` as the module uses it: `'AA'` for anything that isn't a level or `false`. */
+export function resolveContrast(option: unknown): ContrastLevel | false {
+  return option === 'AAA' || option === false ? option : 'AA'
+}
+
 /** Parses `#RGB` or `#RRGGBB` into 0–255 channels. Throws on anything else. */
 function parseHex(hex: string): [number, number, number] {
   const match = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(hex.trim())

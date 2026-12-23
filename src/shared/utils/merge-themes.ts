@@ -3,8 +3,26 @@ import type { ThemeMenu, ThemeBorders, ThemeSurfaces, ThemeColors, ThemeDefiniti
 import { COLOR_PROPERTIES, THEME_MODES } from '../constants'
 import { tokensEnabled } from '../token-names'
 import { plainBackgrounds, toneBackground } from './background-tone'
+import { didYouMean } from './options'
 
 const META_PROPERTIES = ['seasonal', 'accessibility', 'prefersContrast', 'contrast', 'dateRange', 'localeDateRanges', 'translations', 'icon', 'tokens', 'neutralTint', 'surfaces', 'borders', 'menu', 'backgroundTone', 'neutralBackgrounds'] as const
+
+/**
+ * The options of a theme that take one of a few values, and those values.
+ * Anything else is ignored, and reported at build time by `findThemeConfigIssues`.
+ */
+const CHOICES = {
+  neutralTint: [true, false, 'vivid'],
+  surfaces: ['soft', 'vivid', 'bold'],
+  borders: ['default', 'soft'],
+  menu: ['plain', 'faint', 'soft', 'bold'],
+  backgroundTone: ['theme', 'neutral', 'brand'],
+  neutralBackgrounds: [true, false],
+} as const satisfies { [Name in keyof ThemeVariant]?: ReadonlyArray<ThemeVariant[Name]> }
+
+type Choice = keyof typeof CHOICES
+
+const isChoice = (name: Choice, value: unknown): boolean => (CHOICES[name] as readonly unknown[]).includes(value)
 
 /** Grouped format: at least one `light`/`dark` variant object. */
 export function isThemeDefinition(entry: Partial<ThemeEntry> | undefined): entry is ThemeDefinition {
@@ -57,10 +75,10 @@ function tokensFlag(entry: Partial<ThemeEntry>, variant?: ThemeVariant): { token
   } = variant ?? {}
   const choices = {
     ...((entry as ThemeColors).contrast === 'AAA' ? { contrast: 'AAA' as const } : {}),
-    ...(typeof neutralTint === 'boolean' || neutralTint === 'vivid' ? { neutralTint } : {}),
-    ...(surfaces === 'soft' || surfaces === 'vivid' || surfaces === 'bold' ? { surfaces } : {}),
-    ...(borders === 'soft' || borders === 'default' ? { borders } : {}),
-    ...(menu === 'plain' || menu === 'faint' || menu === 'soft' || menu === 'bold' ? { menu } : {}),
+    ...(isChoice('neutralTint', neutralTint) ? { neutralTint } : {}),
+    ...(isChoice('surfaces', surfaces) ? { surfaces } : {}),
+    ...(isChoice('borders', borders) ? { borders } : {}),
+    ...(isChoice('menu', menu) ? { menu } : {}),
   }
   if (!tokensEnabled(entry)) return choices
   const tokens = typeof entry.tokens === 'object' ? { ...entry.tokens } : true as const
@@ -253,8 +271,34 @@ function isValidDateBound(value: unknown): boolean {
 }
 
 /**
+ * The keys of a theme, or of one of its variants, that nothing reads (a typo,
+ * or one written at the wrong level), and the choices with a value that
+ * doesn't exist.
+ */
+function findIgnoredKeys(path: string, entry: object, level: 'theme' | 'variant' | 'flat'): string[] {
+  const themeProperties: readonly string[] = [...META_PROPERTIES, 'light', 'dark']
+  const variantProperties: readonly string[] = [...COLOR_PROPERTIES, 'id', ...Object.keys(CHOICES)]
+  const known = level === 'variant'
+    ? variantProperties
+    : level === 'flat' ? [...themeProperties, ...COLOR_PROPERTIES] : themeProperties
+
+  return Object.entries(entry).flatMap(([key, value]) => {
+    const name = `\`color.themes.${path}.${key}\``
+    if (!known.includes(key)) {
+      if (level === 'theme' && variantProperties.includes(key)) return [`${name} is ignored there: it goes inside \`light\` or \`dark\`.`]
+      if (level === 'variant' && themeProperties.includes(key)) return [`${name} is ignored there: it goes on the theme, next to \`light\` and \`dark\`.`]
+      return [`${name} is not a theme option or color, so it is ignored.${didYouMean(key, known)}`]
+    }
+    if (!(key in CHOICES) || value === undefined || isChoice(key as Choice, value)) return []
+    const choices = CHOICES[key as Choice].map(choice => `\`${typeof choice === 'string' ? `'${choice}'` : choice}\``).join(', ')
+    return [`${name} is \`${JSON.stringify(value)}\`, which is not one of its values (${choices}), so it is ignored.`]
+  })
+}
+
+/**
  * Values in the project's `color.themes` that the module would otherwise
- * drop or never use, without a word: a color that isn't a hex (the CSS, the
+ * drop or never use, without a word: a name or a choice that doesn't exist
+ * (see `findIgnoredKeys`), a color that isn't a hex (the CSS, the
  * tokens and Vuetify only take `#RGB`/`#RRGGBB`), a seasonal theme whose
  * `dateRange` is missing or malformed (it would never turn on), and two
  * variants that share an id (the last one overwrites the other). Only the
@@ -268,6 +312,16 @@ export function findThemeConfigIssues(
   const messages: string[] = []
   const projectThemes = new Set(Object.keys(overrides ?? {}))
   const ownersById = new Map<string, Array<{ themeName: string, path: string }>>()
+
+  // As the project wrote them: merging already leaves out what isn't known
+  for (const [themeName, override] of Object.entries(overrides ?? {})) {
+    messages.push(...findIgnoredKeys(themeName, override, isLegacyThemeEntry(override) ? 'flat' : 'theme'))
+    if (!isThemeDefinition(override)) continue
+    for (const mode of THEME_MODES) {
+      const variant = override[mode]
+      if (typeof variant === 'object') messages.push(...findIgnoredKeys(`${themeName}.${mode}`, variant, 'variant'))
+    }
+  }
 
   for (const [themeName, entry] of Object.entries(mergeColorThemes(baseThemes, overrides))) {
     // Every concrete variant of the entry: its path in `color.themes`, id and colors

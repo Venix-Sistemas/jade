@@ -4,6 +4,7 @@
 import { COLOR_PROPERTIES } from '../constants'
 import { LAYER_TOKENS, TOKEN_NAMES, TOKEN_ROLES, parseFixedToken } from '../token-names'
 import type { TokenRole } from '../token-names'
+import { closestOf } from '../utils/closest'
 
 export type Severity = 'error' | 'warning'
 
@@ -321,27 +322,6 @@ function closestName(name: string, stack: Stack): string {
 /** The closest known name, for a variable that doesn't exist. */
 function closest(name: string): string {
   return closestOf(name, [...KNOWN])
-}
-
-/** The closest of `candidates` to `name`. */
-function closestOf(name: string, candidates: string[]): string {
-  const distance = (a: string, b: string) => {
-    const row = Array.from({ length: b.length + 1 }, (_, i) => i)
-    for (let i = 1; i <= a.length; i++) {
-      let last = row[0]!
-      row[0] = i
-      for (let j = 1; j <= b.length; j++) {
-        const keep = row[j]!
-        row[j] = Math.min(row[j]! + 1, row[j - 1]! + 1, last + (a[i - 1] === b[j - 1] ? 0 : 1))
-        last = keep
-      }
-    }
-    return row[b.length]!
-  }
-  // The same words in another order (`primary-text` for `text-primary`) count as closest
-  const words = (value: string) => value.split('-').sort().join('-')
-  return candidates.find(known => words(known) === words(name))
-    ?? candidates.reduce((best, known) => distance(name, known) < distance(name, best) ? known : best)
 }
 
 export function auditCode(sources: SourceFile[], stack: Stack = {}): CodeFinding[] {

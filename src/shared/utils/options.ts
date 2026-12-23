@@ -1,3 +1,5 @@
+import { likelyTypoOf } from './closest'
+
 /**
  * Resolves a module option in `boolean | Partial<Config>` form against a base
  * config. `false` disables the feature, an object enables it and merges in
@@ -22,4 +24,18 @@ export function resolveFeatureOption<T extends { enabled: boolean }>(
   }
 
   return base
+}
+
+/** " Did you mean `x`?", or nothing when no known name is near. */
+export function didYouMean(name: string, known: readonly string[]): string {
+  const closest = likelyTypoOf(name, known)
+  return closest ? ` Did you mean \`${closest}\`?` : ''
+}
+
+/** One message per key of an options object that the module doesn't have, and so ignores. */
+export function findUnknownKeys(path: string, option: unknown, known: readonly string[]): string[] {
+  if (typeof option !== 'object' || option === null) return []
+  return Object.keys(option)
+    .filter(key => !known.includes(key))
+    .map(key => `\`${path}.${key}\` is not an option, so it is ignored.${didYouMean(key, known)}`)
 }

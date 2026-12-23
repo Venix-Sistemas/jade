@@ -3,19 +3,18 @@ import { defineNuxtModule, createResolver, addImports, useLogger } from '@nuxt/k
 import type { NuxtModule } from '@nuxt/schema'
 import { loadTheme } from './shared/utils/load'
 import type { TypographyConfig, ScrollbarConfig, CursorConfig, ColorOptions, TranslationConfig, VuetifyOptions, IconOptions, ExperimentalConfig, VenixRuntimeConfig } from './shared/types'
-import { COLOR_PROPERTIES, DEFAULT_LOCALE, DEFAULT_LOCALE_COOKIE_NAME, DEFAULT_THEME } from './shared/constants'
+import { DEFAULT_LOCALE, DEFAULT_LOCALE_COOKIE_NAME, DEFAULT_THEME } from './shared/constants'
 import { resolveThemeColorName } from './shared/utils/theme-color'
-import { DEFAULT_TRANSITION_MAX_NODES, resolveTransitionMaxNodes, resolveTransitionMode } from './shared/utils/theme-transition'
+import { resolveTransitionMaxNodes, resolveTransitionMode } from './shared/utils/theme-transition'
 import { withAppBaseURL } from './shared/utils/base-url'
-import { resolveFeatureOption } from './shared/utils/options'
-import { findDeprecatedThemeEntries, findThemeConfigIssues, overridesBrandColors } from './shared/utils/merge-themes'
-import { buildResolvedTheme, findInvalidDefaultColor, getBaseThemeEntries } from './shared/utils/theme-config'
-import { collectTokens, findTokenContrastIssues, findTokenOverrideIssues } from './shared/css/tokens'
+import { resolveContrast } from './shared/utils/contrast'
+import { findUnknownKeys, resolveFeatureOption } from './shared/utils/options'
+import { collectTokens } from './shared/css/tokens'
 import { collectFixedTokens } from './shared/css/fixed'
-import { normalizeFixedColors } from './shared/utils/fixed-colors'
 import { registerAudit } from './setup/register-audit'
 import type { AuditOptions } from './setup/register-audit'
 import { openColorCache } from './setup/color-cache'
+import { defaultColorOptions, findColorOptionIssues } from './setup/color-options'
 import { customizeTheme } from './setup/customize-theme'
 import { registerPublicAssets } from './setup/register-assets'
 import { registerThemeComponents } from './setup/register-components'
@@ -160,72 +159,14 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     const colorCache = openColorCache(nuxt.options.rootDir)
 
     // 4. Resolve color and translation options
-    const colorOptions = resolveFeatureOption<ColorOptions>(options.color, {
-      enabled: theme.colors?.enabled !== false,
-      apply: true,
-      defaultColor: theme.colors?.defaultColor || DEFAULT_THEME,
-      themes: {},
-      iconFormat: 'svg',
-      requireConsent: true,
-      seasonal: true,
-      accessibility: true,
-      allowVenixOverride: false,
-      contrast: 'AA',
-      themeColorMeta: false,
-      highContrast: false,
-      lab: false,
-      runtimeTokens: 'auto',
-      splitStyles: true,
-      transition: 'auto',
-      transitionMaxNodes: DEFAULT_TRANSITION_MAX_NODES,
-      fixed: {},
-    })
+    const colorOptions = resolveFeatureOption<ColorOptions>(options.color, defaultColorOptions(theme))
+    const issues = [
+      ...findUnknownKeys('venixJade', options, Object.keys(DEFAULT_OPTIONS)),
+      ...findColorOptionIssues(options.color, colorOptions, theme),
+    ]
+    for (const message of issues) useLogger('jade').warn(message)
+    colorOptions.contrast = resolveContrast(colorOptions.contrast)
     const themeColorMeta = resolveThemeColorName(colorOptions.themeColorMeta)
-    if (colorOptions.themeColorMeta && !themeColorMeta) {
-      useLogger('jade').warn(`\`color.themeColorMeta\` is \`${String(colorOptions.themeColorMeta)}\`, which is not a theme color (${COLOR_PROPERTIES.join(', ')}): \`theme-color\` is left alone.`)
-    }
-    if (resolveTransitionMode(colorOptions.transition) !== colorOptions.transition) {
-      useLogger('jade').warn(`\`color.transition\` is \`${String(colorOptions.transition)}\`, which is not \`true\`, \`false\` or \`'auto'\`: using \`'auto'\`.`)
-    }
-    if (resolveTransitionMaxNodes(colorOptions.transitionMaxNodes) !== colorOptions.transitionMaxNodes) {
-      useLogger('jade').warn(`\`color.transitionMaxNodes\` is \`${String(colorOptions.transitionMaxNodes)}\`, which is not a positive whole number: using ${DEFAULT_TRANSITION_MAX_NODES}.`)
-    }
-    for (const message of findDeprecatedThemeEntries(getBaseThemeEntries(), colorOptions.themes)) {
-      useLogger('jade').warn(message)
-    }
-    if (colorOptions.enabled) {
-      for (const message of findThemeConfigIssues(getBaseThemeEntries(), colorOptions.themes)) {
-        useLogger('jade').warn(message)
-      }
-      for (const message of normalizeFixedColors(colorOptions.fixed).issues) {
-        useLogger('jade').warn(`${message} It was left out of \`color.fixed\`.`)
-      }
-    }
-    if (colorOptions.enabled && !colorOptions.allowVenixOverride && overridesBrandColors(getBaseThemeEntries(), colorOptions.themes)) {
-      useLogger('jade').warn('`color.themes` changes the colors of `venix`, the Venix Sistemas brand theme. For another identity, add a theme of your own (e.g. `color.themes.myBrand`) and set `color.defaultColor` to its name; Venix stays in the switcher next to it. Set `color.allowVenixOverride: true` if changing Venix is intended.')
-    }
-    if (colorOptions.enabled) {
-      const resolvedColors = buildResolvedTheme({
-        defaultTheme: colorOptions.defaultColor,
-        colorThemes: colorOptions.themes,
-        seasonal: colorOptions.seasonal,
-        accessibility: colorOptions.accessibility,
-      }).colors
-      const defaultColorMessage = findInvalidDefaultColor(resolvedColors)
-      if (defaultColorMessage) useLogger('jade').warn(defaultColorMessage)
-      for (const message of findTokenOverrideIssues(theme.colors.themes)) {
-        useLogger('jade').warn(message)
-      }
-      if (colorOptions.contrast) {
-        // The module's own default tokens (built-in themes) are not the
-        // project's to fix, so they stay out of this check: at `'AAA'` a
-        // seed can't reach 7:1 and the warning would have no cure.
-        const projectThemes = Object.fromEntries(Object.entries(theme.colors.themes).filter(([id]) => !theme.colors.defaultTokens?.includes(id)))
-        for (const message of findTokenContrastIssues(projectThemes, colorOptions.contrast)) {
-          useLogger('jade').warn(message)
-        }
-      }
-    }
     if (typeof options.cursor === 'object' && options.cursor?.cursors) {
       useLogger('jade').warn('`cursor.cursors` is deprecated and stops working in 2.0. Use `cursor.defaultCursors` instead.')
     }

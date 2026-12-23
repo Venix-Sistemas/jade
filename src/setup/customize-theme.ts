@@ -1,6 +1,7 @@
 // src/setup/customize-theme.ts
 import type { ThemeConfig } from '../shared/types'
 import type { ModuleOptions } from '../module'
+import { resolveContrast } from '../shared/utils/contrast'
 import { resolveFeatureOption } from '../shared/utils/options'
 import { buildResolvedTheme, getBaseThemeEntries } from '../shared/utils/theme-config'
 import { tokensEnabled } from '../shared/token-names'
@@ -49,11 +50,11 @@ export function customizeTheme(baseTheme: ThemeConfig, options: ModuleOptions): 
       accessibility: colorOption.accessibility,
     })
     customized.colors = { ...resolved.colors, enabled: customized.colors.enabled }
-    if (colorOption.contrast !== undefined) customized.colors.contrast = colorOption.contrast
+    if (colorOption.contrast !== undefined) customized.colors.contrast = resolveContrast(colorOption.contrast)
     if (colorOption.highContrast !== undefined) customized.colors.highContrast = colorOption.highContrast
     if (colorOption.lab !== undefined) customized.colors.lab = colorOption.lab
     if (colorOption.transition !== undefined) customized.colors.transition = colorOption.transition
-    // Checked again in module.ts, which warns about what was left out
+    // Checked again in color-options.ts, which warns about what was left out
     const fixed = normalizeFixedColors(colorOption.fixed).colors
     if (Object.keys(fixed).length) customized.colors.fixed = fixed
   }

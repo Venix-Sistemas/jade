@@ -33,6 +33,45 @@ describe('findThemeConfigIssues', () => {
     expect(issues({ venix: { dark: { primary: 'tomato' } } })[0]).toContain('`color.themes.venix.dark.primary`')
   })
 
+  it('warns about a name that does not exist, with the closest one', () => {
+    const messages = issues({ promo: { surface: 'bold', light: { primry: '#ff0000', zzzzzz: 1 } } as never })
+
+    expect(messages).toHaveLength(3)
+    expect(messages[0]).toContain('`color.themes.promo.surface` is not a theme option')
+    expect(messages[0]).toContain('Did you mean `surfaces`?')
+    expect(messages[1]).toContain('Did you mean `primary`?')
+    expect(messages[2]).not.toContain('Did you mean')
+  })
+
+  it('warns about a name at the wrong level, which nothing reads', () => {
+    const messages = issues({ promo: { primary: '#ff0000', light: { primary: '#ff0000', tokens: true } } as never })
+
+    expect(messages).toHaveLength(2)
+    expect(messages[0]).toContain('`color.themes.promo.primary` is ignored there: it goes inside `light` or `dark`')
+    expect(messages[1]).toContain('`color.themes.promo.light.tokens` is ignored there: it goes on the theme')
+  })
+
+  it('warns about a choice with a value that does not exist', () => {
+    const messages = issues({ promo: { surfaces: 'bolder', light: { neutralTint: 'strong', menu: 'faint' }, dark: { neutralBackgrounds: 'yes' } } as never })
+
+    expect(messages).toHaveLength(3)
+    expect(messages[0]).toContain('`color.themes.promo.surfaces` is `"bolder"`')
+    expect(messages[0]).toContain('`\'soft\'`, `\'vivid\'`, `\'bold\'`')
+    expect(messages[1]).toContain('`true`, `false`, `\'vivid\'`')
+    expect(messages[2]).toContain('`color.themes.promo.dark.neutralBackgrounds`')
+  })
+
+  it('accepts every documented option, in both formats', () => {
+    expect(issues({
+      full: {
+        accessibility: true, prefersContrast: true, contrast: 'AAA', translations: { 'en-US': 'Full' }, icon: '🎨', tokens: { 'bg-subtle': 'neutral-3' },
+        neutralTint: 'vivid', surfaces: 'bold', borders: 'soft', menu: 'plain', backgroundTone: 'brand', neutralBackgrounds: true,
+        light: { id: 'full', primary: '#ff0000', background: '#fff', background2: '#eee', background3: '#ddd', neutralTint: false, surfaces: 'soft', borders: 'default', menu: 'faint', backgroundTone: 'theme', neutralBackgrounds: false },
+      },
+      old: { dark: true, primary: '#ff0000', translations: { 'en-US': 'Old' } },
+    })).toEqual([])
+  })
+
   it('warns about a seasonal theme without a dateRange', () => {
     const messages = issues({ promo: { seasonal: true, light: { primary: '#ff0000' } } })
 

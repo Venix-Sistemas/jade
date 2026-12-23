@@ -116,7 +116,8 @@ export interface ThemeMeta {
    * (`bg-subtle`, `bg-muted`) come out tinted, borders colored, text a deep
    * tone of the hue. For a light theme on a white page that still reads as
    * colorful. Contrast is the same as the default. Default: `true` on a dark
-   * variant; a light one that doesn't set it gets `surfaces: 'bold'`.
+   * variant; a light one that doesn't set it gets `surfaces: 'bold'`, whose
+   * neutrals are the `'vivid'` ones.
    */
   neutralTint?: boolean | 'vivid'
   /**
