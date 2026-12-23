@@ -5,7 +5,7 @@ import { contrastRatio } from '../../src/shared/utils/contrast'
 import { normalizeColorThemes } from '../../src/shared/utils/merge-themes'
 import type { ThemeColors } from '../../src/shared/types'
 
-const DARK: ThemeColors = { dark: true, tokens: true, surfaces: 'vivid', primary: '#4FC3D9', secondary: '#7FD8C9', background: '#08141A' }
+const DARK: ThemeColors = { dark: true, tokens: true, neutralTint: 'vivid', primary: '#4FC3D9', secondary: '#7FD8C9', background: '#08141A' }
 const LIGHT: ThemeColors = { dark: false, tokens: true, surfaces: 'bold', primary: '#0B6E8A', secondary: '#0A6462', background: '#F4FAFC' }
 const VARIANTS = [
   ['escuro', DARK],

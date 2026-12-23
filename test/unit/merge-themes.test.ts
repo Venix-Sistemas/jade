@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { mergeColorThemes, normalizeColorThemes, findDeprecatedThemeEntries, overridesBrandColors } from '../../src/shared/utils/merge-themes'
+import { mergeColorThemes, normalizeColorThemes, findDeprecatedSurfaces, findDeprecatedThemeEntries, overridesBrandColors } from '../../src/shared/utils/merge-themes'
 import { buildResolvedTheme, findInvalidDefaultColor, getBaseThemeEntries } from '../../src/shared/utils/theme-config'
 import type { VenixRuntimeThemeConfig } from '../../src/shared/utils/theme-config'
 import { customizeTheme } from '../../src/setup/customize-theme'
@@ -111,6 +111,25 @@ describe('findDeprecatedThemeEntries', () => {
     expect(messages).toHaveLength(2)
     expect(messages[0]).toContain('venix: { dark:')
     expect(messages[1]).toContain('`color.themes.brand`')
+  })
+})
+
+describe('findDeprecatedSurfaces', () => {
+  it('names the `neutralTint` that replaces each deprecated value, on the theme and on a variant', () => {
+    const messages = findDeprecatedSurfaces({
+      a: { surfaces: 'soft', neutralTint: false, light: {} },
+      b: { surfaces: 'bold', light: { surfaces: 'vivid' }, dark: {} },
+    })
+
+    expect(messages).toHaveLength(2)
+    expect(messages[0]).toBe('`color.themes.a.surfaces: \'soft\'` is deprecated and goes away in 2.0. Use `neutralTint: true`, in place of the `neutralTint` next to it, instead.')
+    expect(messages[1]).toContain('`color.themes.b.light.surfaces: \'vivid\'`')
+    expect(messages[1]).toContain('`neutralTint: \'vivid\'` instead. The theme\'s `surfaces: \'bold\'` then goes inside the other variant only.')
+  })
+
+  it('leaves the options that only share a name alone', () => {
+    expect(findDeprecatedSurfaces(undefined)).toEqual([])
+    expect(findDeprecatedSurfaces({ a: { surfaces: 'bold', neutralTint: 'vivid', borders: 'soft', light: { menu: 'soft' } } })).toEqual([])
   })
 })
 
@@ -312,8 +331,8 @@ describe('neutralTint (experimental)', () => {
 
   it('deve deixar a variante ganhar do tema em `neutralTint` e `surfaces`', () => {
     const { themes } = normalizeColorThemes({ t: { tokens: true, surfaces: 'vivid', light, dark: { ...dark, neutralTint: false, surfaces: 'bold' } } })
-    expect(themes['t-light']).toMatchObject({ surfaces: 'vivid' })
-    expect(themes['t-light']).not.toHaveProperty('neutralTint')
+    expect(themes['t-light']).toMatchObject({ neutralTint: 'vivid' })
+    expect(themes['t-light']).not.toHaveProperty('surfaces')
     expect(themes['t-dark']).toMatchObject({ neutralTint: false, surfaces: 'bold' })
   })
 

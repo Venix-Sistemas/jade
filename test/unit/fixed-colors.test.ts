@@ -164,7 +164,7 @@ describe('color.fixed: o CSS', () => {
   })
 
   it('com highContrast, os valores AAA que mudam, em prefers-contrast: more', () => {
-    const { css } = generateFixedCss('light', { ...LIGHT, surfaces: 'soft' }, FIXED, 'AA', true)
+    const { css } = generateFixedCss('light', { ...LIGHT, neutralTint: true }, FIXED, 'AA', true)
     expect(css).toContain('@media (prefers-contrast: more) {\n  :root[data-jade-theme=\'light\'] {\n    --jade-text-fixed-rarity-')
   })
 

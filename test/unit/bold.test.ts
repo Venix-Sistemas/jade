@@ -20,7 +20,7 @@ const tokensOf = (colors: ThemeColors, level: 'AA' | 'AAA' = 'AA') => Object.fro
 
 describe('generateBoldSurface', () => {
   it('não deve gerar sem `surfaces: "bold"`, sem tokens ou sem seed', () => {
-    expect(generateBoldSurface({ ...GREEN, surfaces: 'vivid' })).toBeNull()
+    expect(generateBoldSurface({ ...GREEN, surfaces: undefined, neutralTint: 'vivid' })).toBeNull()
     expect(generateBoldSurface({ ...GREEN_DARK, surfaces: undefined })).toBeNull()
     expect(generateBoldSurface({ ...GREEN, tokens: false })).toBeNull()
     expect(generateBoldSurface({ dark: false, tokens: true, surfaces: 'bold', background: '#FFFFFF' })).toBeNull()
@@ -119,11 +119,16 @@ describe('generateBoldSurface', () => {
 describe('surfaces e neutralTint', () => {
   const page = (colors: ThemeColors) => Object.fromEntries(generateTokens(colors))
 
-  it('deve tratar `surfaces: "vivid"` e `"bold"` como o neutro vivid, e `"soft"` como o tom padrão', () => {
-    const vivid = page({ ...GREEN, surfaces: undefined, neutralTint: 'vivid' })
-    expect(page({ ...GREEN, surfaces: 'vivid' })).toEqual(vivid)
-    expect(page(GREEN)).toEqual(vivid)
-    expect(page({ ...GREEN, surfaces: 'soft', neutralTint: false })).toEqual(page({ ...GREEN, surfaces: undefined, neutralTint: true }))
+  it('deve usar o neutro vivid com `surfaces: "bold"` sem `neutralTint`', () => {
+    expect(page(GREEN)).toEqual(page({ ...GREEN, surfaces: undefined, neutralTint: 'vivid' }))
+  })
+
+  it.each([['soft', true], ['vivid', 'vivid']] as const)('deve trocar o nome antigo `surfaces: "%s"` por `neutralTint: %s`, que ganha do definido', (surfaces, neutralTint) => {
+    const light = { primary: '#2D900C', background: '#FFFFFF' }
+    const dark = { primary: '#4CAF50', background: '#121212' }
+    const resolve = (options: object) => normalizeColorThemes({ t: { tokens: true, ...options, light, dark } }).themes
+    expect(resolve({ surfaces })).toEqual(resolve({ neutralTint }))
+    expect(resolve({ surfaces, neutralTint: false })).toEqual(resolve({ neutralTint }))
   })
 
   it.each([false, true, 'vivid'] as const)('com `surfaces: "bold"`, deve deixar a página no `neutralTint: %s` definido', (neutralTint) => {
@@ -138,7 +143,7 @@ describe('surfaces e neutralTint', () => {
     expect(themes['t-dark']).toMatchObject({ tokens: true, surfaces: 'bold' })
     expect(normalizeColorThemes({ t: { tokens: true, light } }).themes['t-light']).not.toHaveProperty('surfaces')
     // sem tokens também: o `experimental` pode ligá-los depois
-    expect(normalizeColorThemes({ t: { surfaces: 'soft', light } }).themes['t-light']).toMatchObject({ surfaces: 'soft' })
+    expect(normalizeColorThemes({ t: { surfaces: 'bold', light } }).themes['t-light']).toMatchObject({ surfaces: 'bold' })
   })
 })
 
@@ -158,7 +163,7 @@ describe('generateBoldCss', () => {
   })
 
   it('não deve escrever nada sem bold', () => {
-    expect(generateThemeVars('x', { ...GREEN, surfaces: 'vivid' })).not.toContain('data-jade-surface=\'bold\'')
+    expect(generateThemeVars('x', { ...GREEN, surfaces: undefined, neutralTint: 'vivid' })).not.toContain('data-jade-surface=\'bold\'')
     expect(generateBoldCss('x', { ...GREEN_DARK, surfaces: undefined })).toBe('')
   })
 
@@ -174,8 +179,8 @@ describe('generateBoldCss', () => {
 })
 
 describe('barra de rolagem no painel', () => {
-  const theme = (surfaces: ThemeColors['surfaces'], colors: Record<string, string> = {}) => ({
-    colors: { themes: { verde: { ...GREEN, surfaces } } },
+  const theme = (options: Partial<ThemeColors>, colors: Record<string, string> = {}) => ({
+    colors: { themes: { verde: { ...GREEN, ...options } } },
     customScrollbar: { enabled: true, colors },
   }) as unknown as ThemeConfig
 
@@ -185,7 +190,7 @@ describe('barra de rolagem no painel', () => {
   })
 
   it('deve ler as variáveis do painel com a cor do tema como reserva, quando há um tema bold', () => {
-    const css = generateCustomScrollbarCSS(theme('bold'))
+    const css = generateCustomScrollbarCSS(theme({ surfaces: 'bold' }))
     expect(css).toContain('var(--jade-scrollbar-thumb, var(--jade-primary))')
     expect(css).toContain('var(--jade-scrollbar-thumb-hover, var(--jade-secondary))')
     expect(css).toContain('var(--jade-scrollbar-track, var(--jade-background2, var(--jade-bg-subtle)))')
@@ -193,13 +198,13 @@ describe('barra de rolagem no painel', () => {
   })
 
   it('não deve mudar o CSS da barra sem tema bold', () => {
-    const css = generateCustomScrollbarCSS(theme('vivid'))
+    const css = generateCustomScrollbarCSS(theme({ surfaces: undefined, neutralTint: 'vivid' }))
     expect(css).not.toContain('--jade-scrollbar-')
     expect(css).not.toContain('data-jade-surface')
   })
 
   it('deve manter uma cor literal escolhida pelo projeto também dentro do painel', () => {
-    const css = generateCustomScrollbarCSS(theme('bold', { thumb: '#123456' }))
+    const css = generateCustomScrollbarCSS(theme({ surfaces: 'bold' }, { thumb: '#123456' }))
     expect(css).toContain('background: #123456;')
     expect(css).not.toContain('--jade-scrollbar-thumb,')
   })
@@ -228,7 +233,7 @@ describe('Vuetify com bold', () => {
   })
 
   it('não deve registrar `-bold` para temas sem bold', () => {
-    const themes = buildVuetifyThemes(config({ verde: { ...GREEN, surfaces: 'vivid' } }))
+    const themes = buildVuetifyThemes(config({ verde: { ...GREEN, surfaces: undefined, neutralTint: 'vivid' } }))
     expect(Object.keys(themes)).toEqual(['verde'])
   })
 })

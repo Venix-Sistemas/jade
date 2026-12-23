@@ -147,9 +147,9 @@ export function parseStepRef(ref: unknown): { scale: string, step: number } | nu
  * that doesn't choose its neutrals with `neutralTint` either. A dark variant
  * has none by default.
  */
-export function surfacesOf(entry: { dark?: boolean, neutralTint?: boolean | 'vivid', surfaces?: 'soft' | 'vivid' | 'bold' }): 'soft' | 'vivid' | 'bold' | undefined {
-  if (entry.surfaces) return entry.surfaces
-  return entry.dark === false && entry.neutralTint === undefined ? 'bold' : undefined
+export function surfacesOf(entry: { dark?: boolean, neutralTint?: boolean | 'vivid', surfaces?: string }): 'bold' | undefined {
+  const byDefault = entry.dark === false && entry.neutralTint === undefined
+  return entry.surfaces === 'bold' || byDefault ? 'bold' : undefined
 }
 
 /** The contrast level of a variant's tokens: its own `contrast: 'AAA'`, else the project's. */
@@ -160,14 +160,9 @@ export function levelOf<Level extends 'AA' | 'AAA'>(colors: { contrast?: 'AAA' }
 /**
  * How the neutral tokens are tinted: `true` leans slightly toward the primary's
  * hue, `false` is plain gray, `'vivid'` takes the hue at a clearly visible
- * strength. `surfaces` `'soft'` and `'vivid'` say it themselves; with `'bold'`
- * it is the `neutralTint` set, else `'vivid'`; without `surfaces`, the
- * `neutralTint`, else `true`.
+ * strength. A variant that doesn't set it gets `'vivid'` when it is bold (see
+ * `surfacesOf`), else `true`.
  */
 export function neutralTintOf(entry: Parameters<typeof surfacesOf>[0]): boolean | 'vivid' {
-  const surfaces = surfacesOf(entry)
-  if (surfaces === 'bold') return entry.neutralTint ?? 'vivid'
-  if (surfaces === 'vivid') return 'vivid'
-  if (surfaces === 'soft') return true
-  return entry.neutralTint ?? true
+  return entry.neutralTint ?? (surfacesOf(entry) === 'bold' ? 'vivid' : true)
 }

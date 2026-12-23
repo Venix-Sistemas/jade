@@ -121,26 +121,20 @@ export interface ThemeMeta {
    */
   neutralTint?: boolean | 'vivid'
   /**
-   * Only with `tokens`. How much of the page the theme's own color takes, a
-   * preference of the design rather than of the visitor:
+   * Only with `tokens`. `'bold'` (default of a light variant that sets no
+   * `neutralTint`) adds a **scope** for areas painted in the brand color (a
+   * side menu, a header, some cards). Inside an element with
+   * `data-jade-surface="bold"` the neutral and role tokens (`--jade-bg`,
+   * `--jade-text`, `--jade-fill-primary`…) are redefined on a deep tone of
+   * `primary`, so what you put in it adapts by itself. Nested panels get
+   * darker, text is white (or black over a light seed), contrast is the
+   * same as everywhere else. With Vuetify, each such variant also
+   * registers a `<variant>-bold` theme for `<v-navigation-drawer theme>`,
+   * `<v-card theme>`… The page itself is not painted: you choose where. Its
+   * neutrals are the `neutralTint` set, else the `'vivid'` ones.
    *
-   * - `'soft'`: the neutrals lean slightly toward `primary`, as
-   *   `neutralTint: true`. What a dark variant looks like by default.
-   * - `'vivid'`: `neutralTint: 'vivid'`. The page stays as the `background`;
-   *   cards, borders and text take the hue of `primary` at a visible strength.
-   * - `'bold'` (default of a light variant that sets no `neutralTint`):
-   *   `'vivid'` (or the `neutralTint` set) plus a **scope** for areas painted in the brand
-   *   color (a side menu, a header, some cards). Inside an element with
-   *   `data-jade-surface="bold"` the neutral and role tokens (`--jade-bg`,
-   *   `--jade-text`, `--jade-fill-primary`…) are redefined on a deep tone of
-   *   `primary`, so what you put in it adapts by itself. Nested panels get
-   *   darker, text is white (or black over a light seed), contrast is the
-   *   same as everywhere else. With Vuetify, each such variant also
-   *   registers a `<variant>-bold` theme for `<v-navigation-drawer theme>`,
-   *   `<v-card theme>`… The page itself is not painted: you choose where.
-   *
-   * `'soft'` and `'vivid'` win over `neutralTint`; with `'bold'`, a `neutralTint`
-   * that is set still chooses the page's neutrals.
+   * `'soft'` and `'vivid'` are deprecated names for `neutralTint: true` and
+   * `neutralTint: 'vivid'`, removed in 2.0. They win over a `neutralTint`.
    */
   surfaces?: ThemeSurfaces
   /**
@@ -203,7 +197,7 @@ export type ThemeMenu = 'plain' | 'faint' | 'soft' | 'bold'
 /** How much the card and menu outlines stand out. See `ThemeMeta.borders`. */
 export type ThemeBorders = 'default' | 'soft'
 
-/** How much of the page a theme paints in its own color. See `ThemeMeta.surfaces`. */
+/** Areas in the brand color; `'soft'` and `'vivid'` are deprecated names for a `neutralTint`. See `ThemeMeta.surfaces`. */
 export type ThemeSurfaces = 'soft' | 'vivid' | 'bold'
 
 /**

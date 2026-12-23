@@ -56,7 +56,7 @@ describe('findThemeConfigIssues', () => {
 
     expect(messages).toHaveLength(3)
     expect(messages[0]).toContain('`color.themes.promo.surfaces` is `"bolder"`')
-    expect(messages[0]).toContain('`\'soft\'`, `\'vivid\'`, `\'bold\'`')
+    expect(messages[0]).toContain('(`\'bold\'`)')
     expect(messages[1]).toContain('`true`, `false`, `\'vivid\'`')
     expect(messages[2]).toContain('`color.themes.promo.dark.neutralBackgrounds`')
   })

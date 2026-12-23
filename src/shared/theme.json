@@ -630,7 +630,7 @@
                     "background3": "#2A2824"
                 },
                 "light": {
-                    "surfaces": "soft",
+                    "neutralTint": true,
                     "menu": "faint",
                     "primary": "#6B4F1D",
                     "secondary": "#575440",
@@ -669,7 +669,7 @@
                     "background3": "#303846"
                 },
                 "light": {
-                    "surfaces": "soft",
+                    "neutralTint": true,
                     "menu": "soft",
                     "primary": "#1D4E7A",
                     "secondary": "#5A3F7D",

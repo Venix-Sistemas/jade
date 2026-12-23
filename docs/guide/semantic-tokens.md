@@ -154,7 +154,7 @@ Every option here goes on the theme, for both modes, or inside `light`/`dark` fo
 | Option | Values | Default | What it changes |
 | ------ | ------ | ------- | --------------- |
 | [`neutralTint`](#neutral-tint) | `true`, `false`, `'vivid'` | `true` on a dark variant, `'vivid'` on a light one | How much of the brand's hue the cards, borders and texts take |
-| [`surfaces`](#surfaces) | `'soft'`, `'vivid'`, `'bold'` | `'bold'` on a light variant without `neutralTint` | `'bold'` adds areas painted in the brand color; the other two are older names for `neutralTint: true` and `'vivid'` |
+| [`surfaces`](#surfaces) | `'bold'` | `'bold'` on a light variant without `neutralTint` | Adds areas painted in the brand color |
 | [`menu`](#side-menu) | `'plain'`, `'faint'`, `'soft'`, `'bold'` | `'bold'` on a bold variant, else `'faint'` (dark) or `'soft'` (light) | How much brand color a side menu takes |
 | [`backgroundTone`](#background-tone) | `'theme'`, `'neutral'`, `'brand'` | `'theme'` | The color of the page, and only of it |
 | [`neutralBackgrounds`](#neutral-backgrounds) | `true`, `false` | `false` | Turns every background the theme writes gray |
@@ -182,7 +182,9 @@ color: {
 
 ### Surfaces
 
-`surfaces` is a preference with three levels: `'soft'` (the subtle tint), `'vivid'` (the colorful neutrals above, same as `neutralTint: 'vivid'`) and `'bold'`, for a client who wants the brand color on a big part of the page (a side menu, a header, some cards) instead of white or black everywhere. `'soft'` and `'vivid'` win over `neutralTint`; `'bold'` takes the page's neutrals from a `neutralTint` that is set, and uses the vivid ones otherwise, so `surfaces: 'bold'` with `neutralTint: false` is brand panels on a gray page.
+`surfaces: 'bold'` is for a client who wants the brand color on a big part of the page (a side menu, a header, some cards) instead of white or black everywhere. The page's neutrals still come from `neutralTint` when it is set, and are the vivid ones otherwise, so `surfaces: 'bold'` with `neutralTint: false` is brand panels on a page with gray cards. For a colored side menu alone, [`menu: 'bold'`](#side-menu) is enough.
+
+> **Deprecated:** `surfaces: 'soft'` and `'vivid'` are older names for `neutralTint: true` and `neutralTint: 'vivid'`. They keep working in 1.x, with a build warning that shows the replacement, and go away in 2.0. `menu: 'soft'` and `borders: 'soft'` are other options and stay.
 
 **The default depends on the mode:** a light variant is `'bold'`, a dark one is not (it keeps the subtle tint). Set it on the theme for both variants, or inside `light`/`dark` for one of them, which wins. A light variant that sets `neutralTint` and no `surfaces` follows its `neutralTint` and is not bold.
 

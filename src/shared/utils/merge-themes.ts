@@ -1,5 +1,5 @@
 // src/shared/utils/merge-themes.ts
-import type { ThemeMenu, ThemeBorders, ThemeSurfaces, ThemeColors, ThemeDefinition, ThemeEntry, ThemeMode, ThemePalette, ThemeVariant, ResolvedThemeGroup } from '../types'
+import type { ThemeMenu, ThemeBorders, ThemeColors, ThemeDefinition, ThemeEntry, ThemeMode, ThemePalette, ThemeVariant, ResolvedThemeGroup } from '../types'
 import { COLOR_PROPERTIES, THEME_MODES } from '../constants'
 import { tokensEnabled } from '../token-names'
 import { plainBackgrounds, toneBackground } from './background-tone'
@@ -13,7 +13,7 @@ const META_PROPERTIES = ['seasonal', 'accessibility', 'prefersContrast', 'contra
  */
 const CHOICES = {
   neutralTint: [true, false, 'vivid'],
-  surfaces: ['soft', 'vivid', 'bold'],
+  surfaces: ['bold'],
   borders: ['default', 'soft'],
   menu: ['plain', 'faint', 'soft', 'bold'],
   backgroundTone: ['theme', 'neutral', 'brand'],
@@ -23,6 +23,9 @@ const CHOICES = {
 type Choice = keyof typeof CHOICES
 
 const isChoice = (name: Choice, value: unknown): boolean => (CHOICES[name] as readonly unknown[]).includes(value)
+
+/** The deprecated `surfaces` values, and the `neutralTint` each one is another name for. */
+const DEPRECATED_SURFACES = new Map<unknown, true | 'vivid'>([['soft', true], ['vivid', 'vivid']])
 
 /** Grouped format: at least one `light`/`dark` variant object. */
 export function isThemeDefinition(entry: Partial<ThemeEntry> | undefined): entry is ThemeDefinition {
@@ -63,9 +66,10 @@ function pickPalette(entry: Partial<ThemeEntry> | ThemeVariant): ThemePalette {
  * opted out on purpose (the `experimental` option leaves it alone). With them go
  * `neutralTint`, `surfaces`, `borders` and `menu`, the variant's winning over the theme's, also
  * without `tokens`, since `experimental` turns them on later. A variant that
- * sets none of these stays as it was.
+ * sets none of these stays as it was. A deprecated `surfaces` (`'soft'`,
+ * `'vivid'`) becomes the `neutralTint` it stands for, winning over the one set.
  */
-function tokensFlag(entry: Partial<ThemeEntry>, variant?: ThemeVariant): { tokens?: boolean | Record<string, string>, neutralTint?: boolean | 'vivid', surfaces?: ThemeSurfaces, borders?: ThemeBorders, menu?: ThemeMenu, contrast?: 'AAA' } {
+function tokensFlag(entry: Partial<ThemeEntry>, variant?: ThemeVariant): { tokens?: boolean | Record<string, string>, neutralTint?: boolean | 'vivid', surfaces?: 'bold', borders?: ThemeBorders, menu?: ThemeMenu, contrast?: 'AAA' } {
   if (entry.tokens === false) return { tokens: false }
   const {
     neutralTint = (entry as ThemeColors).neutralTint,
@@ -73,10 +77,11 @@ function tokensFlag(entry: Partial<ThemeEntry>, variant?: ThemeVariant): { token
     borders = (entry as ThemeColors).borders,
     menu = (entry as ThemeColors).menu,
   } = variant ?? {}
+  const tint = DEPRECATED_SURFACES.get(surfaces) ?? neutralTint
   const choices = {
     ...((entry as ThemeColors).contrast === 'AAA' ? { contrast: 'AAA' as const } : {}),
-    ...(isChoice('neutralTint', neutralTint) ? { neutralTint } : {}),
-    ...(isChoice('surfaces', surfaces) ? { surfaces } : {}),
+    ...(isChoice('neutralTint', tint) ? { neutralTint: tint } : {}),
+    ...(surfaces === 'bold' ? { surfaces } : {}),
     ...(isChoice('borders', borders) ? { borders } : {}),
     ...(isChoice('menu', menu) ? { menu } : {}),
   }
@@ -290,6 +295,7 @@ function findIgnoredKeys(path: string, entry: object, level: 'theme' | 'variant'
       return [`${name} is not a theme option or color, so it is ignored.${didYouMean(key, known)}`]
     }
     if (!(key in CHOICES) || value === undefined || isChoice(key as Choice, value)) return []
+    if (key === 'surfaces' && DEPRECATED_SURFACES.has(value)) return [] // see `findDeprecatedSurfaces`
     const choices = CHOICES[key as Choice].map(choice => `\`${typeof choice === 'string' ? `'${choice}'` : choice}\``).join(', ')
     return [`${name} is \`${JSON.stringify(value)}\`, which is not one of its values (${choices}), so it is ignored.`]
   })
@@ -398,6 +404,29 @@ export function findDeprecatedThemeEntries(
     messages.push(owner
       ? `\`color.themes.${themeName}\` overrides a theme variant in the deprecated flat format. Use \`${owner.theme}: { ${owner.mode}: { ... } }\` instead.`
       : `\`color.themes.${themeName}\` uses the deprecated flat format (\`dark: true/false\` plus colors). Use \`${themeName}: { light: { ... }, dark: { ... } }\` instead.`)
+  }
+
+  return messages
+}
+
+/**
+ * `surfaces: 'soft'` and `'vivid'` in the project's themes, with the option
+ * that replaces each one — logged once at build time by `module.ts`.
+ */
+export function findDeprecatedSurfaces(overrides?: Record<string, Partial<ThemeEntry>>): string[] {
+  const messages: string[] = []
+
+  for (const [themeName, override] of Object.entries(overrides ?? {})) {
+    const theme = override as ThemeDefinition
+    for (const [path, entry] of [[themeName, theme], [`${themeName}.light`, theme.light], [`${themeName}.dark`, theme.dark]] as const) {
+      const tint = DEPRECATED_SURFACES.get(entry?.surfaces)
+      if (!entry || !tint) continue
+      const value = tint === true ? 'true' : `'${tint}'`
+      const replaced = entry.neutralTint !== undefined && entry.neutralTint !== tint ? ', in place of the `neutralTint` next to it,' : ''
+      // Without its own `surfaces`, the variant would follow the theme's
+      const bold = entry !== theme && theme.surfaces === 'bold' ? ' The theme\'s `surfaces: \'bold\'` then goes inside the other variant only.' : ''
+      messages.push(`\`color.themes.${path}.surfaces: '${entry.surfaces}'\` is deprecated and goes away in 2.0. Use \`neutralTint: ${value}\`${replaced} instead.${bold}`)
+    }
   }
 
   return messages

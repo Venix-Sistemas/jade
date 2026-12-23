@@ -7,7 +7,7 @@ import { COLOR_PROPERTIES, DEFAULT_THEME } from '../shared/constants'
 import { findTokenContrastIssues, findTokenOverrideIssues } from '../shared/css/tokens'
 import { resolveContrast } from '../shared/utils/contrast'
 import { normalizeFixedColors } from '../shared/utils/fixed-colors'
-import { findDeprecatedThemeEntries, findThemeConfigIssues, overridesBrandColors } from '../shared/utils/merge-themes'
+import { findDeprecatedSurfaces, findDeprecatedThemeEntries, findThemeConfigIssues, overridesBrandColors } from '../shared/utils/merge-themes'
 import { findUnknownKeys } from '../shared/utils/options'
 import { resolveThemeColorName } from '../shared/utils/theme-color'
 import { buildResolvedTheme, findInvalidDefaultColor, getBaseThemeEntries } from '../shared/utils/theme-config'
@@ -59,7 +59,7 @@ export function findColorOptionIssues(option: ModuleOptions['color'], colors: Co
   }
 
   const baseThemes = getBaseThemeEntries()
-  messages.push(...findDeprecatedThemeEntries(baseThemes, colors.themes))
+  messages.push(...findDeprecatedThemeEntries(baseThemes, colors.themes), ...findDeprecatedSurfaces(colors.themes))
   if (!colors.enabled) return messages
 
   messages.push(...findThemeConfigIssues(baseThemes, colors.themes))

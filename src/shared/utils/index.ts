@@ -19,6 +19,6 @@ export {
   resolveThemePreference,
 } from './theme-resolve'
 export type { ColorModel, ThemeSelection } from './theme-resolve'
-export { mergeColorThemes, normalizeColorThemes, findDeprecatedThemeEntries, overridesBrandColors, BRAND_THEME } from './merge-themes'
+export { mergeColorThemes, normalizeColorThemes, findDeprecatedThemeEntries, findDeprecatedSurfaces, overridesBrandColors, BRAND_THEME } from './merge-themes'
 export { buildResolvedTheme, findInvalidDefaultColor, getBaseThemeEntries } from './theme-config'
 export type { VenixRuntimeThemeConfig } from './theme-config'

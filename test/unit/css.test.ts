@@ -14,7 +14,10 @@ const SYSTEM_CURSORS = `${['default', 'pointer', 'text', 'grab', 'grabbing'].map
 describe('processTheme', () => {
   // Sem bold (o padrão das variantes claras): a camada que o escopo põe sobre a scrollbar é testada em `bold.test.ts`
   const theme = loadTheme()
-  for (const colors of Object.values(theme.colors.themes)) colors.surfaces = 'soft'
+  for (const colors of Object.values(theme.colors.themes)) {
+    delete colors.surfaces
+    colors.neutralTint = true
+  }
   const overlayTheme = { ...theme, customScrollbar: { ...theme.customScrollbar, overlay: true } }
 
   it('deve gerar CSS com cores', () => {
@@ -487,7 +490,7 @@ describe('generateThemeVars com tokens', () => {
   })
 
   it('deve acrescentar os tokens ao bloco do tema, depois das variáveis de sempre', () => {
-    const css = generateThemeVars('venixTokens-light', { ...flat, tokens: true, surfaces: 'soft' })
+    const css = generateThemeVars('venixTokens-light', { ...flat, tokens: true, neutralTint: true })
     const block = css.slice(css.indexOf(':root'))
     expect(block.startsWith(`:root[data-jade-theme='venixTokens-light'] {`)).toBe(true)
     expect(block.endsWith('}\n')).toBe(true)
