@@ -2,7 +2,7 @@
 import { BackgroundColor, contrast as wcagContrast, convertColorValue, createScale } from '@adobe/leonardo-contrast-colors'
 import type { CssColor } from '@adobe/leonardo-contrast-colors'
 import type { ContrastLevel, ThemeMode } from '../types'
-import { contrastRatio, relativeLuminance } from './contrast'
+import { OUTLINE_MIN, TEXT_MIN, contrastRatio, onColor, relativeLuminance } from './contrast'
 import { chromaOf, colorWithHue, hexToOklab, lightnessOf, normalizeHex, tintToward } from './oklab'
 
 /**
@@ -47,18 +47,14 @@ const TEXT_FACTOR = 1.15
 const STRONG_TEXT_FACTOR = 1.4
 /** No step is placed beyond this ratio: white on a near-black background tops out around 19.5. */
 const MAX_RATIO = 15
-/** WCAG 1.4.11: what a control's outline needs against what surrounds it. */
-const OUTLINE_TARGET = 3
 /** The neutral steps (1–N) muted text must reach the level on: `bg`, `bg-subtle` and `bg-muted`. */
 const DEFAULT_MUTED_OVER = 3
 /** Extra distance asked of a text step each time it falls short of its target. */
 const NUDGE = 1.01
 const MAX_NUDGES = 8
 
-const TARGETS: Record<ContrastLevel, { text: number, strongText: number }> = {
-  AA: { text: 4.5, strongText: 7 },
-  AAA: { text: 7, strongText: 10 },
-}
+/** Where strong colored text (step 12) starts from, by level: past what text needs (`TEXT_MIN`). */
+const STRONG_TEXT_FROM: Record<ContrastLevel, number> = { AA: 7, AAA: 10 }
 
 /**
  * Leonardo 1.1.0 warns about its own code: `BackgroundColor` hands `createScale`
@@ -357,7 +353,7 @@ export function generateNeutralScale(
   }
 
   const ratios = [...NEUTRAL_RATIOS]
-  ratios[10] = TARGETS[level].text
+  ratios[10] = TEXT_MIN[level]
   // Step 1 is the background itself, never recolored
   const steps = generateSteps(key, key, ratios).map((step, i) => i === 0 ? exact : finish(step, ratios[i]!))
   if (themed && !vividHue) {
@@ -371,8 +367,8 @@ export function generateNeutralScale(
   if (page) steps[0] = normalizeHex(page)
 
   // Step 9 outlines form fields: 3:1 on the page and on the subtle area.
-  steps[8] = reachTarget(ratios[8]!, OUTLINE_TARGET, steps.slice(0, 2), withRatio).color
-  steps[10] = reachTarget(ratios[10]!, TARGETS[level].text, steps.slice(0, Math.min(10, Math.max(DEFAULT_MUTED_OVER, mutedOver))), withRatio).color
+  steps[8] = reachTarget(ratios[8]!, OUTLINE_MIN, steps.slice(0, 2), withRatio).color
+  steps[10] = reachTarget(ratios[10]!, TEXT_MIN[level], steps.slice(0, Math.min(10, Math.max(DEFAULT_MUTED_OVER, mutedOver))), withRatio).color
 
   return steps
 }
@@ -413,16 +409,16 @@ export function generateScale(
   const exactSeed = normalizeHex(seed)
   const seedRatio = contrastRatio(exactSeed, background)
 
-  const on = contrastRatio(exactSeed, '#000000') >= contrastRatio(exactSeed, '#FFFFFF') ? '#000000' : '#FFFFFF'
+  const on = onColor(exactSeed)
 
   // A lighter hover sits closer to a light background and farther from a dark one.
   const darkBackground = contrastRatio(background, '#000000') < contrastRatio(background, '#FFFFFF')
   const hoverFarther = (on === '#000000') === darkBackground
   const hoverRatio = Math.min(MAX_RATIO, Math.max(1.05, hoverFarther ? seedRatio * HOVER_FACTOR : seedRatio / HOVER_FACTOR))
 
-  const targets = TARGETS[level]
-  const textRatio = Math.max(targets.text, seedRatio * TEXT_FACTOR)
-  const strongTextRatio = Math.max(targets.strongText, seedRatio * STRONG_TEXT_FACTOR, textRatio * TEXT_FACTOR)
+  const target = TEXT_MIN[level]
+  const textRatio = Math.max(target, seedRatio * TEXT_FACTOR)
+  const strongTextRatio = Math.max(STRONG_TEXT_FROM[level], seedRatio * STRONG_TEXT_FACTOR, textRatio * TEXT_FACTOR)
 
   const ratios = [...fitUnderSeed(seedRatio), seedRatio, hoverRatio, textRatio, strongTextRatio]
   const steps = generateSteps(exactSeed, background, ratios)
@@ -431,12 +427,12 @@ export function generateScale(
   // Each ratio is searched on its own, so a retry asks for that one only
   const withRatio = (ratio: number) => generateSteps(exactSeed, background, [ratio])[0]!
 
-  const text = reachTarget(textRatio, targets.text, [neutral[0]!, neutral[1]!, neutral[2]!, steps[2]!], withRatio)
+  const text = reachTarget(textRatio, target, [neutral[0]!, neutral[1]!, neutral[2]!, steps[2]!], withRatio)
   steps[10] = text.color
 
   // Keep strong text ahead of colored text even after the colored text moved.
   const strongStart = Math.max(strongTextRatio, text.ratio * TEXT_FACTOR)
-  const strong = reachTarget(strongStart, targets.text, [steps[3]!, steps[4]!], withRatio)
+  const strong = reachTarget(strongStart, target, [steps[3]!, steps[4]!], withRatio)
   steps[11] = strong.color
 
   return { steps, on }
@@ -476,10 +472,10 @@ export function generateFixedSteps(
 ): FixedSteps {
   const fill = normalizeHex(color)
   const page = surfaces[0]
-  const target = TARGETS[level].text
+  const target = TEXT_MIN[level]
   const place = (ratio: number) => generateSteps(fill, page, [ratio])[0]!
 
-  const on = contrastRatio(fill, '#000000') >= contrastRatio(fill, '#FFFFFF') ? '#000000' : '#FFFFFF'
+  const on = onColor(fill)
 
   // Step 3 of its scale, as a role's soft background; closer to the page when the area's text would lose the level on it
   const seedRatio = contrastRatio(fill, page)
@@ -496,7 +492,7 @@ export function generateFixedSteps(
   const asText = worstContrast(fill, textOver) >= target ? fill : reachTarget(target, target, textOver, place).color
 
   const outlineOver = [surfaces[0], surfaces[1]]
-  const border = worstContrast(fill, outlineOver) >= OUTLINE_TARGET ? fill : reachTarget(OUTLINE_TARGET, OUTLINE_TARGET, outlineOver, place).color
+  const border = worstContrast(fill, outlineOver) >= OUTLINE_MIN ? fill : reachTarget(OUTLINE_MIN, OUTLINE_MIN, outlineOver, place).color
 
   return { fill, on, bg, text: asText, border }
 }

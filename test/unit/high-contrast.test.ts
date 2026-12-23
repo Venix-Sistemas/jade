@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { generateThemeVars } from '../../src/shared/css/colors'
-import { generateHighContrastVars, generateTokens } from '../../src/shared/css/tokens'
+import { generateTokens, highContrastTokens } from '../../src/shared/css/tokens'
 import { processTheme } from '../../src/shared/css'
 import { menuOf } from '../../src/shared/css/menu'
 import { loadTheme } from '../../src/shared/utils/load'
@@ -18,11 +18,11 @@ const block = (css: string) => {
 }
 const declarations = (css: string) => Object.fromEntries([...css.matchAll(/--jade-([\w-]+): (#[0-9A-F]{6});/g)].map(m => [m[1]!, m[2]!]))
 
-describe('generateHighContrastVars', () => {
+describe('highContrastTokens', () => {
   it.each([['escuro', DARK], ['claro', LIGHT]] as const)('deve escrever só os tokens que mudam de AA para AAA no tema %s', (_label, colors) => {
     const aa = Object.fromEntries(generateTokens(colors, 'AA'))
     const aaa = Object.fromEntries(generateTokens(colors, 'AAA'))
-    const written = declarations(generateHighContrastVars(colors, 'AA'))
+    const written = Object.fromEntries(highContrastTokens(colors, 'AA'))
 
     expect(Object.keys(written).length).toBeGreaterThan(0)
     for (const [name, value] of Object.entries(written)) {
@@ -36,13 +36,13 @@ describe('generateHighContrastVars', () => {
   })
 
   it('não deve repetir o fundo nem as sementes, que não mudam', () => {
-    const written = declarations(generateHighContrastVars(DARK, 'AA'))
+    const written = Object.fromEntries(highContrastTokens(DARK, 'AA'))
     expect(written).not.toHaveProperty('bg')
     expect(written).not.toHaveProperty('fill-primary')
   })
 
   it('deve ficar vazio quando o nível base já é AAA', () => {
-    expect(generateHighContrastVars(DARK, 'AAA')).toBe('')
+    expect(highContrastTokens(DARK, 'AAA')).toEqual([])
   })
 })
 

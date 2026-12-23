@@ -1,8 +1,9 @@
 // src/shared/css/menu.ts
 import type { ContrastLevel, ThemeColors, ThemeMenu } from '../types'
-import { contrastRatio } from '../utils/contrast'
+import { TEXT_MIN, contrastRatio } from '../utils/contrast'
 import { levelOf, surfacesOf, tokensEnabled } from '../token-names'
 import { generateBoldSurface } from './bold'
+import { PANEL_SCROLLBAR_VARS, changedTokens, declareTokens, highContrastCss } from './declarations'
 import { generateFaintMenu } from './faint-menu'
 import { generateTokens } from './tokens'
 import { themeSelector } from './selector'
@@ -26,8 +27,6 @@ export function menuOf(colors: ThemeColors): ThemeMenu {
 export function generateMenuSurface(colors: ThemeColors, level: ContrastLevel = 'AA') {
   return menuOf(colors) === 'bold' ? generateBoldSurface({ ...colors, surfaces: 'bold' }, level) : null
 }
-
-const TEXT_MIN: Record<ContrastLevel, number> = { AA: 4.5, AAA: 7 }
 
 /** `bg-primary` under the menu, with the page's text over it. References, so they follow the theme's own values. */
 function softVars(colors: ThemeColors, level: ContrastLevel): string | null {
@@ -54,17 +53,13 @@ export function generateMenuCss(mode: string, colors: ThemeColors, requested: Co
   // The panels barely set apart from the page: with a trace of the brand, or none
   const quiet = (at: ContrastLevel) => kind === 'faint' || kind === 'plain' ? generateFaintMenu(colors, at, kind === 'faint') : null
   const faint = quiet(level)
-  const declare = (tokens: Array<[string, string]>) => tokens.map(([name, value]) => `  --jade-${name}: ${value};`)
   const vars = bold
     ? [
         `  color-scheme: ${bold.dark ? 'dark' : 'light'};`,
-        ...declare(bold.tokens),
-        '  --jade-scrollbar-thumb: var(--jade-border-strong);',
-        '  --jade-scrollbar-thumb-hover: var(--jade-fill-primary);',
-        '  --jade-scrollbar-track: var(--jade-bg-subtle);',
-        '  --jade-scrollbar-border: var(--jade-bg-subtle);',
+        declareTokens(bold.tokens),
+        PANEL_SCROLLBAR_VARS,
       ].join('\n')
-    : faint ? declare(faint).join('\n') : softVars(colors, level)
+    : faint ? declareTokens(faint) : softVars(colors, level)
   if (vars === null) return ''
 
   let css = `\n/* Side menu - ${mode} */\n${selector} {\n`
@@ -77,12 +72,8 @@ export function generateMenuCss(mode: string, colors: ThemeColors, requested: Co
 
   const own = bold?.tokens ?? faint
   if (own && highContrast && level !== 'AAA') {
-    const base = new Map(own)
-    const changed = (bold ? generateMenuSurface(colors, 'AAA')?.tokens : quiet('AAA'))
-      ?.filter(([name, value]) => base.get(name) !== value)
-      .map(([name, value]) => `    --jade-${name}: ${value};`)
-      .join('\n')
-    if (changed) css += `@media (prefers-contrast: more) {\n  ${selector} {\n${changed}\n  }\n}\n`
+    const strict = bold ? generateMenuSurface(colors, 'AAA')?.tokens : quiet('AAA')
+    css += highContrastCss(selector, changedTokens(own, strict ?? []))
   }
   return css
 }

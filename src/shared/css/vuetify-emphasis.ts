@@ -5,7 +5,7 @@
 // The same for a brand or status color used as the text of a tonal, outlined,
 // text or plain component.
 import type { ContrastLevel } from '../types'
-import { contrastRatio } from '../utils/contrast'
+import { OUTLINE_MIN, TEXT_MIN, contrastRatio } from '../utils/contrast'
 import { chromaOf, colorWithHue, hexToOklab, normalizeHex } from '../utils/oklab'
 import { TOKEN_ROLES } from '../token-names'
 
@@ -18,13 +18,10 @@ const DEFAULTS = {
 const PLAIN = 0.62
 const FIELD_BORDER = 0.38
 
-const TEXT_MIN: Record<ContrastLevel, number> = { AA: 4.5, AAA: 7 }
 /** Slack over the target, so the browser's rounding never lands under it. */
 const SLACK = 1.01
 /** How much of its own color a tonal component paints behind its text (`activated-opacity`). */
 const TONAL = 0.12
-/** WCAG 1.4.11, for the outline that identifies a field. */
-const OUTLINE_MIN = 3
 
 /** `top` at `alpha` over `bottom`, the way the browser paints it. */
 function blend(top: string, bottom: string, alpha: number): string {

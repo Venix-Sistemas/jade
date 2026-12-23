@@ -1,6 +1,6 @@
 // src/shared/utils/theme-resolve.ts
 import type { ThemeColors, ThemeMeta } from '../types'
-import { NON_COLOR_PROPERTIES } from '../constants'
+import { COLOR_PROPERTIES } from '../constants'
 import { createThemeResolver } from './theme-resolver'
 import type { ColorModel } from './theme-resolver'
 
@@ -66,12 +66,10 @@ export function getSeasonDates(meta: ThemeMeta, now: Date = new Date(), locale?:
  * theme registration, so both always agree on what counts as a color.
  */
 export function getThemeHexColors(themeConfig: ThemeColors): Array<[string, string]> {
-  const result: Array<[string, string]> = []
-  for (const [key, value] of Object.entries(themeConfig)) {
-    if (NON_COLOR_PROPERTIES.includes(key as typeof NON_COLOR_PROPERTIES[number])) continue
-    if (typeof value === 'string' && value.startsWith('#')) result.push([key, value])
-  }
-  return result
+  return COLOR_PROPERTIES.flatMap((name) => {
+    const value = themeConfig[name]
+    return typeof value === 'string' && value.startsWith('#') ? [[name, value] as [string, string]] : []
+  })
 }
 
 /**

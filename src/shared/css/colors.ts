@@ -5,7 +5,8 @@ import { tokensEnabled } from '../token-names'
 import { generateBoldCss } from './bold'
 import { generateMenuCss } from './menu'
 import { generateFixedCss } from './fixed'
-import { generateHighContrastVars, generateTokenVars } from './tokens'
+import { highContrastCss } from './declarations'
+import { generateTokenVars, highContrastTokens } from './tokens'
 import { vuetify0Vars } from './vuetify0'
 import { themeSelector } from './selector'
 import type { LabSelector } from './selector'
@@ -42,10 +43,8 @@ export function generateThemeVars(mode: string, colors: ThemeColors, contrast?: 
     : ''
 
   // Opt-in (`color.highContrast`): the AAA values, for visitors who ask their system for more contrast.
-  const highContrastVars = highContrast && tokensEnabled(colors) ? generateHighContrastVars(colors, contrast) : ''
-  const highContrastBlock = highContrastVars
-    ? `\n@media (prefers-contrast: more) {\n  ${themeSelector(mode, options.lab)} {\n${highContrastVars}\n  }\n}\n`
-    : ''
+  const strict = highContrast && tokensEnabled(colors) ? highContrastTokens(colors, contrast) : []
+  const highContrastBlock = strict.length ? `\n${highContrastCss(themeSelector(mode, options.lab), strict)}` : ''
 
   // `surfaces: 'bold'`: the scope for areas in the brand color, after the variant's own block.
   const boldBlock = generateBoldCss(mode, colors, contrast, highContrast, options.vuetify0, options.lab)

@@ -1,7 +1,9 @@
 // src/shared/css/tokens.ts
 import type { ContrastLevel, ThemeColors } from '../types'
 import { generateBoldSurface } from './bold'
-import { contrastRatio } from '../utils/contrast'
+import { changedTokens, declareTokens } from './declarations'
+import type { TokenPairs } from './declarations'
+import { OUTLINE_MIN, TEXT_MIN, contrastRatio } from '../utils/contrast'
 import { deriveSeeds } from '../utils/derive-seeds'
 import { generateScales } from '../utils/scale'
 import type { RoleScale } from '../utils/scale'
@@ -136,25 +138,18 @@ function applyOverrides(
 }
 
 /**
- * The `--jade-*` declarations for the AAA version of a variant, only for the
- * tokens whose value differs from the `level` version, or an empty string when
- * there is nothing to add (`level` is already AAA). Best effort: a pair that
+ * The tokens of the AAA version of a variant whose value differs from the
+ * `level` version; none when `level` is already AAA. Best effort: a pair that
  * can't reach 7:1 keeps the best the scale can do.
  */
-export function generateHighContrastVars(colors: ThemeColors, level: ContrastLevel = 'AA'): string {
-  if (levelOf(colors, level) === 'AAA') return ''
-  const base = new Map(generateTokens(colors, level))
-  return generateTokens(colors, 'AAA')
-    .filter(([name, value]) => base.get(name) !== value)
-    .map(([name, value]) => `    --jade-${name}: ${value};`)
-    .join('\n')
+export function highContrastTokens(colors: ThemeColors, level: ContrastLevel = 'AA'): TokenPairs {
+  if (levelOf(colors, level) === 'AAA') return []
+  return changedTokens(generateTokens(colors, level), generateTokens(colors, 'AAA'))
 }
 
 /** The `--jade-*` declarations for `generateTokens`, one per line, indented for a theme block. */
 export function generateTokenVars(colors: ThemeColors, level: ContrastLevel = 'AA'): string {
-  return generateTokens(colors, level)
-    .map(([name, value]) => `  --jade-${name}: ${value};`)
-    .join('\n')
+  return declareTokens(generateTokens(colors, level))
 }
 
 /**
@@ -191,10 +186,6 @@ function roleRules(role: string): PairRule[] {
     [`border-${role}-strong`, ['bg'], 'outline'],
   ]
 }
-
-/** WCAG 1.4.11: an outline that identifies a control needs 3:1 at both levels. */
-const OUTLINE_MIN = 3
-const TEXT_MIN: Record<ContrastLevel, number> = { AA: 4.5, AAA: 7 }
 
 export interface TokenContrastIssue {
   /** The token used as text or outline. */

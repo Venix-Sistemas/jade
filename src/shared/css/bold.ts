@@ -1,10 +1,11 @@
 // src/shared/css/bold.ts
 import type { ContrastLevel, ThemeColors } from '../types'
-import { contrastRatio } from '../utils/contrast'
+import { OUTLINE_MIN, TEXT_MIN, contrastRatio } from '../utils/contrast'
 import { deriveSeeds } from '../utils/derive-seeds'
 import { chromaOf, colorWithHue, hexToOklab, normalizeHex } from '../utils/oklab'
 import { generateScale } from '../utils/scale'
 import type { RoleScale } from '../utils/scale'
+import { PANEL_SCROLLBAR_VARS, changedTokens, declareTokens, highContrastCss } from './declarations'
 import { vuetify0Vars } from './vuetify0'
 import { themeSelector } from './selector'
 import type { LabSelector } from './selector'
@@ -40,7 +41,6 @@ const LIGHT_SEED_FROM_DARK_VARIANT = 0.82
 const SURFACE_STEPS = { 'bg-subtle': 0.1, 'bg-muted': 0.18, 'bg-hover': 0.26, 'bg-active': 0.34 } as const
 /** How much of a role's seed its soft backgrounds inside the scope carry. */
 const ROLE_HINT = 0.15
-const TEXT_MIN: Record<ContrastLevel, number> = { AA: 4.5, AAA: 7 }
 /** Slack over the target, so rounding to hex never lands under it. */
 const SLACK = 1.01
 
@@ -161,7 +161,7 @@ function buildBoldSurface(colors: ThemeColors, level: ContrastLevel): BoldSurfac
   // `borders: 'soft'`: a deeper tone of the panel instead of a light line around it
   const soft = colors.borders === 'soft'
   const border = soft ? muted : mixForRatio(surface, text, surface, 1.5, 'about')
-  const borderStrong = mixForRatio(text, surface, surface, 3 * SLACK)
+  const borderStrong = mixForRatio(text, surface, surface, OUTLINE_MIN * SLACK)
   const textMuted = mixForRatio(text, surface, surface, min * SLACK)
   const textDisabled = mixForRatio(text, surface, surface, 2, 'about')
 
@@ -260,29 +260,18 @@ export function boldSelector(mode: string, lab?: LabSelector): string {
 export function generateBoldCss(mode: string, colors: ThemeColors, level: ContrastLevel = 'AA', highContrast = false, vuetify0 = false, lab?: LabSelector): string {
   const bold = generateBoldSurface(colors, level)
   if (!bold) return ''
-  const vars = bold.tokens.map(([name, value]) => `  --jade-${name}: ${value};`).join('\n')
   let css = `\n/* Bold surfaces - ${mode} */\n${boldSelector(mode, lab)} {\n`
     + `  color-scheme: ${bold.dark ? 'dark' : 'light'};\n`
-    + `${vars}\n`
+    + `${declareTokens(bold.tokens)}\n`
     // Declared again here: resolved where it is declared, they must read the panel's tokens
     + (vuetify0 ? `${vuetify0Vars(colors)}\n` : '')
-    // What the custom scrollbar reads inside the panel (see `css/scrollbar.ts`)
-    + `  --jade-scrollbar-thumb: var(--jade-border-strong);\n`
-    + `  --jade-scrollbar-thumb-hover: var(--jade-fill-primary);\n`
-    + `  --jade-scrollbar-track: var(--jade-bg-subtle);\n`
-    + `  --jade-scrollbar-border: var(--jade-bg-subtle);\n`
+    + `${PANEL_SCROLLBAR_VARS}\n`
     + `  background-color: var(--jade-bg);\n`
     + `  color: var(--jade-text);\n`
     + `}\n`
 
   if (highContrast && level !== 'AAA') {
-    const strict = generateBoldSurface(colors, 'AAA')
-    const base = new Map(bold.tokens)
-    const changed = strict?.tokens
-      .filter(([name, value]) => base.get(name) !== value)
-      .map(([name, value]) => `    --jade-${name}: ${value};`)
-      .join('\n')
-    if (changed) css += `@media (prefers-contrast: more) {\n  ${boldSelector(mode, lab)} {\n${changed}\n  }\n}\n`
+    css += highContrastCss(boldSelector(mode, lab), changedTokens(bold.tokens, generateBoldSurface(colors, 'AAA')?.tokens ?? []))
   }
   return css
 }

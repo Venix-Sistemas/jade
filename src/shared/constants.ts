@@ -26,7 +26,6 @@ export const FONT_COOKIE = 'venix-font'
 // doesn't collide with other packages (Vuetify0, for one, owns `data-theme`).
 // The `LEGACY_*` names are the ones up to 1.5: still written while
 // `legacyNames` is on, and removed in 2.0.
-/** The applied theme variant, on `<html>`: what the generated CSS selects. */
 /** On `<html>`: the variants the visitor customized (`color.lab`). */
 export const LAB_ATTRIBUTE = 'data-jade-lab'
 /** The cookie with those choices, and the `localStorage` key of the CSS they produced. */
@@ -37,6 +36,7 @@ export const LAB_STYLE_ID = 'jade-theme-lab'
 /** Development only: `venix-jade audit` asks the app for a theme variant with it. */
 export const AUDIT_SELECT_EVENT = 'jade:audit-select'
 
+/** The applied theme variant, on `<html>`: what the generated CSS selects. */
 export const THEME_ATTRIBUTE = 'data-jade-theme'
 export const LEGACY_THEME_ATTRIBUTE = 'data-theme'
 /** Prefix of the variant's class on `<html>` (`jade-theme-natal`). The old class is the bare variant id. */
@@ -144,27 +144,7 @@ export const COLOR_PROPERTIES = [
   'background3',
 ] as const
 
-// ===== NON_COLOR_PROPERTIES =====
-export const NON_COLOR_PROPERTIES = [
-  'id',
-  'dark',
-  'light',
-  'seasonal',
-  'accessibility',
-  'prefersContrast',
-  'contrast',
-  'dateRange',
-  'localeDateRanges',
-  'translations',
-  'icon',
-  'tokens',
-  'neutralTint',
-  'surfaces',
-  'borders',
-  'menu',
-  'surfaceBase',
-] as const
-
+// ===== THEME STYLESHEETS =====
 /** Marks the `<link>` of a theme's own stylesheet (`color.splitStyles`) with its name, and one that failed to load. */
 export const THEME_STYLES_ATTRIBUTE = 'data-jade-styles'
 export const THEME_STYLES_FAILED_ATTRIBUTE = `${THEME_STYLES_ATTRIBUTE}-failed` // the script appends the same suffix

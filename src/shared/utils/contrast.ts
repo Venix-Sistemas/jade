@@ -1,10 +1,16 @@
 // src/shared/utils/contrast.ts
+import type { ContrastLevel } from '../types'
 
 /**
  * WCAG 2.1 contrast math (https://www.w3.org/TR/WCAG21/#dfn-contrast-ratio).
  * Pure functions on hex colors, with no dependencies, so they are safe to use
  * both at build time and in the browser.
  */
+
+/** What text needs against what it sits on, by level (WCAG 1.4.3 and 1.4.6). */
+export const TEXT_MIN: Record<ContrastLevel, number> = { AA: 4.5, AAA: 7 }
+/** What an outline that identifies a control needs, at both levels (WCAG 1.4.11). */
+export const OUTLINE_MIN = 3
 
 /** Parses `#RGB` or `#RRGGBB` into 0–255 channels. Throws on anything else. */
 function parseHex(hex: string): [number, number, number] {
@@ -37,7 +43,7 @@ export function relativeLuminance(hex: string): number {
 }
 
 /** Black or white, whichever reads better over `color`: never under 4.58:1. */
-export function onColor(color: string): string {
+export function onColor(color: string): '#000000' | '#FFFFFF' {
   return contrastRatio('#000000', color) >= contrastRatio('#FFFFFF', color) ? '#000000' : '#FFFFFF'
 }
 

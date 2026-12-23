@@ -3,6 +3,8 @@ import type { ContrastLevel, ThemeColors } from '../types'
 import { generateFixedSteps } from '../utils/scale'
 import { FIXED_TOKENS, fixedTokenName, levelOf, tokensEnabled } from '../token-names'
 import { boldSelector, generateBoldSurface } from './bold'
+import { changedTokens, declareTokens, highContrastCss } from './declarations'
+import type { TokenPairs } from './declarations'
 import { generateFaintMenu } from './faint-menu'
 import { generateMenuSurface, menuOf } from './menu'
 import { FALLBACK_BACKGROUND, generateTokens } from './tokens'
@@ -104,13 +106,9 @@ export function fixedAreasOf(colors: ThemeColors, level: ContrastLevel): Array<{
   })
 }
 
-const declare = (tokens: Array<[string, string]>, indent: string) => tokens.map(([name, value]) => `${indent}--jade-${name}: ${value};`).join('\n')
-
 /** The declarations of `area` at AAA that differ from the ones at `level`, for `prefers-contrast: more`. */
-function strictChanges(fixed: Record<string, string>, base: Array<[string, string]>, strict: FixedArea | null): Array<[string, string]> {
-  if (!strict) return []
-  const values = new Map(base)
-  return generateFixedTokens(fixed, strict, 'AAA').filter(([name, value]) => values.get(name) !== value)
+function strictChanges(fixed: Record<string, string>, base: TokenPairs, strict: FixedArea | null): TokenPairs {
+  return strict ? changedTokens(base, generateFixedTokens(fixed, strict, 'AAA')) : []
 }
 
 export interface FixedCss {
@@ -149,10 +147,9 @@ export function generateFixedCss(
   for (const { kind, area } of fixedAreasOf(colors, level)) {
     const selector = selectors[kind]
     const tokens = generateFixedTokens(fixed, area, level)
-    if (kind === 'page') vars = declare(tokens, '  ')
-    else css += `\n/* Fixed colors - ${mode} ${titles[kind]} */\n${selector} {\n${declare(tokens, '  ')}\n}\n`
-    const changed = strict ? strictChanges(fixed, tokens, AREAS[kind](colors, 'AAA')) : []
-    if (changed.length) css += `@media (prefers-contrast: more) {\n  ${selector} {\n${declare(changed, '    ')}\n  }\n}\n`
+    if (kind === 'page') vars = declareTokens(tokens)
+    else css += `\n/* Fixed colors - ${mode} ${titles[kind]} */\n${selector} {\n${declareTokens(tokens)}\n}\n`
+    if (strict) css += highContrastCss(selector, strictChanges(fixed, tokens, AREAS[kind](colors, 'AAA')))
   }
 
   return { vars, css }

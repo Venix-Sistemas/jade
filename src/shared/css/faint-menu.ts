@@ -1,7 +1,7 @@
 // src/shared/css/faint-menu.ts
 import { levelOf } from '../token-names'
 import type { ContrastLevel, ThemeColors } from '../types'
-import { contrastRatio } from '../utils/contrast'
+import { OUTLINE_MIN, TEXT_MIN, contrastRatio } from '../utils/contrast'
 import { chromaOf, colorWithHue, hexToOklab, oklabToHex } from '../utils/oklab'
 import { THEMED_BACKGROUND_CHROMA } from '../utils/scale'
 import { generateTokens } from './tokens'
@@ -38,9 +38,6 @@ const SURFACES = [
 
 /** What the menu's texts sit on. */
 const BACKGROUNDS = SURFACES.map(([name]) => name).filter(name => name !== 'border')
-const TEXT_MIN: Record<ContrastLevel, number> = { AA: 4.5, AAA: 7 }
-/** WCAG 1.4.11: the outline of a form field. */
-const OUTLINE_MIN = 3
 /** How much OKLab lightness moves at each try. */
 const STEP = 0.002
 
