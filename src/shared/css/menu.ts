@@ -1,7 +1,7 @@
 // src/shared/css/menu.ts
 import type { ContrastLevel, ThemeColors, ThemeMenu } from '../types'
 import { TEXT_MIN, contrastRatio } from '../utils/contrast'
-import { TOKEN_ROLES, levelOf, surfacesOf, tokensEnabled } from '../token-names'
+import { TOKEN_ROLES, hasBrandAreas, levelOf, tokensEnabled } from '../token-names'
 import { generateBoldSurface } from './bold'
 import { PANEL_SCROLLBAR_VARS, changedTokens, declareTokens, highContrastCss } from './declarations'
 import { generateFaintMenu } from './faint-menu'
@@ -15,17 +15,17 @@ import { vuetify0Vars } from './vuetify0'
  * `data-jade-surface="menu"`. Its `menu` choice says how much brand color it
  * takes: `'plain'`, none of it, in grays; `'faint'`, the page's tone with a
  * trace of `primary` (both in `faint-menu.ts`), `'soft'`, a light tone of it (`bg-primary`), or `'bold'`,
- * the same panel as the bold scope, also on a theme that isn't bold.
+ * the same panel as the bold scope, also on a theme without brand areas.
  */
 
-/** The `menu` of a variant: the one set, else `'bold'` on a bold theme, `'faint'` on a dark one and `'soft'` on a light one. */
+/** The `menu` of a variant: the one set, else `'bold'` on a theme with brand areas, `'faint'` on a dark one and `'soft'` on a light one. */
 export function menuOf(colors: ThemeColors): ThemeMenu {
-  return colors.menu ?? (surfacesOf(colors) === 'bold' ? 'bold' : colors.dark === true ? 'faint' : 'soft')
+  return colors.menu ?? (hasBrandAreas(colors) ? 'bold' : colors.dark === true ? 'faint' : 'soft')
 }
 
 /** The bold panel's tokens for a `'bold'` menu, or `null` for a soft one. */
 export function generateMenuSurface(colors: ThemeColors, level: ContrastLevel = 'AA') {
-  return menuOf(colors) === 'bold' ? generateBoldSurface({ ...colors, surfaces: 'bold' }, level) : null
+  return menuOf(colors) === 'bold' ? generateBoldSurface({ ...colors, brandAreas: true }, level) : null
 }
 
 /** `bg-primary` under the menu, with the page's text over it. References, so they follow the theme's own values. */

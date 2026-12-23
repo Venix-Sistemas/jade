@@ -115,21 +115,29 @@ describe('findDeprecatedThemeEntries', () => {
 })
 
 describe('findDeprecatedSurfaces', () => {
-  it('names the `neutralTint` that replaces each deprecated value, on the theme and on a variant', () => {
-    const messages = findDeprecatedSurfaces({
-      a: { surfaces: 'soft', neutralTint: false, light: {} },
-      b: { surfaces: 'bold', light: { surfaces: 'vivid' }, dark: {} },
-    })
+  const light = { primary: '#0B6E8A', background: '#F4FAFC' }
+  const dark = { primary: '#4FC3D9', background: '#08141A' }
 
-    expect(messages).toHaveLength(2)
-    expect(messages[0]).toBe('`color.themes.a.surfaces: \'soft\'` is deprecated and goes away in 2.0. Use `neutralTint: true`, in place of the `neutralTint` next to it, instead.')
-    expect(messages[1]).toContain('`color.themes.b.light.surfaces: \'vivid\'`')
-    expect(messages[1]).toContain('`neutralTint: \'vivid\'` instead. The theme\'s `surfaces: \'bold\'` then goes inside the other variant only.')
+  it('names the option that says the same, on the theme and on a variant', () => {
+    expect(findDeprecatedSurfaces({}, {
+      a: { surfaces: 'soft', neutralTint: false, light, dark },
+      b: { light, dark: { ...dark, surfaces: 'bold' } },
+    })).toEqual([
+      '`color.themes.a.surfaces: \'soft\'` is deprecated and goes away in 2.0. Use `neutralTint: true`, in place of the `neutralTint` next to it.',
+      '`color.themes.b.dark.surfaces: \'bold\'` is deprecated and goes away in 2.0. Use `brandAreas: true`.',
+    ])
   })
 
-  it('leaves the options that only share a name alone', () => {
-    expect(findDeprecatedSurfaces(undefined)).toEqual([])
-    expect(findDeprecatedSurfaces({ a: { surfaces: 'bold', neutralTint: 'vivid', borders: 'soft', light: { menu: 'soft' } } })).toEqual([])
+  it('says what to write on each variant when renaming the option would change the colors', () => {
+    const base: Record<string, ThemeEntry> = { a: { light, dark: { ...dark, neutralTint: false } } }
+    expect(findDeprecatedSurfaces(base, { a: { surfaces: 'soft' } })).toEqual([
+      '`surfaces` on `color.themes.a` is deprecated and goes away in 2.0. For the same colors without it, add `light: { neutralTint: true, brandAreas: false }` and `dark: { neutralTint: true, brandAreas: false }`.',
+    ])
+  })
+
+  it('leaves the options that only share a value alone', () => {
+    expect(findDeprecatedSurfaces({}, undefined)).toEqual([])
+    expect(findDeprecatedSurfaces({}, { a: { brandAreas: true, neutralTint: 'vivid', borders: 'soft', light: { menu: 'soft' } } })).toEqual([])
   })
 })
 
@@ -352,11 +360,11 @@ describe('neutralTint', () => {
     expect(themes['t-light']).not.toHaveProperty('tokens')
   })
 
-  it('deve deixar a variante ganhar do tema em `neutralTint` e `surfaces`', () => {
-    const { themes } = normalizeColorThemes({ t: { tokens: true, surfaces: 'vivid', light, dark: { ...dark, neutralTint: false, surfaces: 'bold' } } })
+  it('deve deixar a variante ganhar do tema em `neutralTint` e `brandAreas`', () => {
+    const { themes } = normalizeColorThemes({ t: { tokens: true, neutralTint: 'vivid', light, dark: { ...dark, neutralTint: false, brandAreas: true } } })
     expect(themes['t-light']).toMatchObject({ neutralTint: 'vivid' })
-    expect(themes['t-light']).not.toHaveProperty('surfaces')
-    expect(themes['t-dark']).toMatchObject({ neutralTint: false, surfaces: 'bold' })
+    expect(themes['t-light']).not.toHaveProperty('brandAreas')
+    expect(themes['t-dark']).toMatchObject({ neutralTint: false, brandAreas: true })
   })
 
   it('deve aplicar `neutralTint` por override num tema existente', () => {

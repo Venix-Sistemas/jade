@@ -43,7 +43,9 @@ export interface ThemeVariant extends ThemePalette {
   id?: string
   /** `ThemeMeta.neutralTint` for this variant only; wins over the theme's. */
   neutralTint?: NeutralTint
-  /** `ThemeMeta.surfaces` for this variant only; wins over the theme's. */
+  /** `ThemeMeta.brandAreas` for this variant only; wins over the theme's. */
+  brandAreas?: boolean
+  /** @deprecated Use `brandAreas` or `neutralTint`. See `ThemeMeta.surfaces`. */
   surfaces?: ThemeSurfaces
   /** `ThemeMeta.borders` for this variant only; wins over the theme's. */
   borders?: ThemeBorders
@@ -122,12 +124,12 @@ export interface ThemeMeta {
    * (`bg-subtle`, `bg-muted`) come out tinted, borders colored, text a deep
    * tone of the hue. For a light theme on a white page that still reads as
    * colorful. Contrast is the same as the default. Default: `true` on a dark
-   * variant; a light one that doesn't set it gets `surfaces: 'bold'`, whose
+   * variant; a light one that doesn't set it gets `brandAreas`, whose
    * neutrals are the `'vivid'` ones.
    */
   neutralTint?: NeutralTint
   /**
-   * Only with `tokens`. `'bold'` (default of a light variant that sets no
+   * Only with `tokens`. `true` (default of a light variant that sets no
    * `neutralTint`) adds a **scope** for areas painted in the brand color (a
    * side menu, a header, some cards). Inside an element with
    * `data-jade-surface="bold"` the neutral and role tokens (`--jade-bg`,
@@ -138,9 +140,14 @@ export interface ThemeMeta {
    * registers a `<variant>-bold` theme for `<v-navigation-drawer theme>`,
    * `<v-card theme>`… The page itself is not painted: you choose where. Its
    * neutrals are the `neutralTint` set, else the `'vivid'` ones.
+   */
+  brandAreas?: boolean
+  /**
+   * The older name of two options: `'bold'` is `brandAreas: true`, `'soft'` is
+   * `neutralTint: true` and `'vivid'` is `neutralTint: 'vivid'`. It wins over
+   * them when they are next to it.
    *
-   * `'soft'` and `'vivid'` are deprecated names for `neutralTint: true` and
-   * `neutralTint: 'vivid'`, removed in 2.0. They win over a `neutralTint`.
+   * @deprecated Use `brandAreas` or `neutralTint`. Removed in 2.0.
    */
   surfaces?: ThemeSurfaces
   /**
@@ -204,7 +211,7 @@ export type ThemeMenu = 'plain' | 'faint' | 'soft' | 'bold'
 /** How much the card and menu outlines stand out. See `ThemeMeta.borders`. */
 export type ThemeBorders = 'default' | 'soft'
 
-/** Areas in the brand color; `'soft'` and `'vivid'` are deprecated names for a `neutralTint`. See `ThemeMeta.surfaces`. */
+/** @deprecated The values of `ThemeMeta.surfaces`. Removed in 2.0. */
 export type ThemeSurfaces = 'soft' | 'vivid' | 'bold'
 
 /**

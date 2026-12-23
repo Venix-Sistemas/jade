@@ -145,13 +145,12 @@ export function parseStepRef(ref: unknown): { scale: string, step: number } | nu
 }
 
 /**
- * The `surfaces` of a variant: the one set, else `'bold'` on a light variant
- * that doesn't choose its neutrals with `neutralTint` either. A dark variant
- * has none by default.
+ * Whether a variant has areas in the brand color: its `brandAreas`, else
+ * only a light variant that doesn't choose its neutrals with `neutralTint`
+ * either.
  */
-export function surfacesOf(entry: { dark?: boolean, neutralTint?: NeutralTint, surfaces?: string }): 'bold' | undefined {
-  const byDefault = entry.dark === false && entry.neutralTint === undefined
-  return entry.surfaces === 'bold' || byDefault ? 'bold' : undefined
+export function hasBrandAreas(entry: { dark?: boolean, neutralTint?: NeutralTint, brandAreas?: boolean }): boolean {
+  return entry.brandAreas ?? (entry.dark === false && entry.neutralTint === undefined)
 }
 
 /** The contrast level of a variant's tokens: its own `contrast: 'AAA'`, else the project's. */
@@ -162,10 +161,10 @@ export function levelOf<Level extends 'AA' | 'AAA'>(colors: { contrast?: 'AAA' }
 /**
  * How the neutral tokens are tinted: `true` leans slightly toward the primary's
  * hue, `false` is plain gray, `'vivid'` takes the hue at a clearly visible
- * strength. A variant that doesn't set it gets `'vivid'` when it is bold (see
- * `surfacesOf`), else `true`.
+ * strength. A variant that doesn't set it gets `'vivid'` when it has brand
+ * areas (see `hasBrandAreas`), else `true`.
  */
-export function neutralTintOf(entry: Parameters<typeof surfacesOf>[0]): boolean | 'vivid' {
+export function neutralTintOf(entry: Parameters<typeof hasBrandAreas>[0]): boolean | 'vivid' {
   if (entry.neutralTint === 'gray') return false // its backgrounds are gray by now, see `neutralsOf` in merge-themes.ts
-  return entry.neutralTint ?? (surfacesOf(entry) === 'bold' ? 'vivid' : true)
+  return entry.neutralTint ?? (hasBrandAreas(entry) ? 'vivid' : true)
 }

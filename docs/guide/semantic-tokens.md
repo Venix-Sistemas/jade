@@ -62,7 +62,7 @@ Outlines are `border` (a divider, decoration), `border-strong` (a form field) an
 
 Two rules cover the rest:
 
-- **Any text reads on any neutral background.** `text`, `text-muted` and every `text-<role>` reach the contrast level on `bg`, `bg-subtle`, `bg-muted`, `bg-hover` and `bg-active`, on the page and inside the [brand areas](#surfaces) and the [side menu](#side-menu). (`text-disabled` doesn't: it is only for disabled controls.)
+- **Any text reads on any neutral background.** `text`, `text-muted` and every `text-<role>` reach the contrast level on `bg`, `bg-subtle`, `bg-muted`, `bg-hover` and `bg-active`, on the page and inside the [brand areas](#brand-areas) and the [side menu](#side-menu). (`text-disabled` doesn't: it is only for disabled controls.)
 - **A fill is never a text color.** `fill-<role>`, like `--jade-primary`, is legible as text only when the color helps. Colored text is `text-<role>`.
 
 [`venix-jade audit`](color-audit.md) finds the places in a project that break them.
@@ -154,7 +154,7 @@ Every option here goes on the theme, for both modes, or inside `light`/`dark` fo
 | Option | Values | Default | What it changes |
 | ------ | ------ | ------- | --------------- |
 | [`neutralTint`](#neutral-tint) | `'vivid'`, `true`, `false`, `'gray'` | `true` on a dark variant, `'vivid'` on a light one | How much color the cards, borders and texts take, from the most to none |
-| [`surfaces`](#surfaces) | `'bold'` | `'bold'` on a light variant without `neutralTint` | Adds areas painted in the brand color |
+| [`brandAreas`](#brand-areas) | `true`, `false` | `true` on a light variant without `neutralTint` | Adds areas painted in the brand color |
 | [`menu`](#side-menu) | `'plain'`, `'faint'`, `'soft'`, `'bold'` | `'bold'` on a bold variant, else `'faint'` (dark) or `'soft'` (light) | How much brand color a side menu takes |
 | [`backgroundTone`](#background-tone) | `'theme'`, `'neutral'`, `'brand'` | `'theme'` | The color of the page, and only of it |
 | [`borders`](#borders) | `'default'`, `'soft'` | `'default'` | How much the outlines of cards and menus stand out |
@@ -169,7 +169,7 @@ Every option here goes on the theme, for both modes, or inside `light`/`dark` fo
 | `false` | Nothing of `primary`: plain grays over a gray `background`, a trace of its hue over a colored one | As written |
 | `'gray'` | Pure gray | Turned gray |
 
-On a dark variant the neutral tokens lean very slightly toward the hue of `primary` by default, so the surfaces feel of one piece with the theme (a light variant is [bold](#surfaces) by default, with the stronger tint described below). A `background` that already has a color of its own (a peach `#FFF8F0`, say) is not pulled toward `primary`: its own hue is kept, and the surfaces and borders get more of it the farther they sit from the page, the way a hand-made palette does, so a card doesn't look grayer than the page behind it. A gray `background` (`#FAFAFA`, `#0C0C0C`) works as described above. Set `neutralTint: false` to leave `primary` out of them (contrast is the same either way).
+On a dark variant the neutral tokens lean very slightly toward the hue of `primary` by default, so the surfaces feel of one piece with the theme (a light variant has [brand areas](#brand-areas) by default, with the stronger tint described below). A `background` that already has a color of its own (a peach `#FFF8F0`, say) is not pulled toward `primary`: its own hue is kept, and the surfaces and borders get more of it the farther they sit from the page, the way a hand-made palette does, so a card doesn't look grayer than the page behind it. A gray `background` (`#FAFAFA`, `#0C0C0C`) works as described above. Set `neutralTint: false` to leave `primary` out of them (contrast is the same either way).
 
 **A colorful light theme.** `neutralTint: 'vivid'` keeps the page (`bg`) exactly as the `background` and gives every other neutral the hue of `primary` at a clearly visible strength: cards and panels (`bg-subtle`, `bg-muted`) come out tinted, borders colored and text a deep tone of the hue, so a white page full of cards reads as colorful instead of white on white. The contrast pairs and the steps are the same as the default; only the chroma changes. For a stronger card, lift it to a later step: `tokens: { 'bg-subtle': 'neutral-4' }` (muted text is placed to reach the level over it). Combine it with the role tokens (`bg-success`, `bg-warning`, `fill-primary`…) for status cards and headers in their own colors.
 
@@ -186,15 +186,17 @@ color: {
 }
 ```
 
-### Surfaces
+<a id="surfaces"></a>
 
-`surfaces: 'bold'` is for a client who wants the brand color on a big part of the page (a side menu, a header, some cards) instead of white or black everywhere. The page's neutrals still come from `neutralTint` when it is set, and are the vivid ones otherwise, so `surfaces: 'bold'` with `neutralTint: false` is brand panels on a page with gray cards. For a colored side menu alone, [`menu: 'bold'`](#side-menu) is enough.
+### Brand areas
 
-> **Deprecated:** `surfaces: 'soft'` and `'vivid'` are older names for `neutralTint: true` and `neutralTint: 'vivid'`. They keep working in 1.x, with a build warning that shows the replacement, and go away in 2.0. `menu: 'soft'` and `borders: 'soft'` are other options and stay.
+`brandAreas: true` is for a client who wants the brand color on a big part of the page (a side menu, a header, some cards) instead of white or black everywhere. The page's neutrals still come from `neutralTint` when it is set, and are the vivid ones otherwise, so `brandAreas: true` with `neutralTint: false` is brand panels on a page with gray cards. For a colored side menu alone, [`menu: 'bold'`](#side-menu) is enough.
 
-**The default depends on the mode:** a light variant is `'bold'`, a dark one is not (it keeps the subtle tint). Set it on the theme for both variants, or inside `light`/`dark` for one of them, which wins. A light variant that sets `neutralTint` and no `surfaces` follows its `neutralTint` and is not bold.
+> **Deprecated:** `surfaces` was the older name of two options. `'bold'` is `brandAreas: true`, `'soft'` is `neutralTint: true` and `'vivid'` is `neutralTint: 'vivid'`. It keeps working in 1.x, with a build warning that shows the replacement, and goes away in 2.0. `menu: 'soft'` and `'bold'`, `borders: 'soft'` and the `data-jade-surface` attribute are other things and stay.
 
-`'bold'` is `'vivid'` for the page (unless `neutralTint` says otherwise) plus a **scope**. Inside an element with `data-jade-surface="bold"` the tokens are redefined on a deep tone of `primary`, so what you put in it adapts by itself:
+**The default depends on the mode:** a light variant has them, a dark one doesn't (it keeps the subtle tint). Set it on the theme for both variants, or inside `light`/`dark` for one of them, which wins. A light variant that sets `neutralTint` and no `brandAreas` has none.
+
+With them, the page's neutrals are the `'vivid'` ones (unless `neutralTint` says otherwise), and there is a **scope**. Inside an element with `data-jade-surface="bold"` the tokens are redefined on a deep tone of `primary`, so what you put in it adapts by itself:
 
 ```vue
 <aside data-jade-surface="bold">
@@ -216,8 +218,8 @@ color: {
   themes: {
     marca: {
       tokens: true,
-      light: { primary: '#2D900C', background: '#FFFFFF' }, // bold by default
-      dark: { primary: '#4CAF50', background: '#0C1A0C', surfaces: 'bold' },
+      light: { primary: '#2D900C', background: '#FFFFFF' }, // with brand areas by default
+      dark: { primary: '#4CAF50', background: '#0C1A0C', brandAreas: true },
     },
   },
 }
@@ -225,7 +227,7 @@ color: {
 
 ### Side menu
 
-Put `data-jade-surface="menu"` on a side menu and the tokens inside it are redefined so it stands apart from the page. `menu` chooses how much brand color it takes: `'plain'`, none (black on a dark theme, white on a light one, in grays; only when you ask for it); `'faint'`, the page's own tone with a trace of `primary`, barely set apart (on a `background` with a color of its own, as a seasonal theme's, the menu takes that hue and only its selected item the primary's); `'soft'`, a light tone of `primary`; or `'bold'`, the same panel as the bold scope, also on a theme that isn't bold. Left out, it is `'bold'` on a bold variant, `'faint'` on a dark one and `'soft'` on a light one. In every one of them the text reads at the `color.contrast` level. Like `surfaces`, set it on the theme or inside `light`/`dark`.
+Put `data-jade-surface="menu"` on a side menu and the tokens inside it are redefined so it stands apart from the page. `menu` chooses how much brand color it takes: `'plain'`, none (black on a dark theme, white on a light one, in grays; only when you ask for it); `'faint'`, the page's own tone with a trace of `primary`, barely set apart (on a `background` with a color of its own, as a seasonal theme's, the menu takes that hue and only its selected item the primary's); `'soft'`, a light tone of `primary`; or `'bold'`, the same panel as the bold scope, also on a theme that isn't bold. Left out, it is `'bold'` on a bold variant, `'faint'` on a dark one and `'soft'` on a light one. In every one of them the text reads at the `color.contrast` level. Like `brandAreas`, set it on the theme or inside `light`/`dark`.
 
 ```vue
 <aside data-jade-surface="menu">
@@ -268,7 +270,7 @@ color: {
 
 ### Quiet outlines
 
-On a dark theme, a line much lighter than the card it surrounds can read as a neon glow. `borders: 'soft'` brings the outlines of cards, panels and menus next to the color of the card: `--jade-border` and `--jade-border-<role>`, also inside a bold scope. The outlines of form fields (`border-strong`) and the focus ring keep their contrast. Like `surfaces`, set it on the theme or inside `light`/`dark`; `'default'` is the standard line.
+On a dark theme, a line much lighter than the card it surrounds can read as a neon glow. `borders: 'soft'` brings the outlines of cards, panels and menus next to the color of the card: `--jade-border` and `--jade-border-<role>`, also inside a bold scope. The outlines of form fields (`border-strong`) and the focus ring keep their contrast. Like `brandAreas`, set it on the theme or inside `light`/`dark`; `'default'` is the standard line.
 
 ```ts
 color: {
@@ -334,7 +336,7 @@ The tokens are generated at build time with [Adobe Leonardo](https://github.com/
 
 ## Built-in themes and `experimental`
 
-Venix, Neutral, the seasonal themes and the accessibility themes ship with `tokens: true`, **next to** the old model: `--jade-primary`, `--jade-background2`… keep the values they had (the light Venix red is the one change: `#d80000`, so the text on it is white). Their light variants (the accessibility themes aside) are bold, as any light variant is by default: the page keeps its `background`, cards, borders and text take the hue of the theme's `primary`, and elements with `data-jade-surface="bold"` are painted in it. The dark Venix keeps plain grays (`neutralTint: false`, `backgroundTone: 'neutral'`), with a `'faint'` side menu; the dark seasonal themes keep the hue of their own `background`. Set `neutralTint: true` on a theme to give its light variant the subtle tint too (and no brand areas), or `surfaces: 'bold'` to make the dark one bold. Neutral keeps plain grays in both modes (`neutralTint: false`), with a `'soft'` side menu. The accessibility themes have no bold areas, which would blur the difference between their status colors.
+Venix, Neutral, the seasonal themes and the accessibility themes ship with `tokens: true`, **next to** the old model: `--jade-primary`, `--jade-background2`… keep the values they had (the light Venix red is the one change: `#d80000`, so the text on it is white). Their light variants (the accessibility themes aside) are bold, as any light variant is by default: the page keeps its `background`, cards, borders and text take the hue of the theme's `primary`, and elements with `data-jade-surface="bold"` are painted in it. The dark Venix keeps plain grays (`neutralTint: false`, `backgroundTone: 'neutral'`), with a `'faint'` side menu; the dark seasonal themes keep the hue of their own `background`. Set `neutralTint: true` on a theme to give its light variant the subtle tint too (and no brand areas), or `brandAreas: true` to give them to the dark one. Neutral keeps plain grays in both modes (`neutralTint: false`), with a `'soft'` side menu. The accessibility themes have no bold areas, which would blur the difference between their status colors.
 
 Two things are left as they were for projects that already exist:
 

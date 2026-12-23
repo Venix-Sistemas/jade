@@ -61,7 +61,7 @@ export function findColorOptionIssues(option: ModuleOptions['color'], colors: Co
   const baseThemes = getBaseThemeEntries()
   messages.push(
     ...findDeprecatedThemeEntries(baseThemes, colors.themes),
-    ...findDeprecatedSurfaces(colors.themes),
+    ...findDeprecatedSurfaces(baseThemes, colors.themes),
     ...findDeprecatedNeutralBackgrounds(baseThemes, colors.themes),
   )
   if (!colors.enabled) return messages

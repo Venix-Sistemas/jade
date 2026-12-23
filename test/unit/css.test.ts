@@ -15,7 +15,7 @@ describe('processTheme', () => {
   // Sem bold (o padrão das variantes claras): a camada que o escopo põe sobre a scrollbar é testada em `bold.test.ts`
   const theme = loadTheme()
   for (const colors of Object.values(theme.colors.themes)) {
-    delete colors.surfaces
+    delete colors.brandAreas
     colors.neutralTint = true
   }
   const overlayTheme = { ...theme, customScrollbar: { ...theme.customScrollbar, overlay: true } }

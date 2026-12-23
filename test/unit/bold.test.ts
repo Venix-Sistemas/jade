@@ -8,32 +8,32 @@ import { contrastRatio, relativeLuminance } from '../../src/shared/utils/contras
 import { normalizeColorThemes } from '../../src/shared/utils/merge-themes'
 import type { ColorsConfig, ThemeColors, ThemeConfig } from '../../src/shared/types'
 
-const GREEN: ThemeColors = { dark: false, tokens: true, surfaces: 'bold', primary: '#2D900C', secondary: '#1565C0', background: '#FFFFFF' }
-const GREEN_DARK: ThemeColors = { dark: true, tokens: true, surfaces: 'bold', primary: '#2D900C', secondary: '#64B5F6', background: '#121212' }
-const YELLOW: ThemeColors = { dark: false, tokens: true, surfaces: 'bold', primary: '#F4B400', background: '#FFFFFF' }
-const PINK: ThemeColors = { dark: false, tokens: true, surfaces: 'bold', primary: '#C2185B', background: '#FFFFFF' }
-const RED: ThemeColors = { dark: false, tokens: true, surfaces: 'bold', primary: '#FF0000', secondary: '#FF8800', background: '#FAFAFA' }
+const GREEN: ThemeColors = { dark: false, tokens: true, brandAreas: true, primary: '#2D900C', secondary: '#1565C0', background: '#FFFFFF' }
+const GREEN_DARK: ThemeColors = { dark: true, tokens: true, brandAreas: true, primary: '#2D900C', secondary: '#64B5F6', background: '#121212' }
+const YELLOW: ThemeColors = { dark: false, tokens: true, brandAreas: true, primary: '#F4B400', background: '#FFFFFF' }
+const PINK: ThemeColors = { dark: false, tokens: true, brandAreas: true, primary: '#C2185B', background: '#FFFFFF' }
+const RED: ThemeColors = { dark: false, tokens: true, brandAreas: true, primary: '#FF0000', secondary: '#FF8800', background: '#FAFAFA' }
 const VARIANTS = [['verde claro', GREEN], ['verde escuro', GREEN_DARK], ['amarelo', YELLOW], ['rosa', PINK], ['vermelho', RED]] as const
 
 const BACKGROUNDS = ['bg', 'bg-subtle', 'bg-muted', 'bg-hover', 'bg-active']
 const tokensOf = (colors: ThemeColors, level: 'AA' | 'AAA' = 'AA') => Object.fromEntries(generateBoldSurface(colors, level)!.tokens)
 
 describe('generateBoldSurface', () => {
-  it('não deve gerar sem `surfaces: "bold"`, sem tokens ou sem seed', () => {
-    expect(generateBoldSurface({ ...GREEN, surfaces: undefined, neutralTint: 'vivid' })).toBeNull()
-    expect(generateBoldSurface({ ...GREEN_DARK, surfaces: undefined })).toBeNull()
+  it('não deve gerar sem `brandAreas`, sem tokens ou sem seed', () => {
+    expect(generateBoldSurface({ ...GREEN, brandAreas: undefined, neutralTint: 'vivid' })).toBeNull()
+    expect(generateBoldSurface({ ...GREEN_DARK, brandAreas: undefined })).toBeNull()
     expect(generateBoldSurface({ ...GREEN, tokens: false })).toBeNull()
-    expect(generateBoldSurface({ dark: false, tokens: true, surfaces: 'bold', background: '#FFFFFF' })).toBeNull()
+    expect(generateBoldSurface({ dark: false, tokens: true, brandAreas: true, background: '#FFFFFF' })).toBeNull()
   })
 
   it('deve ser o padrão de uma variante clara, mas não da escura', () => {
-    expect(generateBoldSurface({ ...GREEN, surfaces: undefined })).toEqual(generateBoldSurface(GREEN))
-    expect(generateBoldSurface({ ...GREEN_DARK, surfaces: undefined })).toBeNull()
+    expect(generateBoldSurface({ ...GREEN, brandAreas: undefined })).toEqual(generateBoldSurface(GREEN))
+    expect(generateBoldSurface({ ...GREEN_DARK, brandAreas: undefined })).toBeNull()
   })
 
   it('não deve ser o padrão de uma variante clara que escolhe os neutros com `neutralTint`', () => {
     for (const neutralTint of [true, false, 'vivid'] as const) {
-      expect(generateBoldSurface({ ...GREEN, surfaces: undefined, neutralTint })).toBeNull()
+      expect(generateBoldSurface({ ...GREEN, brandAreas: undefined, neutralTint })).toBeNull()
     }
   })
 
@@ -89,7 +89,7 @@ describe('generateBoldSurface', () => {
   })
 
   it('deve dar a uma variante escura de semente clara um painel profundo com texto branco, não um painel claro', () => {
-    const lightSeed: ThemeColors = { dark: true, tokens: true, surfaces: 'bold', primary: '#6FCF7F', background: '#121212' }
+    const lightSeed: ThemeColors = { dark: true, tokens: true, brandAreas: true, primary: '#6FCF7F', background: '#121212' }
     const bold = generateBoldSurface(lightSeed)!
     const tokens = Object.fromEntries(bold.tokens)
     expect(bold.dark).toBe(true)
@@ -116,34 +116,48 @@ describe('generateBoldSurface', () => {
   })
 })
 
-describe('surfaces e neutralTint', () => {
+describe('brandAreas e neutralTint', () => {
   const page = (colors: ThemeColors) => Object.fromEntries(generateTokens(colors))
 
-  it('deve usar o neutro vivid com `surfaces: "bold"` sem `neutralTint`', () => {
-    expect(page(GREEN)).toEqual(page({ ...GREEN, surfaces: undefined, neutralTint: 'vivid' }))
+  it('deve usar o neutro vivid com `brandAreas` sem `neutralTint`', () => {
+    expect(page(GREEN)).toEqual(page({ ...GREEN, brandAreas: undefined, neutralTint: 'vivid' }))
   })
 
-  it.each([['soft', true], ['vivid', 'vivid']] as const)('deve trocar o nome antigo `surfaces: "%s"` por `neutralTint: %s`, que ganha do definido', (surfaces, neutralTint) => {
+  it.each([['soft', true], ['vivid', 'vivid']] as const)('deve trocar o nome antigo `surfaces: "%s"` por `neutralTint: %s` sem áreas da marca, que ganha do definido', (surfaces, neutralTint) => {
     const light = { primary: '#2D900C', background: '#FFFFFF' }
     const dark = { primary: '#4CAF50', background: '#121212' }
     const resolve = (options: object) => normalizeColorThemes({ t: { tokens: true, ...options, light, dark } }).themes
-    expect(resolve({ surfaces })).toEqual(resolve({ neutralTint }))
-    expect(resolve({ surfaces, neutralTint: false })).toEqual(resolve({ neutralTint }))
+    expect(resolve({ surfaces })).toEqual(resolve({ neutralTint, brandAreas: false }))
+    expect(resolve({ surfaces, neutralTint: false, brandAreas: true })).toEqual(resolve({ neutralTint, brandAreas: false }))
   })
 
-  it.each([false, true, 'vivid'] as const)('com `surfaces: "bold"`, deve deixar a página no `neutralTint: %s` definido', (neutralTint) => {
-    expect(page({ ...GREEN, neutralTint })).toEqual(page({ ...GREEN, surfaces: undefined, neutralTint }))
+  it('deve trocar o nome antigo `surfaces: "bold"` por `brandAreas: true`, também numa variante só', () => {
+    const light = { primary: '#2D900C', background: '#FFFFFF' }
+    const dark = { primary: '#4CAF50', background: '#121212' }
+    const resolve = (theme: object, variant: object) => normalizeColorThemes({ t: { tokens: true, ...theme, light, dark: { ...dark, ...variant } } }).themes
+    expect(resolve({ surfaces: 'bold' }, {})).toEqual(resolve({ brandAreas: true }, {}))
+    expect(resolve({}, { surfaces: 'bold' })).toEqual(resolve({}, { brandAreas: true }))
+    expect(resolve({ surfaces: 'bold' }, { surfaces: 'soft' })).toEqual(resolve({ brandAreas: true }, { neutralTint: true, brandAreas: false }))
+  })
+
+  it('`brandAreas: false` tira as áreas da marca de uma variante clara, sem escolher os neutros', () => {
+    expect(generateBoldSurface({ ...GREEN, brandAreas: false })).toBeNull()
+    expect(page({ ...GREEN, brandAreas: false })).toEqual(page({ ...GREEN, brandAreas: undefined, neutralTint: true }))
+  })
+
+  it.each([false, true, 'vivid'] as const)('com `brandAreas`, deve deixar a página no `neutralTint: %s` definido', (neutralTint) => {
+    expect(page({ ...GREEN, neutralTint })).toEqual(page({ ...GREEN, brandAreas: undefined, neutralTint }))
     expect(generateBoldSurface({ ...GREEN, neutralTint })).toEqual(generateBoldSurface(GREEN))
   })
 
-  it('deve levar `surfaces` do tema para as variantes', () => {
+  it('deve levar `brandAreas` do tema para as variantes', () => {
     const light = { primary: '#2D900C', background: '#FFFFFF' }
-    const { themes } = normalizeColorThemes({ t: { tokens: true, surfaces: 'bold', light, dark: { primary: '#4CAF50', background: '#121212' } } })
-    expect(themes['t-light']).toMatchObject({ tokens: true, surfaces: 'bold' })
-    expect(themes['t-dark']).toMatchObject({ tokens: true, surfaces: 'bold' })
-    expect(normalizeColorThemes({ t: { tokens: true, light } }).themes['t-light']).not.toHaveProperty('surfaces')
+    const { themes } = normalizeColorThemes({ t: { tokens: true, brandAreas: true, light, dark: { primary: '#4CAF50', background: '#121212' } } })
+    expect(themes['t-light']).toMatchObject({ tokens: true, brandAreas: true })
+    expect(themes['t-dark']).toMatchObject({ tokens: true, brandAreas: true })
+    expect(normalizeColorThemes({ t: { tokens: true, light } }).themes['t-light']).not.toHaveProperty('brandAreas')
     // sem tokens também: o `experimental` pode ligá-los depois
-    expect(normalizeColorThemes({ t: { surfaces: 'bold', light } }).themes['t-light']).toMatchObject({ surfaces: 'bold' })
+    expect(normalizeColorThemes({ t: { brandAreas: true, light } }).themes['t-light']).toMatchObject({ brandAreas: true })
   })
 })
 
@@ -163,8 +177,8 @@ describe('generateBoldCss', () => {
   })
 
   it('não deve escrever nada sem bold', () => {
-    expect(generateThemeVars('x', { ...GREEN, surfaces: undefined, neutralTint: 'vivid' })).not.toContain('data-jade-surface=\'bold\'')
-    expect(generateBoldCss('x', { ...GREEN_DARK, surfaces: undefined })).toBe('')
+    expect(generateThemeVars('x', { ...GREEN, brandAreas: undefined, neutralTint: 'vivid' })).not.toContain('data-jade-surface=\'bold\'')
+    expect(generateBoldCss('x', { ...GREEN_DARK, brandAreas: undefined })).toBe('')
   })
 
   it('deve escrever o AAA do escopo em prefers-contrast: more só com highContrast, e só o que muda', () => {
@@ -190,7 +204,7 @@ describe('barra de rolagem no painel', () => {
   })
 
   it('deve ler as variáveis do painel com a cor do tema como reserva, quando há um tema bold', () => {
-    const css = generateCustomScrollbarCSS(theme({ surfaces: 'bold' }))
+    const css = generateCustomScrollbarCSS(theme({ brandAreas: true }))
     expect(css).toContain('var(--jade-scrollbar-thumb, var(--jade-primary))')
     expect(css).toContain('var(--jade-scrollbar-thumb-hover, var(--jade-secondary))')
     expect(css).toContain('var(--jade-scrollbar-track, var(--jade-background2, var(--jade-bg-subtle)))')
@@ -198,13 +212,13 @@ describe('barra de rolagem no painel', () => {
   })
 
   it('não deve mudar o CSS da barra sem tema bold', () => {
-    const css = generateCustomScrollbarCSS(theme({ surfaces: undefined, neutralTint: 'vivid' }))
+    const css = generateCustomScrollbarCSS(theme({ brandAreas: undefined, neutralTint: 'vivid' }))
     expect(css).not.toContain('--jade-scrollbar-')
     expect(css).not.toContain('data-jade-surface')
   })
 
   it('deve manter uma cor literal escolhida pelo projeto também dentro do painel', () => {
-    const css = generateCustomScrollbarCSS(theme({ surfaces: 'bold' }, { thumb: '#123456' }))
+    const css = generateCustomScrollbarCSS(theme({ brandAreas: true }, { thumb: '#123456' }))
     expect(css).toContain('background: #123456;')
     expect(css).not.toContain('--jade-scrollbar-thumb,')
   })
@@ -233,7 +247,7 @@ describe('Vuetify com bold', () => {
   })
 
   it('não deve registrar `-bold` para temas sem bold', () => {
-    const themes = buildVuetifyThemes(config({ verde: { ...GREEN, surfaces: undefined, neutralTint: 'vivid' } }))
+    const themes = buildVuetifyThemes(config({ verde: { ...GREEN, brandAreas: undefined, neutralTint: 'vivid' } }))
     expect(Object.keys(themes)).toEqual(['verde'])
   })
 })

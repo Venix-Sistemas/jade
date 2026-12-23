@@ -21,7 +21,7 @@ export function colorTheme(contrast: ContrastLevel, highContrast: boolean) {
         },
         // Sementes difíceis: claras demais, escuras demais, sem matiz e um fundo colorido
         extremos: {
-          light: { primary: '#FFE600', background: '#FFF8F0', neutralTint: 'vivid', surfaces: 'bold' },
+          light: { primary: '#FFE600', background: '#FFF8F0', neutralTint: 'vivid', brandAreas: true },
           dark: { primary: '#111111', background: '#2A0033', borders: 'soft', menu: 'bold' },
         },
         // Só um fundo, no meio da escala de luminosidade

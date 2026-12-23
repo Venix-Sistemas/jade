@@ -10,7 +10,7 @@ import { contrastRatio } from '../../src/shared/utils/contrast'
 import { hexToOklab, hueOf } from '../../src/shared/utils/oklab'
 import type { ThemeColors } from '../../src/shared/types'
 
-const LIGHT: ThemeColors = { dark: false, tokens: true, surfaces: 'bold', primary: '#0B6E8A', secondary: '#0A6462', background: '#F4FAFC' }
+const LIGHT: ThemeColors = { dark: false, tokens: true, brandAreas: true, primary: '#0B6E8A', secondary: '#0A6462', background: '#F4FAFC' }
 const DARK: ThemeColors = { dark: true, primary: '#4FC3D9', background: '#08141A' }
 const THEMES = { 'sea-light': LIGHT, 'sea-dark': DARK }
 const OPTIONS = { contrast: 'AA', highContrast: false, legacyNames: false, vuetify0: false } as const
@@ -32,7 +32,7 @@ describe('escolhas do visitante', () => {
   it('liga os tokens, e normal tira o bold de uma variante clara', () => {
     expect(applyChoice(DARK, choiceOf(DARK)).tokens).toBe(true)
     const normal = applyChoice(LIGHT, { ...choiceOf(LIGHT), bold: false })
-    expect(normal).not.toHaveProperty('surfaces')
+    expect(normal.brandAreas).toBe(false)
     expect(generateThemeVars('sea-light', normal)).not.toContain('data-jade-surface=\'bold\'')
   })
 

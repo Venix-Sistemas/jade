@@ -181,7 +181,7 @@ import { useJade } from '../composables/useVenixTheme'
 import { useThemeLab } from '../composables/useThemeLab'
 import { LAB_COLORS, applyChoice, asHex, choiceOf } from '../../shared/lab/choice'
 import { deriveSeeds } from '../../shared/utils/derive-seeds'
-import { surfacesOf } from '../../shared/token-names'
+import { hasBrandAreas } from '../../shared/token-names'
 import type { LabChoice, LabColor } from '../../shared/lab/choice'
 import type { ThemeMode } from '../../shared/types'
 
@@ -260,7 +260,7 @@ const colorSections = computed(() => ([
 // The same rule as `menuOf` (css/menu.ts), without bringing the color engine along
 const menu = computed(() => {
   const applied = applyChoice(base.value!, current.value)
-  return applied.menu ?? (surfacesOf(applied) === 'bold' ? 'bold' : applied.dark === true ? 'faint' : 'soft')
+  return applied.menu ?? (hasBrandAreas(applied) ? 'bold' : applied.dark === true ? 'faint' : 'soft')
 })
 
 const owner = computed(() => Object.entries(theme.colors.groups).find(([, group]) => Object.values(group.variants).includes(id.value))?.[0] ?? id.value)
@@ -387,7 +387,7 @@ const copyConfig = async () => {
     entries[name][side] = {
       // Only what was changed: the rest is the theme's already
       ...Object.fromEntries(LAB_COLORS.filter(color => choice.colors?.[color]).map(color => [color, applied[color]])),
-      ...(choice.bold && { surfaces: 'bold' }),
+      brandAreas: choice.bold,
       // Left out when the theme sets the same: its `'gray'` reads as `false` here
       ...(own.neutralTint !== choice.tint && { neutralTint: choice.tint }),
       borders: choice.borders,

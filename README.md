@@ -131,7 +131,7 @@ Jade is a set of independent modules, each configured under its own key in `veni
 | ----- | ------------ |
 | [Seasonal themes](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/seasonal-themes.md) | Dates, movable holidays, dates by language, your own seasons |
 | [Accessibility themes](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/accessibility-themes.md) | High contrast, color blindness, photophobia, dyslexia |
-| [Semantic tokens](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/semantic-tokens.md) | Token names, surfaces, side menu, contrast, `experimental` |
+| [Semantic tokens](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/semantic-tokens.md) | Token names, brand areas, side menu, contrast, `experimental` |
 | [Theme switcher](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/theme-switcher.md) | `<JadeThemeSwitcher>`: props, events, settings, styling |
 | [Theme lab](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/theme-lab.md) (experimental) | Letting the visitor edit the theme's colors |
 | [`useJade()`](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/use-jade.md) | The composable behind your own controls, typed theme names |

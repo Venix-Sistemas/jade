@@ -6,11 +6,11 @@ import { normalizeColorThemes } from '../../src/shared/utils/merge-themes'
 import type { ThemeColors } from '../../src/shared/types'
 
 const DARK: ThemeColors = { dark: true, tokens: true, neutralTint: 'vivid', primary: '#4FC3D9', secondary: '#7FD8C9', background: '#08141A' }
-const LIGHT: ThemeColors = { dark: false, tokens: true, surfaces: 'bold', primary: '#0B6E8A', secondary: '#0A6462', background: '#F4FAFC' }
+const LIGHT: ThemeColors = { dark: false, tokens: true, brandAreas: true, primary: '#0B6E8A', secondary: '#0A6462', background: '#F4FAFC' }
 const VARIANTS = [
   ['escuro', DARK],
   ['claro bold', LIGHT],
-  ['escuro bold', { ...DARK, surfaces: 'bold' } as ThemeColors],
+  ['escuro bold', { ...DARK, brandAreas: true } as ThemeColors],
 ] as const
 
 const toMap = (colors: ThemeColors) => Object.fromEntries(generateTokens(colors))
@@ -28,7 +28,7 @@ describe('borders: "soft"', () => {
 
   it.each(VARIANTS)('só muda as bordas decorativas (%s)', (_label, colors) => {
     const pairs = [[toMap(colors), toMap({ ...colors, borders: 'soft' })]]
-    if (colors.surfaces === 'bold') pairs.push([toBoldMap(colors), toBoldMap({ ...colors, borders: 'soft' })])
+    if (colors.brandAreas) pairs.push([toBoldMap(colors), toBoldMap({ ...colors, borders: 'soft' })])
     for (const [before, after] of pairs) {
       const changed = Object.keys(before!).filter(name => before![name] !== after![name])
       expect(changed).toContain('border')
@@ -37,7 +37,7 @@ describe('borders: "soft"', () => {
   })
 
   it('dentro do painel bold usa um tom mais fundo, não uma linha clara', () => {
-    const tokens = toBoldMap({ ...DARK, surfaces: 'bold', borders: 'soft' })
+    const tokens = toBoldMap({ ...DARK, brandAreas: true, borders: 'soft' })
     expect(tokens.border).toBe(tokens['bg-muted'])
     expect(contrastRatio(tokens.border!, '#000000')).toBeLessThan(contrastRatio(tokens.bg!, '#000000'))
   })

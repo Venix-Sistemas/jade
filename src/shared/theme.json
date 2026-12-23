@@ -171,7 +171,7 @@
                     "background3": "#282828"
                 },
                 "light": {
-                    "surfaces": "bold",
+                    "brandAreas": true,
                     "menu": "soft",
                     "neutralTint": false,
                     "primary": "#171717",

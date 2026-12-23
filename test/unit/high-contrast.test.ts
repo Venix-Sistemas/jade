@@ -4,7 +4,7 @@ import { generateTokens, highContrastTokens } from '../../src/shared/css/tokens'
 import { processTheme } from '../../src/shared/css'
 import { loadTheme } from '../../src/shared/utils/load'
 import type { ThemeColors } from '../../src/shared/types'
-import { surfacesOf } from '../../src/shared/token-names'
+import { hasBrandAreas } from '../../src/shared/token-names'
 
 const DARK: ThemeColors = { dark: true, tokens: true, primary: '#FF6B6B', secondary: '#FFB96A', background: '#0C0C0C' }
 const LIGHT: ThemeColors = { dark: false, tokens: true, primary: '#1D4ED8', background: '#FFFFFF' }
@@ -83,7 +83,7 @@ describe('processTheme com colors.highContrast', () => {
     // um bloco por variante; nas que têm o escopo `bold`, outro para o escopo e outro para o menu forte.
     // O menu fraco das escuras herda os textos da página, que já se leem nele (ver menu.test.ts)
     const variants = Object.values(themes).filter(colors => colors.tokens)
-    const bold = variants.filter(colors => surfacesOf(colors) === 'bold').length
+    const bold = variants.filter(colors => hasBrandAreas(colors)).length
     expect(on.split(MEDIA).length - 1).toBe(variants.length + 2 * bold)
     expect(on.startsWith(off.slice(0, 200))).toBe(true)
   })

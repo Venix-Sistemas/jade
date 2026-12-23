@@ -21,7 +21,7 @@ describe('menu lateral', () => {
     expect(menuOf(LIGHT)).toBe('bold')
     expect(menuOf(DARK)).toBe('faint')
     expect(menuOf({ ...LIGHT, neutralTint: false })).toBe('soft')
-    expect(menuOf({ ...DARK, surfaces: 'bold' })).toBe('bold')
+    expect(menuOf({ ...DARK, brandAreas: true })).toBe('bold')
     expect(menuOf({ ...LIGHT, menu: 'soft' })).toBe('soft')
     expect(menuOf({ ...DARK, menu: 'bold' })).toBe('bold')
   })

@@ -9,12 +9,11 @@ import { PANEL_SCROLLBAR_VARS, changedTokens, declareTokens, highContrastCss } f
 import { vuetify0Vars } from './vuetify0'
 import { themeSelector } from './selector'
 import type { LabSelector } from './selector'
-import { NEUTRAL_TOKENS, ROLE_TOKENS, TOKEN_ROLES as ROLES, levelOf, roleTokenName, surfacesOf, tokensEnabled } from '../token-names'
+import { NEUTRAL_TOKENS, ROLE_TOKENS, TOKEN_ROLES as ROLES, hasBrandAreas, levelOf, roleTokenName, tokensEnabled } from '../token-names'
 
 /**
- * The `bold` surfaces of a theme variant (`surfaces: 'bold'`, the default of a
- * light one): a scope for
- * areas painted in the brand color. Inside an element with
+ * The brand areas of a theme variant (`brandAreas`, on by default on a light
+ * one): a scope for areas painted in the brand color. Inside an element with
  * `data-jade-surface="bold"` the semantic tokens are redefined on a deep tone
  * of the first seed (`primary`), so a menu, a header or a card in the brand
  * color holds text, borders and buttons that reach the same WCAG contrast as
@@ -127,13 +126,12 @@ export interface BoldSurface {
 const boldCache = new Map<string, BoldSurface | null>()
 
 /**
- * The tokens of the bold scope of a variant, or `null` when it has none: its
- * `surfaces` aren't `'bold'` (see `surfacesOf`), or it has no seed to build the
- * surface from.
+ * The tokens of the bold scope of a variant, or `null` when it has none: no
+ * brand areas (see `hasBrandAreas`), or no seed to build the surface from.
  */
 export function generateBoldSurface(colors: ThemeColors, requested: ContrastLevel = 'AA'): BoldSurface | null {
   const level = levelOf(colors, requested)
-  if (surfacesOf(colors) !== 'bold' || !tokensEnabled(colors)) return null
+  if (!hasBrandAreas(colors) || !tokensEnabled(colors)) return null
   const key = JSON.stringify([colors.dark === true, ROLES.map(role => colors[role]), level, colors.borders])
   if (!boldCache.has(key)) boldCache.set(key, buildBoldSurface(colors, level))
   return boldCache.get(key)!

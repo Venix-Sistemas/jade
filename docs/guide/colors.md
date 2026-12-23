@@ -108,7 +108,7 @@ A group's colors are named `<group>-<name>` (`rarity-rare`); a color on its own 
 .glow { box-shadow: 0 0 12px var(--jade-fixed-rarity-legendary); }
 ```
 
-The tokens are written for the page of every theme variant (with or without `tokens: true`; without, over the backgrounds the theme writes), and again inside its [bold panel](semantic-tokens.md#surfaces) and [side menu](semantic-tokens.md#side-menu), so a rarity name reads in a colored header too. On a dark theme where the colors already read, `text-fixed-*` and `border-fixed-*` are the colors as given: nothing about the art changes. With [`contrast: 'AAA'`](semantic-tokens.md) (or `highContrast`, for visitors who ask their system for more contrast) `text-fixed-*` reaches 7:1 like the other text tokens; `on-fixed-*` stays the better of black and white, which may fall short of 7:1 on a mid-tone color.
+The tokens are written for the page of every theme variant (with or without `tokens: true`; without, over the backgrounds the theme writes), and again inside its [bold panel](semantic-tokens.md#brand-areas) and [side menu](semantic-tokens.md#side-menu), so a rarity name reads in a colored header too. On a dark theme where the colors already read, `text-fixed-*` and `border-fixed-*` are the colors as given: nothing about the art changes. With [`contrast: 'AAA'`](semantic-tokens.md) (or `highContrast`, for visitors who ask their system for more contrast) `text-fixed-*` reaches 7:1 like the other text tokens; `on-fixed-*` stays the better of black and white, which may fall short of 7:1 on a mid-tone color.
 
 To keep a group in order (rarities by rank), keep the keys in that order: the CSS, the types and `useJade().fixed` follow it. What the color means (that epic is above rare) stays with your app.
 

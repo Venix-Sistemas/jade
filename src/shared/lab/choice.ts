@@ -3,7 +3,7 @@
 // this is what loads with the page.
 import type { BackgroundTone, ThemeBorders, ThemeColors, ThemeMenu } from '../types'
 import { chromaOf, colorWithHue, hexToOklab, normalizeHex, oklabToHex } from '../utils/oklab'
-import { neutralTintOf, surfacesOf, tokensEnabled } from '../token-names'
+import { hasBrandAreas, neutralTintOf, tokensEnabled } from '../token-names'
 import { toneColor } from '../utils/background-tone'
 import { COLOR_PROPERTIES } from '../constants'
 
@@ -15,7 +15,7 @@ export type LabColor = typeof LAB_COLORS[number]
 const BACKGROUNDS: readonly LabColor[] = ['background', 'background2', 'background3']
 
 export interface LabChoice {
-  /** The bold scope: areas painted in the brand color. */
+  /** `brandAreas`. */
   bold: boolean
   /** `neutralTint`. */
   tint: boolean | 'vivid'
@@ -48,7 +48,7 @@ export function asHex(color: unknown): string | undefined {
 /** What the variant looks like as it is, as a starting choice. */
 export function choiceOf(colors: ThemeColors): LabChoice {
   return {
-    bold: tokensEnabled(colors) && surfacesOf(colors) === 'bold',
+    bold: tokensEnabled(colors) && hasBrandAreas(colors),
     tint: neutralTintOf(colors),
     borders: colors.borders ?? 'default',
   }
@@ -70,11 +70,10 @@ export function applyChoice(colors: ThemeColors, choice: LabChoice): ThemeColors
   const result: ThemeColors = {
     ...colors,
     tokens: tokensEnabled(colors) ? colors.tokens : true,
+    brandAreas: choice.bold,
     neutralTint: choice.tint,
     borders: choice.borders,
   }
-  delete result.surfaces
-  if (choice.bold) result.surfaces = 'bold'
   if (choice.menu) result.menu = choice.menu
   for (const name of LAB_COLORS) {
     const hex = asHex(choice.colors?.[name])

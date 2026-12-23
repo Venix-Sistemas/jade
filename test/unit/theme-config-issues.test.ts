@@ -52,11 +52,11 @@ describe('findThemeConfigIssues', () => {
   })
 
   it('warns about a choice with a value that does not exist', () => {
-    const messages = issues({ promo: { surfaces: 'bolder', light: { neutralTint: 'strong', menu: 'faint' }, dark: { neutralBackgrounds: 'yes' } } as never })
+    const messages = issues({ promo: { brandAreas: 'bold', light: { neutralTint: 'strong', menu: 'faint' }, dark: { neutralBackgrounds: 'yes' } } as never })
 
     expect(messages).toHaveLength(3)
-    expect(messages[0]).toContain('`color.themes.promo.surfaces` is `"bolder"`')
-    expect(messages[0]).toContain('(`\'bold\'`)')
+    expect(messages[0]).toContain('`color.themes.promo.brandAreas` is `"bold"`')
+    expect(messages[0]).toContain('(`true`, `false`)')
     expect(messages[1]).toContain('(`true`, `false`, `\'vivid\'`, `\'gray\'`)')
     expect(messages[2]).toContain('`color.themes.promo.dark.neutralBackgrounds`')
   })
@@ -65,8 +65,8 @@ describe('findThemeConfigIssues', () => {
     expect(issues({
       full: {
         accessibility: true, prefersContrast: true, contrast: 'AAA', translations: { 'en-US': 'Full' }, icon: '🎨', tokens: { 'bg-subtle': 'neutral-3' },
-        neutralTint: 'gray', surfaces: 'bold', borders: 'soft', menu: 'plain', backgroundTone: 'brand', neutralBackgrounds: true,
-        light: { id: 'full', primary: '#ff0000', background: '#fff', background2: '#eee', background3: '#ddd', neutralTint: false, surfaces: 'soft', borders: 'default', menu: 'faint', backgroundTone: 'theme', neutralBackgrounds: false },
+        neutralTint: 'gray', brandAreas: true, surfaces: 'bold', borders: 'soft', menu: 'plain', backgroundTone: 'brand', neutralBackgrounds: true,
+        light: { id: 'full', primary: '#ff0000', background: '#fff', background2: '#eee', background3: '#ddd', neutralTint: false, brandAreas: false, surfaces: 'soft', borders: 'default', menu: 'faint', backgroundTone: 'theme', neutralBackgrounds: false },
       },
       old: { dark: true, primary: '#ff0000', translations: { 'en-US': 'Old' } },
     })).toEqual([])
