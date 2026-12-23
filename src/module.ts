@@ -71,10 +71,10 @@ export interface ModuleOptions {
    */
   icon?: boolean | Partial<IconOptions>
   /**
-   * Experimental features, to try them on a project. Off by default; a
-   * build-time choice, with nothing for the visitor to switch. Today: the
-   * semantic color tokens for every theme, built-in ones included (see
-   * `ExperimentalConfig`).
+   * The semantic color tokens for every theme, and for Vuetify's colors, as if
+   * each one had `tokens: true` (see `ExperimentalConfig`). The tokens are
+   * stable; the option keeps the name it had while they were experimental, and
+   * goes away in 2.0, when every theme has them. Default: `false`.
    */
   experimental?: boolean | Partial<ExperimentalConfig>
   /**

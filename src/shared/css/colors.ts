@@ -37,7 +37,7 @@ export function generateThemeVars(mode: string, colors: ThemeColors, contrast?: 
 
   const v0Vars = options.vuetify0 ? `\n  /* Vuetify0 */\n${vuetify0Vars(colors)}` : ''
 
-  // Opt-in (experimental): themes without `tokens: true` produce the same CSS as before.
+  // Opt-in: themes without `tokens: true` produce the same CSS as before.
   const tokenVars = tokensEnabled(colors)
     ? `\n  /* Semantic tokens */\n${generateTokenVars(colors, contrast)}`
     : ''

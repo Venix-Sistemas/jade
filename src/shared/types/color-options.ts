@@ -57,7 +57,7 @@ export interface ColorOptions {
    */
   allowVenixOverride: boolean
   /**
-   * Experimental (v1.4.0). The contrast the semantic tokens (themes with
+   * The contrast the semantic tokens (themes with
    * `tokens: true`) aim for: `'AA'` (text 4.5:1, outlines 3:1) or `'AAA'`
    * (text 7:1). The build warns, per theme variant, about every token pair
    * that falls short. `false` skips the warning but still generates the
@@ -75,7 +75,7 @@ export interface ColorOptions {
    */
   themeColorMeta: boolean | ThemeColorName
   /**
-   * Experimental. Also writes the AAA values (text 7:1) of the semantic
+   * Also writes the AAA values (text 7:1) of the semantic
    * tokens inside `@media (prefers-contrast: more)`, so visitors who ask their
    * system for more contrast get it with no setting on the site. Only the
    * tokens that change are written, per theme variant (themes with

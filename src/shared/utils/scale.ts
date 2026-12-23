@@ -6,7 +6,7 @@ import { OUTLINE_MIN, TEXT_MIN, contrastRatio, onColor, relativeLuminance } from
 import { chromaOf, colorWithHue, hexToOklab, lightnessOf, normalizeHex, tintToward } from './oklab'
 
 /**
- * Build-time color scales for the semantic tokens (v1.4.0, experimental).
+ * Build-time color scales for the semantic tokens (v1.4.0).
  *
  * A scale has 12 steps, defined by their contrast ratio against the theme's
  * background (not by fixed lightness), so the same ratios work in light and

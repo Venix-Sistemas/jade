@@ -186,7 +186,7 @@
               </p>
             </div>
 
-            <!-- Semantic tokens (experimental): a spec sheet -->
+            <!-- Semantic tokens: a spec sheet -->
             <div
               v-else-if="colorTab === 'tokens'"
               id="color-panel-tokens"
@@ -1034,7 +1034,7 @@ const onTabKeydown = (event: KeyboardEvent) => {
   nextTick(() => document.getElementById(`color-tab-${next}`)?.focus())
 }
 
-// ===== Semantic tokens (experimental) =====
+// ===== Semantic tokens =====
 
 // The themes with `tokens: true`, to offer when the current one has none.
 const tokenThemes = computed(() => themes.value.filter(item => theme.colors.groups[item.value]?.tokens === true))
@@ -1762,7 +1762,7 @@ code {
   overflow-wrap: anywhere;
 }
 
-/* ===== Semantic tokens (experimental) ===== */
+/* ===== Semantic tokens ===== */
 /* ===== Tabs (Colors module) ===== */
 .tabs {
   display: flex;

@@ -89,7 +89,7 @@ export interface ThemeMeta {
   /** A plain emoji ('🎨') or an object with per-format variants — see `ThemeIconFormats`. */
   icon?: string | ThemeIconFormats
   /**
-   * Experimental (v1.4.0). Also generates the semantic color tokens
+   * Also generates the semantic color tokens
    * (`--jade-text-primary`, `--jade-fill-primary`, `--jade-bg-subtle`…)
    * from the variant's `primary`, `secondary` and `background`, next to the
    * usual `--jade-<name>` color variables, which stay unchanged. Default: `false`.

@@ -658,7 +658,7 @@ export const useJade = () => {
     },
     themes: core.colors.themes,
     /**
-     * The semantic color tokens (experimental, v1.4.0) of the themes with
+     * The semantic color tokens (v1.4.0) of the themes with
      * `tokens: true`, and the fixed colors' (`color.fixed`) of every theme.
      * `current` follows the applied theme and is `undefined` when it has none; `all` is every variant's tokens by `data-jade-theme` id.
      * `cssVar('text-primary')` is `'var(--jade-text-primary)'`, to use in

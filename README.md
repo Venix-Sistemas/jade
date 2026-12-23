@@ -67,7 +67,7 @@ export default defineNuxtConfig({
 })
 ```
 
-No configuration is needed: every module is on by default, except the Vuetify and Vuetify0 integrations and the experimental features, with built-in values. Later, set only what you want to change under `venixJade` — for example, your own brand theme as the one new visitors start on:
+No configuration is needed: every module is on by default, except the Vuetify and Vuetify0 integrations and the tokens on your own themes, with built-in values. Later, set only what you want to change under `venixJade` — for example, your own brand theme as the one new visitors start on:
 
 ```typescript
 venixJade: {
@@ -122,7 +122,7 @@ Jade is a set of independent modules, each configured under its own key in `veni
 | [Icons](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/icons.md) | `icon` | `true` | `<JadeIcon>`: emoji, Iconify (bundled offline) or inline SVG through one component |
 | [Vuetify](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/vuetify.md) | `vuetify` | `false` | Registers the color themes with Vuetify and keeps it in sync |
 | [Vuetify0](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/vuetify0.md) | `vuetify0` | `false` | Paints Vuetify0 with the theme and keeps its theme state in step |
-| [Experimental](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/semantic-tokens.md#built-in-themes-and-experimental) | `experimental` | `false` | Experimental features to try on a project: today, the [semantic color tokens](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/semantic-tokens.md) on your own themes too, and on Vuetify |
+| [Tokens on every theme](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/semantic-tokens.md#built-in-themes-and-experimental) | `experimental` | `false` | The [semantic color tokens](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/semantic-tokens.md) on your own themes too, and on Vuetify |
 | [Old names](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/compatibility.md) | `legacyNames` | `true` | Also writes the names used up to 1.5; turn it off on a new project |
 
 ### Themes, components and tools
@@ -131,7 +131,7 @@ Jade is a set of independent modules, each configured under its own key in `veni
 | ----- | ------------ |
 | [Seasonal themes](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/seasonal-themes.md) | Dates, movable holidays, dates by language, your own seasons |
 | [Accessibility themes](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/accessibility-themes.md) | High contrast, color blindness, photophobia, dyslexia |
-| [Semantic tokens](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/semantic-tokens.md) (experimental) | Token names, surfaces, side menu, contrast, `experimental` |
+| [Semantic tokens](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/semantic-tokens.md) | Token names, surfaces, side menu, contrast, `experimental` |
 | [Theme switcher](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/theme-switcher.md) | `<JadeThemeSwitcher>`: props, events, settings, styling |
 | [Theme lab](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/theme-lab.md) (experimental) | Letting the visitor edit the theme's colors |
 | [`useJade()`](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/use-jade.md) | The composable behind your own controls, typed theme names |

@@ -19,7 +19,7 @@ export interface JadeUnoPreset {
 
 export interface JadeUnoPresetOptions {
   /**
-   * Also exposes the semantic color tokens (experimental, v1.4.0) as classes
+   * Also exposes the semantic color tokens (v1.4.0) as classes
    * named after the CSS variable, with the `jade-` prefix: `--jade-bg-subtle`
    * → `jade-bg-subtle`, `jade-text-muted`, `jade-border-strong`,
    * `jade-fill-primary`, `jade-on-primary`… The prefix keeps them from

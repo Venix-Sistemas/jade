@@ -137,7 +137,7 @@ export default defineNuxtConfig({
       iconFormat: 'svg',
     },
 
-    // Experimental (off by default, build time only): the semantic color
+    // Off by default, build time only: the semantic color
     // tokens on every theme, and on Vuetify's colors. The built-in themes and
     // `oceano` above set `tokens` already.
     experimental: false,

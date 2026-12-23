@@ -11,7 +11,7 @@ import { NEUTRAL_TOKENS, OVERRIDABLE_TOKEN_NAMES, ROLE_TOKENS, TOKEN_ROLES as RO
 import type { TokenRole } from '../token-names'
 
 /**
- * The semantic color tokens of a theme variant (v1.4.0, experimental).
+ * The semantic color tokens of a theme variant (v1.4.0).
  *
  * Name: `--jade-<property>[-<role>][-<variant>][-<state>]`, where the
  * property says what the color is for (`bg`, `text`, `fill`, `on`, `border`).

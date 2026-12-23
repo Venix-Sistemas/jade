@@ -1,8 +1,8 @@
 [← Jade documentation](../../README.md#documentation)
 
-# Semantic tokens (experimental)
+# Semantic tokens
 
-> **Experimental.** Additive, and the names or steps may still change before it's declared stable. The [theme colors](colors.md#themes) (`--jade-primary`, `--jade-background2`…) keep working exactly as before, next to the tokens: the built-in themes ship both, and your own themes opt in per theme (or all at once with [`experimental`](#built-in-themes-and-experimental)).
+> **Stable.** The names and options of the tokens don't change without a build warning first, and only a major version removes one. A color may still move a little between versions, when a contrast fix asks for it. The [theme colors](colors.md#themes) (`--jade-primary`, `--jade-background2`…) keep working exactly as before, next to the tokens: the built-in themes ship both, and your own themes opt in per theme (or all at once with [`experimental`](#built-in-themes-and-experimental)).
 
 A theme with `tokens: true` (the built-in themes have it already) also gets **semantic tokens**: CSS variables named for where the color goes (`--jade-text-primary`, `--jade-fill-primary`, `--jade-bg-subtle`…), generated from the variant's `primary`, `secondary` and `background`. Each token points at a step of a 12-step scale whose pairs are placed so they meet WCAG 2.1 contrast, so you don't have to guess which shade is readable on which background.
 
@@ -314,7 +314,7 @@ A warning usually means the seed itself can't get there, not that the scale is w
 
 ### High contrast
 
-`color.highContrast: true` (experimental, off by default) also writes the AAA version of every token that changes, per variant, inside `@media (prefers-contrast: more)`: visitors who ask their system for more contrast get text at 7:1 with no setting on the site. With the built-in themes it adds about 7 kB of CSS (before compression) and under a second to the build. Seeds don't change (`fill-*` stays the exact seed), and a pair that can't reach 7:1 with black or white (`on-*` on a mid-tone seed) keeps the best the scale can do, with no build warning. The CSS variables follow the preference; `useJade().tokens` keeps reporting the regular values. There is nothing to add when `color.contrast` is already `'AAA'`.
+`color.highContrast: true` (off by default) also writes the AAA version of every token that changes, per variant, inside `@media (prefers-contrast: more)`: visitors who ask their system for more contrast get text at 7:1 with no setting on the site. With the built-in themes it adds about 7 kB of CSS (before compression) and under a second to the build. Seeds don't change (`fill-*` stays the exact seed), and a pair that can't reach 7:1 with black or white (`on-*` on a mid-tone seed) keeps the best the scale can do, with no build warning. The CSS variables follow the preference; `useJade().tokens` keeps reporting the regular values. There is nothing to add when `color.contrast` is already `'AAA'`.
 
 ## How the colors are made
 
@@ -341,7 +341,7 @@ Two things are left as they were for projects that already exist:
 - **Vuetify's surfaces.** The tokens of the built-in themes don't feed Vuetify's `surface` and `on-surface` in 1.x. The text on the colors is another matter: every theme gives Vuetify a legible `on-*` for each of them.
 - **The build's contrast check.** It skips the built-in themes: at `'AAA'` some of their seeds can't reach 7:1, and that isn't yours to fix.
 
-Your own themes opt in per theme with `tokens`. To get the tokens on all of them at once, turn on the `experimental` option. It's **off by default**:
+Your own themes opt in per theme with `tokens`. To get the tokens on all of them at once, turn on the `experimental` option, which keeps the name it had while the tokens were experimental. It's **off by default**:
 
 ```typescript
 venixJade: {

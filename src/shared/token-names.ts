@@ -3,7 +3,7 @@
 import type { NeutralTint } from './types'
 
 /**
- * Names of the semantic color tokens (v1.4.0, experimental), kept apart from
+ * Names of the semantic color tokens (v1.4.0), kept apart from
  * the code that generates their values (`css/tokens.ts`, which pulls in the
  * color engine) so the UnoCSS preset can list them without loading it.
  *

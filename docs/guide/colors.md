@@ -24,8 +24,8 @@ Every theme has a light and a dark palette, exposed as CSS variables (`--jade-pr
 | `seasonal`       | `boolean`                   | `true`   | Seasonal themes — `false` removes them entirely, see [Seasonal themes](seasonal-themes.md) |
 | `accessibility`  | `boolean`                   | `true`   | Accessibility themes — `false` removes them entirely, see [Accessibility themes](accessibility-themes.md) |
 | `allowVenixOverride` | `boolean`               | `false`  | Override the colors of the Venix brand theme without the build warning — see [Themes](#themes) |
-| `contrast`       | `'AA' \| 'AAA' \| false`    | `'AA'`   | Experimental. Contrast the [semantic tokens](semantic-tokens.md) aim for, and what the build warns about; `false` skips the warning |
-| `highContrast`   | `boolean`                   | `false`  | Experimental. Also write the AAA token values (text 7:1) inside `@media (prefers-contrast: more)`, so visitors who ask their system for more contrast get them with no setting on the site — see [Contrast](semantic-tokens.md) |
+| `contrast`       | `'AA' \| 'AAA' \| false`    | `'AA'`   | Contrast the [semantic tokens](semantic-tokens.md) aim for, and what the build warns about; `false` skips the warning |
+| `highContrast`   | `boolean`                   | `false`  | Also write the AAA token values (text 7:1) inside `@media (prefers-contrast: more)`, so visitors who ask their system for more contrast get them with no setting on the site — see [Contrast](semantic-tokens.md) |
 | `runtimeTokens`  | `boolean \| 'auto'`      | `'auto'` | Whether the values behind `useJade().tokens` go along in every page's HTML. `'auto'` sends them only when the app or one of its layers reads `tokens` — see [Semantic tokens](semantic-tokens.md) |
 | `splitStyles`    | `boolean`                   | `true`   | In production, keep only the default theme's light and dark in the app's stylesheet; each other theme has a file of its own, loaded only for who is on it. `false` keeps a single stylesheet, for a tool or a test that sets `data-jade-theme` on its own |
 | `themeColorMeta` | `boolean \| string`      | `false`  | Keep `<meta name="theme-color">` in step with the theme, so the browser bar on phones and installed apps follows it: `true` uses the variant's `background`, a color name (`'primary'`, `'background2'`…) uses that one. Written before the first paint and updated on each switch; remove a `theme-color` of your own, or there will be two |
@@ -62,13 +62,13 @@ color: {
 }
 ```
 
-Available colors: `primary`, `secondary`, `accent`, `error`, `info`, `success`, `warning`, `background`, `background2`, `background3`. Each becomes a `--jade-<name>` CSS variable, plus `--jade-inverse` (white on dark variants, black on light ones). For colors that meet WCAG contrast by construction, the built-in themes also ship [semantic tokens](semantic-tokens.md) (experimental), and your own themes can opt in.
+Available colors: `primary`, `secondary`, `accent`, `error`, `info`, `success`, `warning`, `background`, `background2`, `background3`. Each becomes a `--jade-<name>` CSS variable, plus `--jade-inverse` (white on dark variants, black on light ones). For colors that meet WCAG contrast by construction, the built-in themes also ship [semantic tokens](semantic-tokens.md), and your own themes can opt in.
 
 Each variant is applied as `<html data-jade-theme="<id>">`, and the id is also its Vuetify theme name. It defaults to `<theme>-<mode>` (`summerSale-light`); set `id` on a variant to choose it. The built-in themes keep the ids they had before light/dark became separate: `dark` and `light` for Venix, `carnaval`, `natal` and `halloween` for the dark seasonal variants (their light ones are `carnaval-light` and so on). Easter and Valentine's Day, added later, use the default ids (`pascoa-light`, `namorados-dark`…).
 
 ## Fixed colors
 
-> **Experimental**, like the [semantic tokens](semantic-tokens.md) it is built on.
+> **Experimental.** Built on the [semantic tokens](semantic-tokens.md), which are stable; the names here may still change.
 
 Some colors are part of the art, not of the theme: the rarity of an item in a game (common white, uncommon green, rare blue…), the elements of a board, gold, silver and bronze. They must be the same on every theme, but a white "common" is invisible on a light page, and a dark blue on a dark one. `color.fixed` names them once, and Jade works out what goes with each color on every theme:
 
@@ -149,7 +149,7 @@ Before themes had two variants, each one was a single flat set of colors with a 
 
 - [Seasonal themes](seasonal-themes.md): themes that take over by date.
 - [Accessibility themes](accessibility-themes.md): high contrast, color blindness, photophobia and dyslexia.
-- [Semantic tokens](semantic-tokens.md) (experimental): colors named for where they go, built for WCAG contrast.
+- [Semantic tokens](semantic-tokens.md): colors named for where they go, built for WCAG contrast.
 - [Fixed colors](#fixed-colors) (experimental): colors of the art, the same on every theme.
 - [Checking colors](color-audit.md): the `venix-jade audit` command.
 - [Theme switcher](theme-switcher.md), [theme lab](theme-lab.md), [`useJade()`](use-jade.md) and [saving preferences](saving-preferences.md).
