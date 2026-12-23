@@ -95,11 +95,21 @@ describe('menu lateral', () => {
     }
   })
 
-  it('fraco: o alto contraste leva os valores AAA ao prefers-contrast', () => {
-    const css = generateMenuCss('dark', DARK, 'AA', true)
-    const aaa = Object.fromEntries(generateFaintMenu(DARK, 'AAA')!)
-    expect(css).toContain('@media (prefers-contrast: more)')
-    expect(css.slice(css.indexOf('@media'))).toContain(`--jade-text-muted: ${aaa['text-muted']};`)
+  it.each(BUILT_IN)('fraco em %s: com prefers-contrast, os textos chegam a 7:1 no menu, os dele ou os herdados da página', (id, colors) => {
+    const css = generateMenuCss(id, { ...colors, menu: 'faint' }, 'AA', true)
+    const media = css.indexOf('@media')
+    const read = (part: string) => [...part.matchAll(/--jade-([\w-]+): (#[0-9A-F]{6});/g)].map(m => [m[1]!, m[2]!] as const)
+    // A cascata: a página em AAA, o bloco do menu e, por cima, o de prefers-contrast
+    const menu = new Map([
+      ...generateTokens(colors, 'AAA'),
+      ...read(media < 0 ? css : css.slice(0, media)),
+      ...read(media < 0 ? '' : css.slice(media)),
+    ])
+    for (const text of ['text', 'text-muted', 'text-primary', 'text-error']) {
+      for (const surface of ['bg', 'bg-hover', 'bg-active', 'bg-primary-active']) {
+        expect(contrastRatio(menu.get(text)!, menu.get(surface)!), `${text} sobre ${surface}`).toBeGreaterThanOrEqual(7)
+      }
+    }
   })
 
   it.each(BUILT_IN.flatMap(entry => (['AA', 'AAA'] as const).map(level => [...entry, level] as const)))('fraco em %s: textos e contornos se leem sobre o menu (%s)', (_id, colors, level) => {
@@ -129,10 +139,13 @@ describe('menu lateral', () => {
   it.each(BUILT_IN)('discreto em %s: o texto se lê sobre o menu e sobre o item marcado', (id, colors) => {
     const tokens = Object.fromEntries(generateTokens(colors))
     const css = generateMenuCss(id, { ...colors, menu: 'soft' })
-    const texts = css.includes('--jade-text-muted: var(--jade-text);') ? ['text'] : ['text', 'text-muted']
+    // O que não se lê sobre o tom aponta para um token mais forte da página
+    const instead = Object.fromEntries([...css.matchAll(/--jade-(text[\w-]*): var\(--jade-(text[\w-]*)\);/g)].map(m => [m[1]!, m[2]!]))
+    const texts = Object.keys(tokens).filter(name => /^text(?:-muted|-primary|-secondary|-accent|-error|-info|-success|-warning)?$/.test(name))
+    expect(texts).toHaveLength(9)
     for (const text of texts) {
       for (const background of ['bg-primary', 'bg-primary-hover', 'bg-primary-active']) {
-        expect(contrastRatio(tokens[text]!, tokens[background]!), `${text} sobre ${background}`).toBeGreaterThanOrEqual(4.5)
+        expect(contrastRatio(tokens[instead[text] ?? text]!, tokens[background]!), `${text} sobre ${background}`).toBeGreaterThanOrEqual(4.5)
       }
     }
   })

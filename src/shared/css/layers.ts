@@ -7,9 +7,8 @@ import { tokensEnabled } from '../token-names'
  *
  * On a dark theme a floating panel rises by taking a lighter surface, and the
  * workspace stays the page. On a light one the page is already white, the
- * ceiling: the workspace sinks instead, to `bg-muted`, the last neutral step
- * where `text-muted` still reads at the contrast level, and the panels stay
- * white. The shadows are black in both modes, light on a light theme (where
+ * ceiling: the workspace sinks instead, to `bg-muted`, far enough to set the
+ * panels apart without reading as a hovered item, and the panels stay white. The shadows are black in both modes, light on a light theme (where
  * they mark the edge) and deep on a dark one (where a lighter panel needs
  * them to stand off the page).
  *

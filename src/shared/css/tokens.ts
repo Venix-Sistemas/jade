@@ -22,6 +22,9 @@ import type { TokenRole } from '../token-names'
  * `info`, `success`, `warning`), each from the variant's seed of that name.
  */
 
+/** The neutral backgrounds, page to pressed. Any text token but `text-disabled` reads on every one of them. */
+const NEUTRAL_SURFACES = ['bg', 'bg-subtle', 'bg-muted', 'bg-hover', 'bg-active']
+
 /** Used when a token theme variant sets no `background`. */
 export const FALLBACK_BACKGROUND = { light: '#FFFFFF', dark: '#121212' } as const
 
@@ -66,7 +69,7 @@ function buildTokens(colors: ThemeColors, level: ContrastLevel): Array<[string, 
     page: background,
     tint: neutralTintOf(colors) !== false,
     vivid: neutralTintOf(colors) === 'vivid',
-    mutedOver: farthestNeutralSurface(overrides),
+    textOver: farthestNeutralSurface(overrides),
   })
   const tokens: Array<[string, string]> = NEUTRAL_TOKENS.map(([name, step]) => [name, neutral[step - 1]!])
 
@@ -102,14 +105,14 @@ function softBorders(roles: string[]): Record<string, string> {
 }
 
 /**
- * The farthest neutral step (1–12) the surfaces `text-muted` sits on were
- * moved to by `overrides` (`bg-muted: 'neutral-4'` → 4), or 0 when none moved.
- * Muted text is placed to reach the level over those, not only over the
- * default steps 1–3.
+ * The farthest neutral step (1–12) a neutral background was moved to by
+ * `overrides` (`bg-active: 'neutral-6'` → 6), or 0 when none moved. Muted and
+ * colored text are placed to reach the level over those, not only over the
+ * default steps 1–5.
  */
 function farthestNeutralSurface(overrides: Record<string, string>): number {
   let farthest = 0
-  for (const name of ['bg', 'bg-subtle', 'bg-muted']) {
+  for (const name of NEUTRAL_SURFACES) {
     const parsed = parseStepRef(overrides[name])
     if (parsed?.scale === 'neutral') farthest = Math.max(farthest, parsed.step)
   }
@@ -168,10 +171,8 @@ export function collectTokens(themes: Record<string, ThemeColors>, level: Contra
 /** A token used as text or outline, the tokens it sits on, and which kind of contrast it needs. */
 type PairRule = [text: string, surfaces: string[], kind: 'text' | 'outline']
 
-const NEUTRAL_SURFACES = ['bg', 'bg-subtle', 'bg-muted']
-
 const NEUTRAL_RULES: PairRule[] = [
-  ['text', [...NEUTRAL_SURFACES, 'bg-hover', 'bg-active'], 'text'],
+  ['text', NEUTRAL_SURFACES, 'text'],
   ['text-muted', NEUTRAL_SURFACES, 'text'],
   ['border-strong', ['bg', 'bg-subtle'], 'outline'],
   ['border-focus', ['bg', 'bg-subtle'], 'outline'],

@@ -1,7 +1,7 @@
 // src/shared/css/menu.ts
 import type { ContrastLevel, ThemeColors, ThemeMenu } from '../types'
 import { TEXT_MIN, contrastRatio } from '../utils/contrast'
-import { levelOf, surfacesOf, tokensEnabled } from '../token-names'
+import { TOKEN_ROLES, levelOf, surfacesOf, tokensEnabled } from '../token-names'
 import { generateBoldSurface } from './bold'
 import { PANEL_SCROLLBAR_VARS, changedTokens, declareTokens, highContrastCss } from './declarations'
 import { generateFaintMenu } from './faint-menu'
@@ -32,14 +32,18 @@ export function generateMenuSurface(colors: ThemeColors, level: ContrastLevel = 
 function softVars(colors: ThemeColors, level: ContrastLevel): string | null {
   const tokens = new Map(generateTokens(colors, level))
   if (!tokens.has('bg-primary')) return null
-  // The muted text is placed over the neutrals: it stays only where it still reads over the tone
-  const reads = ['bg-primary', 'bg-primary-hover', 'bg-primary-active']
-    .every(name => contrastRatio(tokens.get('text-muted')!, tokens.get(name)!) >= TEXT_MIN[level])
+  // Muted and colored text are placed over the neutrals: where one doesn't read
+  // over the tone, the next stronger one takes its place
+  const reads = (text: string) => ['bg-primary', 'bg-primary-hover', 'bg-primary-active']
+    .every(name => contrastRatio(tokens.get(text)!, tokens.get(name)!) >= TEXT_MIN[level])
+  const stronger = [['text-muted', 'text'], ...TOKEN_ROLES.map(role => [`text-${role}`, `text-${role}-strong`])] as Array<[string, string]>
   return [
     '  --jade-bg: var(--jade-bg-primary);',
     '  --jade-bg-hover: var(--jade-bg-primary-hover);',
     '  --jade-bg-active: var(--jade-bg-primary-active);',
-    ...(reads ? [] : ['  --jade-text-muted: var(--jade-text);']),
+    ...stronger
+      .filter(([text]) => tokens.has(text) && !reads(text))
+      .map(([text, instead]) => `  --jade-${text}: var(--jade-${instead});`),
   ].join('\n')
 }
 

@@ -68,10 +68,8 @@ describe.each(Object.keys(LEVELS) as ContrastLevel[])('escalas no nível %s', (l
 
     it('deve fazer o texto neutro (passos 11 e 12) alcançar o nível sobre as superfícies', () => {
       const { neutral } = scales
-      for (const surface of neutral.slice(0, 3)) {
-        expect(contrastRatio(neutral[10]!, surface)).toBeGreaterThanOrEqual(target)
-      }
       for (const surface of neutral.slice(0, 5)) {
+        expect(contrastRatio(neutral[10]!, surface)).toBeGreaterThanOrEqual(target)
         expect(contrastRatio(neutral[11]!, surface)).toBeGreaterThanOrEqual(target)
       }
     })
@@ -79,7 +77,7 @@ describe.each(Object.keys(LEVELS) as ContrastLevel[])('escalas no nível %s', (l
     it('deve fazer o texto de cada papel alcançar o nível sobre as superfícies onde fica', () => {
       const { neutral } = scales
       for (const role of Object.values(scales.roles)) {
-        const surfaces = [neutral[0]!, neutral[1]!, neutral[2]!, role.steps[2]!]
+        const surfaces = [...neutral.slice(0, 5), role.steps[2]!]
         for (const surface of surfaces) {
           expect(contrastRatio(role.steps[10]!, surface)).toBeGreaterThanOrEqual(target)
         }

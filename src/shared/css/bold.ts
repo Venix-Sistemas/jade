@@ -158,6 +158,8 @@ function buildBoldSurface(colors: ThemeColors, level: ContrastLevel): BoldSurfac
 
   const subtle = stronger(SURFACE_STEPS['bg-subtle'])
   const muted = stronger(SURFACE_STEPS['bg-muted'])
+  const hover = stronger(SURFACE_STEPS['bg-hover'])
+  const active = stronger(SURFACE_STEPS['bg-active'])
   // `borders: 'soft'`: a deeper tone of the panel instead of a light line around it
   const soft = colors.borders === 'soft'
   const border = soft ? muted : mixForRatio(surface, text, surface, 1.5, 'about')
@@ -169,8 +171,8 @@ function buildBoldSurface(colors: ThemeColors, level: ContrastLevel): BoldSurfac
     'bg': surface,
     'bg-subtle': subtle,
     'bg-muted': muted,
-    'bg-hover': stronger(SURFACE_STEPS['bg-hover']),
-    'bg-active': stronger(SURFACE_STEPS['bg-active']),
+    'bg-hover': hover,
+    'bg-active': active,
     'border': border,
     'border-strong': borderStrong,
     'text': text,
@@ -181,11 +183,12 @@ function buildBoldSurface(colors: ThemeColors, level: ContrastLevel): BoldSurfac
   tokens.push(['border-focus', text])
 
   // The roles other than the brand one are generated against this surface,
-  // like any role is against the page. Only `neutral[0..2]` matters to them.
+  // like any role is against the page. Only the backgrounds,
+  // `neutral[0..4]`, matter to them.
   const given: Record<string, string> = {}
   for (const role of ROLES) if (colors[role]) given[role] = colors[role]!
   const derived: Partial<Record<string, string>> = deriveSeeds(given, dark ? 'dark' : 'light')
-  const neutral = [surface, subtle, muted, ...Array.from({ length: 9 }, () => text)]
+  const neutral = [surface, subtle, muted, hover, active, ...Array.from({ length: 7 }, () => text)]
 
   for (const role of ROLES) {
     const seed = given[role] ?? derived[role]

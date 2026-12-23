@@ -47,8 +47,10 @@ const TEXT_FACTOR = 1.15
 const STRONG_TEXT_FACTOR = 1.4
 /** No step is placed beyond this ratio: white on a near-black background tops out around 19.5. */
 const MAX_RATIO = 15
-/** The neutral steps (1–N) muted text must reach the level on: `bg`, `bg-subtle` and `bg-muted`. */
-const DEFAULT_MUTED_OVER = 3
+/** The neutral steps (1–N) muted and colored text must reach the level on: every neutral background, `bg` to `bg-active`. */
+const DEFAULT_TEXT_OVER = 5
+/** ...and the last one a theme may lift a background to and still have its text placed over it. */
+const MAX_TEXT_OVER = 10
 /** Extra distance asked of a text step each time it falls short of its target. */
 const NUDGE = 1.01
 const MAX_NUDGES = 8
@@ -308,6 +310,10 @@ function tintStep(step: string, background: string, ratio: number, hueSource: st
   return best
 }
 
+/** The neutral steps text is placed over. */
+const textSurfaces = (neutral: string[], textOver: number): string[] =>
+  neutral.slice(0, Math.min(MAX_TEXT_OVER, Math.max(DEFAULT_TEXT_OVER, textOver)))
+
 /**
  * The neutral scale: the theme's background and 11 steps leaning toward the
  * hue of `tintSeed` (usually the primary), or plain grays when it is `null`.
@@ -317,9 +323,9 @@ function tintStep(step: string, background: string, ratio: number, hueSource: st
  * 2–8) get more of it the farther they sit from the page, as a hand-made
  * palette would, so a card doesn't look grayer than the page behind it.
  * Step 9 (outline) reaches 3:1 on steps 1–2 and step 11 (muted text) reaches
- * the level on steps 1–`mutedOver` (3 by default); step 12 is main text.
- * A theme that lifts its surfaces to a later step (`bg-muted: neutral-4`)
- * passes that step as `mutedOver`, so muted text still reaches the level on
+ * the level on steps 1–`textOver` (5 by default); step 12 is main text.
+ * A theme that lifts its surfaces to a later step (`bg-active: neutral-6`)
+ * passes that step as `textOver`, so muted text still reaches the level on
  * them without reaching for step 12, which would erase the difference
  * between the two.
  */
@@ -328,7 +334,7 @@ export function generateNeutralScale(
   tintSeed: string | null,
   mode: ThemeMode,
   level: ContrastLevel = 'AA',
-  mutedOver: number = DEFAULT_MUTED_OVER,
+  textOver: number = DEFAULT_TEXT_OVER,
   vivid: boolean = false,
   page?: string,
 ): string[] {
@@ -368,7 +374,7 @@ export function generateNeutralScale(
 
   // Step 9 outlines form fields: 3:1 on the page and on the subtle area.
   steps[8] = reachTarget(ratios[8]!, OUTLINE_MIN, steps.slice(0, 2), withRatio).color
-  steps[10] = reachTarget(ratios[10]!, TEXT_MIN[level], steps.slice(0, Math.min(10, Math.max(DEFAULT_MUTED_OVER, mutedOver))), withRatio).color
+  steps[10] = reachTarget(ratios[10]!, TEXT_MIN[level], textSurfaces(steps, textOver), withRatio).color
 
   return steps
 }
@@ -396,14 +402,15 @@ function fitUnderSeed(seedRatio: number): number[] {
  * - Step 10 (hover) moves away from `on`: lighter when `on` is black, darker
  *   when it's white, so the text on it never loses contrast.
  * - Steps 11 and 12 (colored and strong colored text) reach the level over
- *   the surfaces they sit on: neutral steps 1–3 and this role's step 3 for 11,
- *   this role's steps 4–5 for 12.
+ *   the surfaces they sit on: neutral steps 1–`textOver` and this role's step 3
+ *   for 11, this role's steps 4–5 for 12.
  */
 export function generateScale(
   seed: string,
   neutral: string[],
   mode: ThemeMode,
   level: ContrastLevel = 'AA',
+  textOver: number = DEFAULT_TEXT_OVER,
 ): RoleScale {
   const background = neutral[0]!
   const exactSeed = normalizeHex(seed)
@@ -427,7 +434,7 @@ export function generateScale(
   // Each ratio is searched on its own, so a retry asks for that one only
   const withRatio = (ratio: number) => generateSteps(exactSeed, background, [ratio])[0]!
 
-  const text = reachTarget(textRatio, target, [neutral[0]!, neutral[1]!, neutral[2]!, steps[2]!], withRatio)
+  const text = reachTarget(textRatio, target, [...textSurfaces(neutral, textOver), steps[2]!], withRatio)
   steps[10] = text.color
 
   // Keep strong text ahead of colored text even after the colored text moved.
@@ -507,14 +514,14 @@ export function generateScales(
   seeds: Record<string, string>,
   mode: ThemeMode,
   level: ContrastLevel = 'AA',
-  options: { tint?: boolean, mutedOver?: number, vivid?: boolean, page?: string } = {},
+  options: { tint?: boolean, textOver?: number, vivid?: boolean, page?: string } = {},
 ): GeneratedScales {
   const entries = Object.entries(seeds)
   const tintSeed = options.tint === false ? null : (entries[0]?.[1] ?? background)
-  const neutral = generateNeutralScale(background, tintSeed, mode, level, options.mutedOver, options.vivid === true, options.page)
+  const neutral = generateNeutralScale(background, tintSeed, mode, level, options.textOver, options.vivid === true, options.page)
 
   const roles: Record<string, RoleScale> = {}
-  for (const [role, seed] of entries) roles[role] = generateScale(seed, neutral, mode, level)
+  for (const [role, seed] of entries) roles[role] = generateScale(seed, neutral, mode, level, options.textOver)
 
   return { neutral, roles }
 }

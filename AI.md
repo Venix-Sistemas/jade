@@ -37,10 +37,10 @@ rest of the app still use the tokens.
 | --- | --- | --- |
 | The page | `--jade-bg` | `--jade-text`, secondary text `--jade-text-muted` |
 | A card, panel or field | `--jade-bg-subtle` or `--jade-bg-muted` | `--jade-text`, `--jade-text-muted` |
-| A row or item under the pointer / selected | `--jade-bg-hover` / `--jade-bg-active` | `--jade-text` |
+| A row or item under the pointer / selected | `--jade-bg-hover` / `--jade-bg-active` | `--jade-text`, `--jade-text-muted` |
 | A main button, a strong badge | `--jade-fill-<role>` (hover `--jade-fill-<role>-hover`) | **only** `--jade-on-<role>` |
 | A soft highlight, badge or alert | `--jade-bg-<role>` | `--jade-text-<role>` or `--jade-text` |
-| Colored text or a link on the page or a card | (unchanged) | `--jade-text-<role>` (stronger: `--jade-text-<role>-strong`) |
+| Colored text or a link on any of the first three rows | (unchanged) | `--jade-text-<role>` (stronger: `--jade-text-<role>-strong`) |
 
 `<role>` is `primary`, `secondary`, `accent`, `error`, `info`, `success` or `warning`.
 

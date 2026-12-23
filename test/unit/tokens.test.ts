@@ -61,8 +61,10 @@ describe('generateTokens', () => {
       }
 
       it('deve passar os pares do texto neutro', () => {
-        for (const bg of ['bg', 'bg-subtle', 'bg-muted', 'bg-hover', 'bg-active']) pass('text', bg, text)
-        for (const bg of ['bg', 'bg-subtle', 'bg-muted']) pass('text-muted', bg, text)
+        for (const bg of ['bg', 'bg-subtle', 'bg-muted', 'bg-hover', 'bg-active']) {
+          pass('text', bg, text)
+          pass('text-muted', bg, text)
+        }
       })
 
       it('deve passar os pares dos contornos', () => {
@@ -73,7 +75,7 @@ describe('generateTokens', () => {
       })
 
       it.each(['primary', 'secondary'])('deve passar os pares do papel %s', (role) => {
-        for (const bg of ['bg', 'bg-subtle', 'bg-muted', `bg-${role}`]) pass(`text-${role}`, bg, text)
+        for (const bg of ['bg', 'bg-subtle', 'bg-muted', 'bg-hover', 'bg-active', `bg-${role}`]) pass(`text-${role}`, bg, text)
         for (const bg of [`bg-${role}-hover`, `bg-${role}-active`]) pass(`text-${role}-strong`, bg, text)
         for (const bg of [`bg-${role}`, `bg-${role}-active`]) pass('text', bg, text)
         pass(`border-${role}-strong`, 'bg', outline)
@@ -301,6 +303,15 @@ describe('tokens com overrides de passo', () => {
     }
   })
 
+  it('deve manter o texto muted e o colorido legíveis num item selecionado mais forte', () => {
+    for (const colors of [LIGHT, DARK]) {
+      const over = toMap({ ...colors, tokens: { 'bg-active': 'neutral-6' } })
+      for (const text of ['text-muted', 'text-primary', 'text-error']) {
+        expect(contrastRatio(over[text]!, over['bg-active']!), `${text} sobre bg-active`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+
   it('não deve mexer no texto muted quando as superfícies seguem o padrão', () => {
     for (const colors of [LIGHT, DARK]) {
       expect(toMap({ ...colors, tokens: { 'bg-hover': 'neutral-5', 'bg-subtle': 'neutral-2' } })['text-muted']).toBe(toMap(colors)['text-muted'])
@@ -409,7 +420,7 @@ describe('temas embutidos', () => {
       })
 
       it('deve passar o texto muted em AA nas superfícies neutras', () => {
-        for (const surface of ['bg', 'bg-subtle', 'bg-muted']) {
+        for (const surface of ['bg', 'bg-subtle', 'bg-muted', 'bg-hover', 'bg-active']) {
           expect(contrastRatio(t['text-muted']!, t[surface]!), `text-muted sobre ${surface}`).toBeGreaterThanOrEqual(4.5)
         }
       })
