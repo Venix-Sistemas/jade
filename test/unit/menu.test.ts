@@ -120,7 +120,7 @@ describe('menu lateral', () => {
         expect(contrastRatio(menu.get(text)!, menu.get(surface)!), `${text} sobre ${surface}`).toBeGreaterThanOrEqual(level === 'AA' ? 4.5 : 7)
       }
     }
-    for (const surface of ['bg', 'bg-subtle']) {
+    for (const surface of ['bg', 'bg-subtle', 'bg-muted']) {
       for (const outline of ['border-strong', 'border-focus']) {
         expect(contrastRatio(menu.get(outline)!, menu.get(surface)!), `${outline} sobre ${surface}`).toBeGreaterThanOrEqual(3)
       }

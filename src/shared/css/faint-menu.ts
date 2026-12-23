@@ -4,7 +4,7 @@ import type { ContrastLevel, ThemeColors } from '../types'
 import { OUTLINE_MIN, TEXT_MIN, contrastRatio } from '../utils/contrast'
 import { chromaOf, colorWithHue, hexToOklab, oklabToHex } from '../utils/oklab'
 import { THEMED_BACKGROUND_CHROMA } from '../utils/scale'
-import { generateTokens } from './tokens'
+import { OUTLINE_SURFACES, generateTokens } from './tokens'
 
 /**
  * The `'faint'` side menu: the page's own tone with a trace of the brand, for
@@ -92,7 +92,7 @@ export function generateFaintMenu(colors: ThemeColors, requested: ContrastLevel 
   for (const name of ['text', 'text-muted', ...[...page.keys()].filter(key => /^text-(?:primary|secondary|accent|error|info|success|warning)$/.test(key))]) {
     move(name, BACKGROUNDS, TEXT_MIN[level])
   }
-  for (const name of ['border-strong', 'border-focus']) move(name, ['bg', 'bg-subtle'], OUTLINE_MIN)
+  for (const name of ['border-strong', 'border-focus']) move(name, OUTLINE_SURFACES, OUTLINE_MIN)
 
   return tokens
 }

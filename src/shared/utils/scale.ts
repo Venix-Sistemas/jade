@@ -310,6 +310,11 @@ function tintStep(step: string, background: string, ratio: number, hueSource: st
   return best
 }
 
+/** The neutral steps (1–N) a field's outline must reach 3:1 on: `bg`, `bg-subtle` and `bg-muted`. */
+const DEFAULT_OUTLINE_OVER = 3
+/** ...and the last one a theme may lift them to and still have the outline placed over it: the last background step. */
+const MAX_OUTLINE_OVER = 5
+
 /** The neutral steps text is placed over. */
 const textSurfaces = (neutral: string[], textOver: number): string[] =>
   neutral.slice(0, Math.min(MAX_TEXT_OVER, Math.max(DEFAULT_TEXT_OVER, textOver)))
@@ -322,12 +327,12 @@ const textSurfaces = (neutral: string[], textOver: number): string[] =>
  * toward the seed: its own hue is kept, and the surfaces and borders (steps
  * 2–8) get more of it the farther they sit from the page, as a hand-made
  * palette would, so a card doesn't look grayer than the page behind it.
- * Step 9 (outline) reaches 3:1 on steps 1–2 and step 11 (muted text) reaches
- * the level on steps 1–`textOver` (5 by default); step 12 is main text.
- * A theme that lifts its surfaces to a later step (`bg-active: neutral-6`)
- * passes that step as `textOver`, so muted text still reaches the level on
- * them without reaching for step 12, which would erase the difference
- * between the two.
+ * Step 9 (outline) reaches 3:1 on steps 1–`outlineOver` (3 by default) and
+ * step 11 (muted text) reaches the level on steps 1–`textOver` (5 by
+ * default); step 12 is main text. A theme that lifts its surfaces to a later
+ * step (`bg-active: neutral-6`) passes that step, so muted text still reaches
+ * the level on them without reaching for step 12, which would erase the
+ * difference between the two.
  */
 export function generateNeutralScale(
   background: string,
@@ -337,6 +342,7 @@ export function generateNeutralScale(
   textOver: number = DEFAULT_TEXT_OVER,
   vivid: boolean = false,
   page?: string,
+  outlineOver: number = DEFAULT_OUTLINE_OVER,
 ): string[] {
   const exact = normalizeHex(background)
   const ownChroma = chromaOf(exact)
@@ -372,8 +378,9 @@ export function generateNeutralScale(
   // before the texts and outlines are placed: they must read on it
   if (page) steps[0] = normalizeHex(page)
 
-  // Step 9 outlines form fields: 3:1 on the page and on the subtle area.
-  steps[8] = reachTarget(ratios[8]!, OUTLINE_MIN, steps.slice(0, 2), withRatio).color
+  // Step 9 outlines form fields: 3:1 on the page, a card and a muted area.
+  const outlineSurfaces = steps.slice(0, Math.min(MAX_OUTLINE_OVER, Math.max(DEFAULT_OUTLINE_OVER, outlineOver)))
+  steps[8] = reachTarget(ratios[8]!, OUTLINE_MIN, outlineSurfaces, withRatio).color
   steps[10] = reachTarget(ratios[10]!, TEXT_MIN[level], textSurfaces(steps, textOver), withRatio).color
 
   return steps
@@ -514,11 +521,11 @@ export function generateScales(
   seeds: Record<string, string>,
   mode: ThemeMode,
   level: ContrastLevel = 'AA',
-  options: { tint?: boolean, textOver?: number, vivid?: boolean, page?: string } = {},
+  options: { tint?: boolean, textOver?: number, outlineOver?: number, vivid?: boolean, page?: string } = {},
 ): GeneratedScales {
   const entries = Object.entries(seeds)
   const tintSeed = options.tint === false ? null : (entries[0]?.[1] ?? background)
-  const neutral = generateNeutralScale(background, tintSeed, mode, level, options.textOver, options.vivid === true, options.page)
+  const neutral = generateNeutralScale(background, tintSeed, mode, level, options.textOver, options.vivid === true, options.page, options.outlineOver)
 
   const roles: Record<string, RoleScale> = {}
   for (const [role, seed] of entries) roles[role] = generateScale(seed, neutral, mode, level, options.textOver)

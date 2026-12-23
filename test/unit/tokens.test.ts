@@ -68,7 +68,7 @@ describe('generateTokens', () => {
       })
 
       it('deve passar os pares dos contornos', () => {
-        for (const bg of ['bg', 'bg-subtle']) {
+        for (const bg of ['bg', 'bg-subtle', 'bg-muted']) {
           pass('border-strong', bg, outline)
           pass('border-focus', bg, outline)
         }
@@ -308,6 +308,15 @@ describe('tokens com overrides de passo', () => {
       const over = toMap({ ...colors, tokens: { 'bg-active': 'neutral-6' } })
       for (const text of ['text-muted', 'text-primary', 'text-error']) {
         expect(contrastRatio(over[text]!, over['bg-active']!), `${text} sobre bg-active`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+
+  it('deve manter o contorno dos campos a 3:1 numa área que o tema levantou', () => {
+    for (const colors of [LIGHT, DARK]) {
+      const over = toMap({ ...colors, tokens: { 'bg-subtle': 'neutral-3', 'bg-muted': 'neutral-4' } })
+      for (const surface of ['bg', 'bg-subtle', 'bg-muted']) {
+        expect(contrastRatio(over['border-strong']!, over[surface]!), `border-strong sobre ${surface}`).toBeGreaterThanOrEqual(3)
       }
     }
   })

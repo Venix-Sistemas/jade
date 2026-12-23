@@ -69,7 +69,8 @@ function buildTokens(colors: ThemeColors, level: ContrastLevel): Array<[string, 
     page: background,
     tint: neutralTintOf(colors) !== false,
     vivid: neutralTintOf(colors) === 'vivid',
-    textOver: farthestNeutralSurface(overrides),
+    textOver: farthestNeutralSurface(overrides, NEUTRAL_SURFACES),
+    outlineOver: farthestNeutralSurface(overrides, OUTLINE_SURFACES),
   })
   const tokens: Array<[string, string]> = NEUTRAL_TOKENS.map(([name, step]) => [name, neutral[step - 1]!])
 
@@ -105,14 +106,14 @@ function softBorders(roles: string[]): Record<string, string> {
 }
 
 /**
- * The farthest neutral step (1–12) a neutral background was moved to by
+ * The farthest neutral step (1–12) one of `surfaces` was moved to by
  * `overrides` (`bg-active: 'neutral-6'` → 6), or 0 when none moved. Muted and
- * colored text are placed to reach the level over those, not only over the
- * default steps 1–5.
+ * colored text, and a field's outline, are placed to read over those too, not
+ * only over the default steps.
  */
-function farthestNeutralSurface(overrides: Record<string, string>): number {
+function farthestNeutralSurface(overrides: Record<string, string>, surfaces: string[]): number {
   let farthest = 0
-  for (const name of NEUTRAL_SURFACES) {
+  for (const name of surfaces) {
     const parsed = parseStepRef(overrides[name])
     if (parsed?.scale === 'neutral') farthest = Math.max(farthest, parsed.step)
   }
@@ -171,11 +172,14 @@ export function collectTokens(themes: Record<string, ThemeColors>, level: Contra
 /** A token used as text or outline, the tokens it sits on, and which kind of contrast it needs. */
 type PairRule = [text: string, surfaces: string[], kind: 'text' | 'outline']
 
+/** The backgrounds a form field sits on. */
+export const OUTLINE_SURFACES = ['bg', 'bg-subtle', 'bg-muted']
+
 const NEUTRAL_RULES: PairRule[] = [
   ['text', NEUTRAL_SURFACES, 'text'],
   ['text-muted', NEUTRAL_SURFACES, 'text'],
-  ['border-strong', ['bg', 'bg-subtle'], 'outline'],
-  ['border-focus', ['bg', 'bg-subtle'], 'outline'],
+  ['border-strong', OUTLINE_SURFACES, 'outline'],
+  ['border-focus', OUTLINE_SURFACES, 'outline'],
 ]
 
 function roleRules(role: string): PairRule[] {

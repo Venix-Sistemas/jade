@@ -281,7 +281,7 @@ color: {
 color: {
   themes: {
     brand: {
-      tokens: { 'bg-subtle': 'neutral-3', 'border-strong': 'neutral-10' }, // cards a step above the default
+      tokens: { 'bg-subtle': 'neutral-3', 'bg-muted': 'neutral-4' }, // cards a step above the default
       light: { primary: '#0B6E8A', background: '#F4FAFC' },
       dark: { primary: '#4FC3D9', background: '#08141A' },
     },
@@ -289,14 +289,14 @@ color: {
 }
 ```
 
-The overridden tokens go through the same contrast check, and moving a surface moves what sits on it: `bg-subtle` at `neutral-3` warns that `border-strong` falls to 2.85:1 on it until that one moves too. `text-muted` and `text-<role>` are the exception: they are placed over the neutral backgrounds you moved (`bg-active` at `neutral-6`), so they keep their contrast without an override. Any token can be overridden except `on-<role>`, which is white or black. A hex color isn't accepted: it would be the same in both modes.
+What sits on a background you moved follows it: `text-muted` and `text-<role>` keep their contrast on every neutral background (`bg-active` at `neutral-6`), and `border-strong` keeps its 3:1 on `bg-subtle` and `bg-muted` up to `neutral-5`. The overridden tokens go through the same contrast check, and the warning names what falls short. Any token can be overridden except `on-<role>`, which is white or black. A hex color isn't accepted: it would be the same in both modes.
 
 ## Contrast
 
 `color.contrast` sets the target: `'AA'` (default: text 4.5:1, outlines 3:1) or `'AAA'` (text 7:1). At build time each token variant is checked for these pairs, and one `[jade]` warning per variant lists every pair that falls short, with its ratio:
 
 - `text` and `text-muted` on `bg`, `bg-subtle`, `bg-muted`, `bg-hover`, `bg-active`
-- `border-strong` and `border-focus` on `bg` and `bg-subtle`
+- `border-strong` and `border-focus` on `bg`, `bg-subtle` and `bg-muted`
 - per role: `on-<role>` on `fill-<role>` and `fill-<role>-hover`; `text-<role>` on the same five neutral backgrounds and on `bg-<role>`; `text-<role>-strong` on `bg-<role>-hover` and `bg-<role>-active`; `text` on `bg-<role>` and `bg-<role>-active`; `border-<role>-strong` on `bg`
 
 A warning usually means the seed itself can't get there, not that the scale is wrong. The light Venix red (`#d80000`) reaches 5.36:1 with white text, so at `'AAA'` the light variant warns about `on-primary`; pick a darker seed or stay on `'AA'`. `false` skips the warning but still generates the tokens, as AA. With `'AA'`, `on-*` can never fail: the better of black and white always reaches at least 4.58:1.
