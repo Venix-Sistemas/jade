@@ -85,7 +85,7 @@ const COLORED_TEXT = ['btn', 'chip', 'alert', 'card', 'list-item', 'avatar', 'sn
 const UNFILLED = ['tonal', 'outlined', 'text', 'plain']
 
 /**
- * The stylesheet that goes with the variables. Vuetify's CSS is all in cascade
+ * The stylesheet that goes with the variables. Vuetify 4's CSS is all in cascade
  * layers, so these unlayered rules win over it whatever their specificity:
  * each one leaves out the states (hover, focus, error, disabled) that Vuetify
  * must still paint its own way.
@@ -94,15 +94,21 @@ export function generateVuetifyEmphasisCss(): string {
   const filled = TOKEN_ROLES.flatMap(role => [`.bg-${role}`, `.bg-${role} [class*='v-theme--']`])
   const plain = PLAIN_COMPONENTS.map(name => `.v-${name}--variant-plain:not(.v-${name}--disabled, :hover, :focus)`)
 
-  // Vuetify's `.text-<role>` is `!important` inside a layer, which nothing
-  // outside beats: the variable it reads changes instead, on these elements
+  // Vuetify's `.text-<role>` reads `--v-theme-<role>`. Vuetify 3 makes it
+  // `!important`, so there only the variable can change the color. Vuetify 4
+  // doesn't, and keeps it in a layer: any unlayered rule wins over it, like
+  // UnoCSS's own `.text-<role>` (Jade's preset has the roles as colors) or the
+  // `button { color: inherit }` of its reset. So the color is set here too,
+  // with one class more than UnoCSS's rule, whichever stylesheet comes last.
+  // A disabled component only gets the variable: its color stays as it was.
   const colored = TOKEN_ROLES.map((role) => {
-    const selectors = [
-      ...COLORED_TEXT.flatMap(name => UNFILLED.map(variant => `.v-${name}--variant-${variant}.text-${role}`)),
+    const elements = [
+      ...COLORED_TEXT.flatMap(name => UNFILLED.map(variant => ({ name, selector: `.v-${name}--variant-${variant}.text-${role}` }))),
       // An icon has no variant: its color is always its ink, unless it sits on its own fill
-      `.v-icon.text-${role}:not(.bg-${role} *)`,
+      { name: 'icon', selector: `.v-icon.text-${role}:not(.bg-${role} *)` },
     ]
-    return `${selectors.join(',\n')} {\n  --v-theme-${role}: var(--v-jade-text-${role});\n}\n`
+    return `${elements.map(({ selector }) => selector).join(',\n')} {\n  --v-theme-${role}: var(--v-jade-text-${role});\n}\n`
+      + `${elements.map(({ name, selector }) => `${selector}:where(:not(.v-${name}--disabled))`).join(',\n')} {\n  color: rgb(var(--v-theme-${role}));\n}\n`
   }).join('')
 
   return `/* Vuetify emphasis: keeps what it fades at the WCAG contrast */\n`

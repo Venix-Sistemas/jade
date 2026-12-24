@@ -71,4 +71,22 @@ describe('ênfase do Vuetify', () => {
     // A barra de andamento pinta com a cor: fica como o tema a escreve
     expect(css).not.toContain('progress')
   })
+
+  it('deve definir a cor, além da variável, com mais especificidade do que o `.text-<papel>` do UnoCSS', () => {
+    const css = generateVuetifyEmphasisCss()
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]+)\}/g)].map(([, selectors, body]) => ({ selectors: selectors!.trim().split(',\n'), body: body!.trim() }))
+    for (const role of TOKEN_ROLES) {
+      const colored = rules.find(({ body }) => body === `color: rgb(var(--v-theme-${role}));`)
+      expect(colored, role).toBeDefined()
+      for (const name of ['btn', 'chip', 'alert', 'card', 'list-item', 'avatar', 'snackbar']) {
+        for (const variant of ['tonal', 'outlined', 'text', 'plain']) {
+          // Duas classes; o `:where` deixa o desativado de fora sem somar especificidade
+          expect(colored!.selectors).toContain(`.v-${name}--variant-${variant}.text-${role}:where(:not(.v-${name}--disabled))`)
+        }
+      }
+      expect(colored!.selectors).toContain(`.v-icon.text-${role}:not(.bg-${role} *):where(:not(.v-icon--disabled))`)
+      // Nada além disso: nem o elemento comum, nem o preenchido
+      expect(colored!.selectors).toHaveLength(29)
+    }
+  })
 })
