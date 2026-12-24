@@ -50,6 +50,18 @@ describe('ênfase do Vuetify', () => {
     }
   })
 
+  it.each(Object.entries(themes).filter(([, { colors }]) => colors.error))('deve manter legível em %s o erro de um campo preenchido com foco e o do seletor de hora', (_name, { dark, colors, variables }) => {
+    const surfaces = [colors.background!, colors.surface ?? (dark ? '#212121' : '#FFFFFF')]
+    const ink = colors['on-surface'] ?? onColor(surfaces[1]!)
+    const field = String(variables['jade-field-error'])
+    // Nos painéis da marca o tom pode já ser branco puro: não há nada além dele
+    if (field !== '#FFFFFF') {
+      for (const surface of surfaces) expect(contrastRatio(field, blend(ink, surface, 0.16))).toBeGreaterThanOrEqual(4.5)
+    }
+    // Texto grande (32px ou mais), sobre o `surface-light` do Vuetify
+    expect(contrastRatio(String(variables['jade-time-error']), blend(ink, dark ? '#424242' : '#EEEEEE', 0.16))).toBeGreaterThanOrEqual(3)
+  })
+
   it('não deve esmaecer menos do que o Vuetify quando o contraste já basta', () => {
     expect(themes.dark!.variables['medium-emphasis-opacity']).toBe(0.7)
     expect(themes.dark!.variables['jade-field-border-opacity']).toBe(0.38)

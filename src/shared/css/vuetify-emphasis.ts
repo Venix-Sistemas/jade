@@ -22,6 +22,12 @@ const FIELD_BORDER = 0.38
 const SLACK = 1.01
 /** How much of its own color a tonal component paints behind its text (`activated-opacity`). */
 const TONAL = 0.12
+/** Vuetify's own `surface-light`, by mode: the fields of the time picker sit on it. */
+const SURFACE_LIGHT = { light: '#EEEEEE', dark: '#424242' } as const
+/** What large text needs (WCAG 1.4.3 and 1.4.6), like the hour of the time picker. */
+const LARGE_TEXT_MIN: Record<ContrastLevel, number> = { AA: 3, AAA: 4.5 }
+/** How much of the ink a focused filled field, or an active one of the time picker, paints behind its text. */
+const FOCUSED_FIELD = 0.16
 
 /** `top` at `alpha` over `bottom`, the way the browser paints it. */
 function blend(top: string, bottom: string, alpha: number): string {
@@ -47,12 +53,12 @@ function opacityFor(ink: string, surfaces: string[], inherited: number, from: nu
 
 /**
  * `color` with its lightness moved toward the ink's side (hue and chroma kept)
- * until it reads as text over every surface, alone or under its own tonal tint.
+ * until it reads as text over every surface, alone or under `tint` of itself.
  */
-function readableColor(color: string, surfaces: string[], dark: boolean, min: number): string {
+function readableColor(color: string, surfaces: string[], dark: boolean, min: number, tint = TONAL): string {
   const seed = normalizeHex(color)
   const reads = (candidate: string) => surfaces.every(surface =>
-    contrastRatio(candidate, blend(candidate, surface, TONAL)) >= min * SLACK)
+    contrastRatio(candidate, blend(candidate, surface, tint)) >= min * SLACK)
   if (reads(seed)) return seed
   const chroma = chromaOf(seed)
   const lightness = hexToOklab(seed)[0]
@@ -64,7 +70,7 @@ function readableColor(color: string, surfaces: string[], dark: boolean, min: nu
 }
 
 /** The theme `variables` for text of color `ink` over `surfaces`, and for each role color used as text. */
-export function emphasisVariables(ink: string, surfaces: string[], dark: boolean, level: ContrastLevel = 'AA', roles: Record<string, string> = {}): Record<string, number | string> {
+export function emphasisVariables(ink: string, surfaces: string[], dark: boolean, level: ContrastLevel = 'AA', roles: Record<string, string> = {}, surfaceLight: string = SURFACE_LIGHT[dark ? 'dark' : 'light']): Record<string, number | string> {
   const { high, medium, idle, disabled } = DEFAULTS[dark ? 'dark' : 'light']
   const min = TEXT_MIN[level]
   // A filled field tints its surface with the ink
@@ -76,6 +82,10 @@ export function emphasisVariables(ink: string, surfaces: string[], dark: boolean
     'jade-plain-opacity': opacityFor(ink, surfaces, high, PLAIN, min),
     'jade-field-border-opacity': opacityFor(ink, surfaces, high, FIELD_BORDER, OUTLINE_MIN),
     ...Object.fromEntries(Object.entries(roles).map(([role, color]) => [`jade-text-${role}`, readableColor(color, surfaces, dark, min)])),
+    ...roles.error && {
+      'jade-field-error': readableColor(roles.error, surfaces.map(surface => blend(ink, surface, FOCUSED_FIELD)), dark, min, 0),
+      'jade-time-error': readableColor(roles.error, [blend(ink, surfaceLight, FOCUSED_FIELD)], dark, LARGE_TEXT_MIN[level], 0),
+    },
   }
 }
 
@@ -83,6 +93,42 @@ const PLAIN_COMPONENTS = ['btn', 'chip', 'card', 'list-item', 'alert']
 /** The components whose `color` is their text on the variants without a fill (a tab is a button). */
 const COLORED_TEXT = ['btn', 'chip', 'alert', 'card', 'list-item', 'avatar', 'snackbar']
 const UNFILLED = ['tonal', 'outlined', 'text', 'plain']
+
+/** An icon that didn't get a color of its own (`color="success"`), which stays. */
+const PLAIN_ICON = `.v-icon:not([class*=' text-'])`
+const INPUT = '.v-input.v-input--error:not(.v-input--disabled)'
+/** Focused, `solo-inverted` turns to the opposite surface: a tone made for the page's would read worse there. */
+const FIELD = '.v-field.v-field--error:not(.v-field--disabled, .v-field--variant-solo-inverted.v-field--focused)'
+const CONTROL = '.v-selection-control.v-selection-control--error:not(.v-selection-control--disabled)'
+const STEP = '.v-stepper-item.v-stepper-item--error:not(.v-stepper-item--disabled)'
+const VERTICAL_STEP = '.v-stepper-vertical-item--error:not(.v-stepper-vertical-item--disabled)'
+const fieldText = (field: string) => [
+  `${field} .v-label.v-field-label`,
+  ...['prepend-inner', 'append-inner', 'clearable'].map(slot => `${field} .v-field__${slot} > ${PLAIN_ICON}`),
+]
+
+/**
+ * The text and icons of an error state, which Vuetify paints with
+ * `--v-theme-error` and no `text-error` class. Only what is read: the outline,
+ * the switch, the step's circle and the slider's track and thumb (which take
+ * their color from its container) keep the color of the theme. Each selector
+ * has one class more than Vuetify's, for version 3, which has no layers.
+ */
+const ERROR_TEXT = [
+  ...['details', 'prepend', 'append'].flatMap(slot => [`${INPUT} .v-input__${slot} .v-messages`, `${INPUT} .v-input__${slot} > ${PLAIN_ICON}`]),
+  ...fieldText(FIELD),
+  `${CONTROL} .v-label`,
+  `${CONTROL} .v-selection-control__input > ${PLAIN_ICON}`,
+  `${INPUT} .v-slider-track__tick-label`,
+  STEP,
+  `${VERTICAL_STEP} .v-stepper-vertical-item__title`,
+  `${VERTICAL_STEP} .v-stepper-vertical-item__subtitle`,
+]
+/** The same over a field with a background of its own, which gets lighter or darker with the focus. */
+const FILLED_ERROR_TEXT = ['filled', 'solo-filled'].flatMap(variant => fieldText(`${FIELD}.v-field--variant-${variant}`))
+/** A theme with no `error` of its own keeps Vuetify's, which has no readable tone. */
+const errorColor = (tone: 'text-error' | 'field-error' | 'time-error') => `color: rgb(var(--v-jade-${tone}, var(--v-theme-error)));`
+const TIME_ERROR_TEXT = '.v-time-picker-controls__time__field.v-input.v-input--error:not(.v-input--disabled) .v-field__input'
 
 /**
  * The stylesheet that goes with the variables. Vuetify 4's CSS is all in cascade
@@ -120,4 +166,12 @@ export function generateVuetifyEmphasisCss(): string {
     // A colored one is its color, already readable: no fading on top
     + `${COLORED_TEXT.map(name => `.v-${name}--variant-plain[class*=' text-']:not(.v-${name}--disabled)`).join(',\n')} {\n  opacity: 1;\n}\n`
     + colored
+    + `${ERROR_TEXT.join(',\n')} {\n  ${errorColor('text-error')}\n}\n`
+    + `${FILLED_ERROR_TEXT.join(',\n')} {\n  ${errorColor('field-error')}\n}\n`
+    + `${TIME_ERROR_TEXT} {\n  ${errorColor('time-error')}\n  opacity: 1;\n}\n`
+    // Vuetify fades every step but the selected one, and its subtitle again. In
+    // error the text stays whole and only the circle fades, as it did
+    + `${STEP},\n${STEP} .v-stepper-item__subtitle {\n  opacity: 1;\n}\n`
+    + `${STEP}:not(.v-stepper-item--selected) .v-stepper-item__avatar {\n  opacity: var(--v-medium-emphasis-opacity);\n}\n`
+    + `.v-stepper--non-linear ${STEP}:not(.v-stepper-item--selected) .v-stepper-item__avatar {\n  opacity: var(--v-high-emphasis-opacity);\n}\n`
 }

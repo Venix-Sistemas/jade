@@ -82,7 +82,8 @@ export function themeDefinition(dark: boolean, colors: Record<string, string>, l
   const ink = given && HEX.test(given) ? given : onColor(surfaces[1]!)
   // Vuetify keeps its own color for the roles a theme leaves out
   const roles = Object.fromEntries(TOKEN_ROLES.flatMap(role => colors[role] && HEX.test(colors[role]) ? [[role, colors[role]]] : []))
-  return { dark, colors, variables: emphasisVariables(ink, surfaces, dark, level, roles) }
+  const surfaceLight = colors['surface-light']
+  return { dark, colors, variables: emphasisVariables(ink, surfaces, dark, level, roles, surfaceLight && HEX.test(surfaceLight) ? surfaceLight : undefined) }
 }
 
 /**

@@ -1,8 +1,4 @@
-import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { pathToFileURL } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { chromium } from 'playwright-core'
 import type { Browser } from 'playwright-core'
 import { customizeTheme } from '../../src/setup/customize-theme'
 import { generateThemeVars } from '../../src/shared/css/colors'
@@ -13,16 +9,13 @@ import { jadeUnoPreset } from '../../src/shared/unocss-preset'
 import { contrastRatio } from '../../src/shared/utils/contrast'
 import { loadTheme } from '../../src/shared/utils/load'
 import { buildVuetifyThemes } from '../../src/shared/vuetify'
+import { fromPlayground, launchBrowser, loadVuetify } from './helpers/vuetify'
 
 /**
  * Which color wins on a Vuetify component, with every stylesheet that sets it
  * on the page: Vuetify's, UnoCSS's (`presetWind4` and Jade's preset) and
- * Jade's. The components are rendered by the playground's Vuetify, the only
- * place that has it and UnoCSS installed.
+ * Jade's.
  */
-
-const playground = createRequire(new URL('../../playground/package.json', import.meta.url))
-const fromPlayground = (id: string) => import(pathToFileURL(playground.resolve(id)).href)
 
 const COMPONENTS = ['btn', 'chip', 'alert', 'card', 'list-item', 'avatar', 'snackbar']
 const VARIANTS = ['tonal', 'outlined', 'text', 'plain']
@@ -52,17 +45,11 @@ const markup: Colors = {}
 const themeCss: Colors = {}
 
 beforeAll(async () => {
-  const vuetifyEntry = playground.resolve('vuetify/dist/vuetify.esm.js')
-  const requireVuetify = createRequire(vuetifyEntry)
-  const { createSSRApp, h } = await import(pathToFileURL(requireVuetify.resolve('vue')).href)
-  const { renderToString } = await import(pathToFileURL(requireVuetify.resolve('vue/server-renderer')).href)
-  const { createVuetify, components: c } = await import(pathToFileURL(vuetifyEntry).href)
-  vuetifyCss = readFileSync(playground.resolve('vuetify/dist/vuetify.css'), 'utf8')
+  const vuetify = await loadVuetify()
+  const { h, components: c } = vuetify
+  vuetifyCss = vuetify.css
 
   for (const mode of MODES) {
-    const vuetify = createVuetify({ ssr: true, theme: { defaultTheme: mode, themes } })
-    themeCss[mode] = vuetify.theme.styles.value
-
     const colored = (id: string, component: unknown, props: object, children?: () => unknown) => h(component, { 'data-id': id, ...props }, children ?? (() => 'x'))
     const samples = () => TOKEN_ROLES.flatMap(color => [
       ...VARIANTS.flatMap(variant => [
@@ -85,9 +72,9 @@ beforeAll(async () => {
       colored(`filled-chip/${color}`, c.VChip, { color, variant: 'flat' }),
       colored(`filled-alert/${color}`, c.VAlert, { color, variant: 'flat' }, () => colored(`icon-on-fill/${color}`, c.VIcon, { color, icon: 'mdi-check' })),
     ])
-    const app = createSSRApp({ render: () => h('div', { class: `v-theme--${mode}` }, h(c.VDefaultsProvider, null, samples)) })
-    app.use(vuetify)
-    markup[mode] = await renderToString(app)
+    const page = await vuetify.render(themes, mode, samples)
+    markup[mode] = page.markup
+    themeCss[mode] = page.themeCss
   }
 
   // What a project's own `text-<role>` somewhere in its source makes UnoCSS write
@@ -98,7 +85,7 @@ beforeAll(async () => {
 
   unoReset = (await (await createGenerator({ presets: [presetWind4()] })).generate('')).css
 
-  browser = await chromium.launch({ channel: process.env.CI ? undefined : 'msedge' })
+  browser = await launchBrowser()
 })
 
 afterAll(() => browser?.close())
