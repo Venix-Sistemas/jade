@@ -1,6 +1,36 @@
 # Changelog
 
 
+## v1.9.0
+
+[compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.8.3...v1.9.0)
+
+### 🚀 Enhancements
+
+- **color:** Add color.fixed, art colors kept the same on every theme ([0fab4e9](https://github.com/Venix-Sistemas/jade/commit/0fab4e9))
+- **options:** Warn about names and values the module ignores ([b99d102](https://github.com/Venix-Sistemas/jade/commit/b99d102))
+- **color:** Deprecate surfaces 'soft' and 'vivid' ([6c0c30b](https://github.com/Venix-Sistemas/jade/commit/6c0c30b))
+- **color:** Add neutralTint 'gray', deprecate neutralBackgrounds ([732b3c6](https://github.com/Venix-Sistemas/jade/commit/732b3c6))
+- **color:** Add brandAreas, deprecate surfaces ([2e91c7e](https://github.com/Venix-Sistemas/jade/commit/2e91c7e))
+
+### 🩹 Fixes
+
+- **color:** Make every text token read on every neutral background ([15576e2](https://github.com/Venix-Sistemas/jade/commit/15576e2))
+- **color:** Keep field outlines at 3:1 on the muted background ([206520a](https://github.com/Venix-Sistemas/jade/commit/206520a))
+
+### 💅 Refactors
+
+- **color:** Share the contrast limits and the CSS writers ([adb2927](https://github.com/Venix-Sistemas/jade/commit/adb2927))
+
+### 📖 Documentation
+
+- **tokens:** Start the guide by which token to use ([6370330](https://github.com/Venix-Sistemas/jade/commit/6370330))
+- **tokens:** Declare the semantic tokens stable ([afba769](https://github.com/Venix-Sistemas/jade/commit/afba769))
+
+### ❤️ Contributors
+
+- Vinicius ([@VBviniciusVB](https://github.com/VBviniciusVB))
+
 ## v1.8.3
 
 [compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.8.2...v1.8.3)
