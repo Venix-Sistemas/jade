@@ -1,6 +1,23 @@
 # Changelog
 
 
+## v1.9.1
+
+[compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.9.0...v1.9.1)
+
+### 🩹 Fixes
+
+- **color:** Set the error color apart from a red primary ([eb256d9](https://github.com/Venix-Sistemas/jade/commit/eb256d9))
+- **vuetify:** Keep colored text readable next to UnoCSS ([b45b620](https://github.com/Venix-Sistemas/jade/commit/b45b620))
+
+### 📖 Documentation
+
+- **claude:** Stop a release while anything is uncommitted ([6e0ec74](https://github.com/Venix-Sistemas/jade/commit/6e0ec74))
+
+### ❤️ Contributors
+
+- Vinicius ([@VBviniciusVB](https://github.com/VBviniciusVB))
+
 ## v1.9.0
 
 [compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.8.3...v1.9.0)
