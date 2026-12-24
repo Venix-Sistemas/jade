@@ -1,6 +1,24 @@
 # Changelog
 
 
+## v1.9.2
+
+[compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.9.1...v1.9.2)
+
+### 🩹 Fixes
+
+- **vuetify:** Make form error text and icons readable ([627b1b3](https://github.com/Venix-Sistemas/jade/commit/627b1b3))
+- **deps:** Update the packages and pnpm ([6b99222](https://github.com/Venix-Sistemas/jade/commit/6b99222))
+- **tokens:** Don't join the code around a removed style block ([5d35e36](https://github.com/Venix-Sistemas/jade/commit/5d35e36))
+
+### 🤖 CI
+
+- Update the actions and corepack ([43fac7f](https://github.com/Venix-Sistemas/jade/commit/43fac7f))
+
+### ❤️ Contributors
+
+- Vinicius ([@VBviniciusVB](https://github.com/VBviniciusVB))
+
 ## v1.9.1
 
 [compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.9.0...v1.9.1)
