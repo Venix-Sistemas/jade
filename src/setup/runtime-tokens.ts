@@ -19,8 +19,9 @@ const SKIPPED_AT_ROOT = new Set(['public', 'server', 'test', 'tests'])
  * without the values.
  */
 export function readsTokens(source: string): boolean {
-  // A `.tokens` class in a stylesheet reads nothing
-  const code = source.replace(/<style\b[\s\S]*?<\/style>/g, '')
+  // A `.tokens` class in a stylesheet reads nothing. A space takes its place, so
+  // the text around it doesn't join into something that wasn't there
+  const code = source.replace(/<style\b[\s\S]*?<\/style>/g, ' ')
   if (!code.includes('tokens')) return false
   return /\.\s*tokens\b|\[\s*(['"`])tokens\1\s*\]/.test(code) // `jade.tokens`, `jade['tokens']`
     || /\{[^{}]*\btokens\b[^{}]*\}\s*=/.test(code) // `const { tokens } = …`

@@ -23,6 +23,8 @@ describe('readsTokens', () => {
     'export const themes = { brand: { tokens: true } }',
     '<p>Design tokens</p>',
     '<style>.card .tokens { color: red }</style>',
+    // Tirar o bloco não pode juntar o que está em volta dele
+    'useJade().to<style>.a { color: red }</style>kens',
   ])('não deve confundir com leitura: %s', (source) => {
     expect(readsTokens(source)).toBe(false)
   })
