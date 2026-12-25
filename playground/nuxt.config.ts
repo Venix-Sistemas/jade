@@ -8,9 +8,9 @@ export default defineNuxtConfig({
   // `useI18n()`, language switching) — see the "Languages" section in app.vue.
   i18n: {
     locales: [
-      { code: 'en', iso: 'en-US', name: 'English' },
-      { code: 'pt', iso: 'pt-BR', name: 'Português' },
-      { code: 'es', iso: 'es-ES', name: 'Español' },
+      { code: 'en', language: 'en-US', name: 'English' },
+      { code: 'pt', language: 'pt-BR', name: 'Português' },
+      { code: 'es', language: 'es-ES', name: 'Español' },
     ],
     defaultLocale: 'en',
     strategy: 'prefix_except_default',

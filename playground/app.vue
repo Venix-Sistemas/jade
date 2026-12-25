@@ -878,6 +878,7 @@ const { t, locale: i18nLocale, locales: availableLocales, setLocale: setI18nLoca
 
 useHead({
   title: 'Jade Playground',
+  htmlAttrs: { lang: () => availableLocales.value.find(item => item.code === i18nLocale.value)?.language },
   meta: [{ name: 'description', content: () => t('app.subtitle') }],
   // under `app.baseURL`, for the public demo served from `/jade/`
   link: [{ rel: 'icon', type: 'image/png', href: `${useRuntimeConfig().app.baseURL}favicon.png` }],
@@ -1574,7 +1575,7 @@ code {
 
 /* ===== Plugins: one card per integration ===== */
 .demo-grid--plugins {
-  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
 }
 
 .plugin {
@@ -1586,6 +1587,7 @@ code {
 
 .plugin__header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
 }
@@ -1603,7 +1605,8 @@ code {
 }
 
 .plugin__heading {
-  flex: 1;
+  /* Under this width, the option goes to a line of its own */
+  flex: 1 1 9rem;
   min-width: 0;
 }
 
@@ -1710,6 +1713,7 @@ code {
 }
 
 .plugin__vcard .v-card-actions {
+  flex-wrap: wrap;
   gap: 0.5rem;
   min-height: 0;
   padding: 1.1rem 0 0;
@@ -1826,8 +1830,8 @@ code {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 1.35rem;
-  height: 1.35rem;
+  width: 1.5rem;
+  height: 1.5rem;
   padding: 0;
   border: 1px solid var(--pg-border);
   border-radius: 50%;
