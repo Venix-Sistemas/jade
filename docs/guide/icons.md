@@ -34,7 +34,7 @@ Installs and configures [`@nuxt/icon`](https://github.com/nuxt/icon), so every [
 </template>
 ```
 
-- **Iconify name** — `collection:name` (e.g. `line-md:home`, `mdi:home`), rendered with `<Icon>` in CSS mode by default (lighter, but never animated); pass `mode="svg"` for a real `<svg>`, needed for animations.
+- **Iconify name** — `collection:name` (e.g. `line-md:home`, `mdi:home`), rendered with `<Icon>` in CSS mode by default (lighter, but never animated); pass `mode="svg"` for a real `<svg>`, needed for animations. With `prefers-reduced-motion: reduce`, animated icons (inline SVG's SMIL ones too) are shown already drawn and still.
 - **Inline SVG** — a string starting with `<svg`, rendered with `v-html`. It isn't sanitized, so only pass SVGs you control, never user input.
 - **Emoji or text** — anything else.
 

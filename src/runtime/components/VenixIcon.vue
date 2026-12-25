@@ -24,6 +24,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useJadeIcon } from '../composables/useVenixIcon'
+import { useStillIcons } from '../composables/useStillIcons'
 
 defineOptions({ inheritAttrs: false })
 
@@ -40,6 +41,7 @@ const { icon, mode } = defineProps<{
 }>()
 
 const resolved = useJadeIcon(computed(() => icon))
+useStillIcons()
 </script>
 
 <style>

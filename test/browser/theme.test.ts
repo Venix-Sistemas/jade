@@ -295,6 +295,20 @@ describe('theme in a browser', async () => {
     })
   })
 
+  describe('movimento reduzido', () => {
+    it.each([['reduce', true], ['no-preference', false]] as const)('com %s, o ícone animado parado deve ser %s', async (reducedMotion, still) => {
+      const page = await (await newContext({ reducedMotion })).newPage()
+      await page.goto('/')
+      await pickMode(page, 'Light')
+      await page.waitForFunction(() => document.documentElement.dataset.theme === 'light')
+      await page.locator('.venix-theme-switcher__trigger svg [repeatCount="indefinite"]').first().waitFor({ state: 'attached' })
+
+      const icons = () => page.evaluate(() => [...document.querySelectorAll<SVGSVGElement>('.venix-theme-switcher svg')].map(icon => icon.animationsPaused()))
+      expect((await icons()).length).toBeGreaterThan(5)
+      await expect.poll(async () => (await icons()).every(paused => paused === still)).toBe(true)
+    })
+  })
+
   describe('theme-color', () => {
     const bar = (page: Page) => page.evaluate(() => [...document.head.querySelectorAll('meta[name="theme-color"]')].map(meta => meta.getAttribute('content')))
 
