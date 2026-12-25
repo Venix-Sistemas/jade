@@ -58,7 +58,7 @@ describe('auditCode', () => {
   })
 
   it('só o primeiro `var()` conta: a reserva é para temas sem tokens', () => {
-    expect(rules('.a { color: var(--jade-text, var(--jade-primary)); }')).toEqual([])
+    expect(rules('.a { color: var(--jade-text, var(--jade-fill-primary)); }')).toEqual([])
   })
 
   it('aceita as combinações certas', () => {
@@ -148,6 +148,28 @@ describe('auditCode', () => {
     const [finding] = css('.a { color: var(--jade-primary-text); }')
     expect(finding).toMatchObject({ rule: 'unknown-var' })
     expect(finding!.message).toContain('--jade-text-primary')
+  })
+
+  it('acusa os nomes da 1.x e diz o que escrever', () => {
+    const findings = auditCode([
+      { path: 'a.css', content: '.a {\n  border-color: var(--jade-primary);\n  background: var(--jade-background2);\n  font-family: var(--font-family-base);\n  color: var(--jade-inverse);\n}\n.venix-theme-switcher__trigger { margin: 0; }\n/* --jade-primary */' },
+      { path: 'b.vue', content: '<template>\n  <VenixThemeSwitcher class="bg-background3" />\n</template>\n<script setup>\nconst { theme } = useVenixTheme()\nconst cor = \'--color-background\'\n</script>' },
+    ])
+    expect(findings.every(finding => finding.rule === 'old-name' && finding.severity === 'error')).toBe(true)
+    expect(findings.map(({ file, line, code, message }) => [file, line, code, /Use `([^`]+)`/.exec(message)![1]])).toEqual([
+      ['a.css', 2, '--jade-primary', '--jade-fill-primary'],
+      ['a.css', 3, '--jade-background2', '--jade-bg-subtle'],
+      ['a.css', 4, '--font-family-base', '--jade-font-family'],
+      ['a.css', 7, 'venix-theme-switcher', 'jade-theme-switcher'],
+      ['b.vue', 2, 'VenixThemeSwitcher', 'JadeThemeSwitcher'],
+      ['b.vue', 2, 'bg-background3', 'jade-bg-muted'],
+      ['b.vue', 5, 'useVenixTheme', 'useJade'],
+      ['b.vue', 6, '--color-background', '--jade-bg'],
+    ])
+  })
+
+  it('não acusa um `--color-*` que é do próprio projeto', () => {
+    expect(rules(':root { --color-primary: var(--jade-fill-primary); }\n.a { border-color: var(--color-primary); }')).toEqual([])
   })
 
   it('avisa sobre texto desbotado e cor misturada', () => {

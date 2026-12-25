@@ -1,14 +1,13 @@
 // src/shared/audit/code.ts
 // The audit of the source code (`venix-jade audit`): color uses that are
 // legible only by luck. Pure functions over the text of the files.
-import { COLOR_PROPERTIES } from '../constants'
 import { LAYER_TOKENS, TOKEN_NAMES, TOKEN_ROLES, parseFixedToken } from '../token-names'
 import type { TokenRole } from '../token-names'
 import { closestOf } from '../utils/closest'
 
 export type Severity = 'error' | 'warning'
 
-export type CodeRule = 'brand-text' | 'on-mismatch' | 'fixed-color' | 'new-color' | 'palette-class' | 'unknown-var' | 'faded' | 'mixed-color' | 'surface-shadow' | 'system-cursor'
+export type CodeRule = 'brand-text' | 'on-mismatch' | 'fixed-color' | 'new-color' | 'palette-class' | 'unknown-var' | 'faded' | 'mixed-color' | 'surface-shadow' | 'system-cursor' | 'old-name'
 
 export interface CodeFinding {
   file: string
@@ -62,7 +61,6 @@ const NO_NEW_COLORS = 'Don\'t create colors: use a `--jade-*` token, and ask the
 const KNOWN = new Set<string>([
   ...TOKEN_NAMES,
   ...LAYER_TOKENS,
-  ...COLOR_PROPERTIES,
   'scheme',
   'inverse',
 ])
@@ -70,6 +68,28 @@ const KNOWN = new Set<string>([
 const OPEN_FAMILIES = ['cursor-', 'scrollbar-', 'font-']
 
 const ROLES = TOKEN_ROLES as readonly string[]
+
+/** The surfaces and the page of the color model of 1.x, and the token that took each one's place. */
+const OLD_COLORS: Record<string, string> = { background: 'bg', background2: 'bg-subtle', background3: 'bg-muted', ...Object.fromEntries(ROLES.map(role => [role, `fill-${role}`])) }
+/** The variables removed in 2.0: `--jade-primary`, and the names up to 1.5 (`--color-*`, `--cursor-*`, `--font-*-base`). */
+const OLD_VARIABLES = new Map<string, string>([
+  ...Object.entries(OLD_COLORS).flatMap(([name, token]) => ['jade', 'color'].map(prefix => [`--${prefix}-${name}`, `--jade-${token}`] as const)),
+  ...['scheme', 'inverse'].map(name => [`--color-${name}`, `--jade-${name}`] as const),
+  ...['default', 'pointer', 'text', 'grab', 'grabbing'].map(name => [`--cursor-${name}`, `--jade-cursor-${name}`] as const),
+  ['--font-family-base', '--jade-font-family'],
+  ['--font-size-base', '--jade-font-size'],
+])
+/** The functions, components and classes with a new name in 2.0. */
+const OLD_NAMES: Record<string, string> = {
+  'useVenixTheme': 'useJade',
+  'useVenixIcon': 'useJadeIcon',
+  'venixUnoPreset': 'jadeUnoPreset',
+  'VenixThemeSwitcher': 'JadeThemeSwitcher',
+  'VenixIcon': 'JadeIcon',
+  'venix-theme-switcher': 'jade-theme-switcher',
+  'venix-icon': 'jade-icon',
+}
+const OLD_NAME = new RegExp(`(?<![\\w-])(?:${Object.keys(OLD_NAMES).join('|')})(?![A-Za-z0-9])`, 'g')
 const NAMED_COLORS = /(?<![\w-])(?:white|black|red|blue|green|yellow|orange|purple|pink|gray|grey|silver|navy|teal|brown|gold|lime|cyan|magenta)(?![\w-])/i
 const LITERAL_COLOR = /#[\da-f]{3,8}(?![\w-])|(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/i
 
@@ -98,6 +118,9 @@ const PALETTE_VALUE = new RegExp(`^(?:${SHADE}|white|black)$`)
 const COLOR_ATTRIBUTE = /(?<![\w-])(:?)((?:[a-z]+-)*color)="([^"]*)"/g
 /** The classes of the UnoCSS preset, to tell the ones that don't exist. */
 const JADE_CLASS = /(?<![\w$.-])jade-((?:bg|text|fill|on|border|shadow|fixed)(?:-[a-z0-9]+)*)(?![\w-])/g
+
+/** `bg-background2`: the UnoCSS classes of the surfaces removed in 2.0. */
+const OLD_CLASS = new RegExp(`(?<![\\w$.-])${UTILITY}-(background[23])(?![\\w-])`, 'g')
 
 /** `color: '#f00'` in a `:style` binding or an object in a script. */
 const SCRIPT_COLOR = /(?<![\w$-])['"]?(color|background|background-?[cC]olor|border-?[cC]olor|fill|stroke)['"]?\s*:\s*(['"`])((?:(?!\2).)*)\2/g
@@ -356,7 +379,7 @@ export function auditCode(sources: SourceFile[], stack: Stack = {}): CodeFinding
       // A comment names things that nothing reads
       if (COMMENT_LINE.test(text)) return
       for (const [, name] of text.matchAll(/var\(\s*--jade-([a-z][a-z0-9-]*)(?=\s*[,)])/g)) {
-        if (isKnown(name!, stack) || OPEN_FAMILIES.some(family => name!.startsWith(family))) continue
+        if (isKnown(name!, stack) || OLD_VARIABLES.has(`--jade-${name}`) || OPEN_FAMILIES.some(family => name!.startsWith(family))) continue
         report({ property: 'var', value: `--jade-${name}`, line: index + 1 }, 'error', 'unknown-var', `\`--jade-${name}\` doesn't exist. Did you mean \`--jade-${closestName(name!, stack)}\`?`)
       }
       // Utility classes with an arbitrary value: `text-[var(--jade-fill-primary)]`
@@ -469,6 +492,26 @@ export function auditCode(sources: SourceFile[], stack: Stack = {}): CodeFinding
         }
       }
     }
+  }
+
+  // The names of 1.x that nothing sets anymore. A line reported for how it uses the color already says what to write
+  const reported = new Set(findings.map(({ file, line }) => `${file}:${line}`))
+  for (const { path, content } of files) {
+    const lines = content.split('\n')
+    lines.forEach((text, index) => {
+      if (COMMENT_LINE.test(text) || reported.has(`${path}:${index + 1}`) || [index, index - 1].some(i => lines[i]?.includes(IGNORE_MARK))) return
+      const old = [
+        ...[...text.matchAll(/--(?:jade|color|cursor|font)-[a-z0-9-]+/g)]
+          // `--color-primary` may be the project's own, or Tailwind's
+          .filter(([name]) => OLD_VARIABLES.has(name) && !definitions.has(name))
+          .map(([name]) => [name, OLD_VARIABLES.get(name)!] as const),
+        ...[...text.matchAll(OLD_NAME)].map(([name]) => [name, OLD_NAMES[name]!] as const),
+        ...[...text.matchAll(OLD_CLASS)].map(([name, surface]) => [name, `jade-${OLD_COLORS[surface!]}`] as const),
+      ]
+      for (const [name, now] of new Map(old)) {
+        findings.push({ file: path, line: index + 1, severity: 'error', rule: 'old-name', code: name, message: `\`${name}\` was removed in Jade 2.0. Use \`${now}\`.` })
+      }
+    })
   }
 
   return findings.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line)

@@ -65,7 +65,7 @@ export function detectStack(root: string): Stack {
   const read = (name: string) => existsSync(join(root, name)) ? readFileSync(join(root, name), 'utf-8') : ''
   return {
     vuetify: /"(?:vuetify|vuetify-nuxt-module)"\s*:/.test(read('package.json')),
-    unocss: UNO_CONFIGS.some(name => /jadeUnoPreset/.test(read(name))),
+    unocss: UNO_CONFIGS.some(name => /(?:jade|venix)UnoPreset/.test(read(name))),
     cursor: !NUXT_CONFIGS.some(name => CURSOR_OFF.test(read(name))),
   }
 }
