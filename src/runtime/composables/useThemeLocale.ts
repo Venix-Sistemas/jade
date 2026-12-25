@@ -8,6 +8,12 @@ import { normalizeLocale, extractFirstLocale } from '../../shared/utils/normaliz
 import { extractLocales } from '../../shared/utils/load'
 import { hasCookieConsent } from '../../shared/utils/consent'
 
+/**
+ * A URL segment that is a language prefix (`pt`, `pt-br`, `zh-hans`), not a page
+ * that starts like one (`it-services`). `runtime/scripts/theme-init.ts` has the same rule.
+ */
+const LOCALE_SEGMENT = /^[a-z]{2,3}(?:-(?:[a-z]{2}|\d{3}|hans|hant))?$/i
+
 export interface UseThemeLocaleOptions {
   enabled?: boolean
   forcedLocale?: string
@@ -68,7 +74,7 @@ export const useThemeLocale = (
     // from @nuxtjs/i18n): avoids a user visiting `/en/...` with their browser
     // set to another language landing on the wrong locale for lack of a cookie.
     const pathSegment = route.path.split('/').find(Boolean)
-    if (pathSegment) {
+    if (pathSegment && LOCALE_SEGMENT.test(pathSegment)) {
       const pathLocale = findLocaleInAvailable(pathSegment)
       if (pathLocale) return pathLocale
     }

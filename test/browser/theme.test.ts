@@ -318,6 +318,12 @@ describe('theme in a browser', async () => {
 
       expect(await page.locator('.venix-theme-switcher__season').evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-label')!.split(',')[0]))).toContain(christmas)
     })
+
+    it.each([['/it', 'Colore del sito'], ['/it-services', 'Website color']])('deve ler o idioma de %s só quando é um prefixo', async (path, label) => {
+      const page = await (await newContext()).newPage()
+      await page.goto(path)
+      expect(await page.locator('.venix-theme-switcher__trigger').getAttribute('aria-label')).toBe(label)
+    })
   })
 
   describe('theme-color', () => {

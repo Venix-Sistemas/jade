@@ -141,7 +141,10 @@ export default function initTheme(
 
     const path = typeof location === 'undefined' ? '' : location.pathname.slice(config.base.length)
     const browser = typeof navigator === 'undefined' ? '' : navigator.language
-    return match(path.split('/').find(Boolean)) ?? match(browser) ?? fallback
+    const segment = path.split('/').find(Boolean)
+    // A language prefix, not a page that starts like one (`it-services`)
+    const prefix = segment && /^[a-z]{2,3}(?:-(?:[a-z]{2}|\d{3}|hans|hant))?$/i.test(segment) ? segment : undefined
+    return match(prefix) ?? match(browser) ?? fallback
   }
 
   const colors = {

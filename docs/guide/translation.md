@@ -23,7 +23,7 @@ The locale is detected in this order:
 
 1. `translation.locale`, if set (skips every other step)
 2. The locale cookie (`translation.cookieSync`)
-3. The URL's locale prefix (e.g. `/en/...`), if a theme has a translation for it
+3. The URL's locale prefix (e.g. `/en/...`), if a theme has a translation for it. Only a whole segment that is a language code counts: `/it` or `/pt-br`, not `/it-services`
 4. The `Accept-Language` header (SSR) or `navigator.language` (client)
 5. `translation.defaultLocale`
 
