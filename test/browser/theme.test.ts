@@ -263,6 +263,36 @@ describe('theme in a browser', async () => {
       await page.keyboard.press('End')
       expect(await page.evaluate(() => document.activeElement?.getAttribute('href'))).toContain('github.com')
     })
+
+    // Contraste forçado (temas de contraste do Windows): o navegador descarta
+    // fundos e sombras, e as chaves e a seleção sumiam com eles
+    it.each(['light', 'dark'] as const)('deve mostrar as chaves, os ícones e a seleção no contraste forçado (%s)', async (colorScheme) => {
+      const page = await (await newContext({ forcedColors: 'active', colorScheme })).newPage()
+      await openSettings(page)
+
+      const paint = (selector: string, pseudo?: string) => page.evaluate(([selector, pseudo]) => {
+        const style = getComputedStyle(document.querySelector(selector!)!, pseudo)
+        return { background: style.backgroundColor, color: style.color, shadow: style.boxShadow }
+      }, [selector, pseudo] as const)
+      const { background } = await paint('.venix-theme-switcher__menu')
+
+      expect((await paint('.venix-theme-switcher__item--on .venix-theme-switcher__switch')).background).not.toBe(background)
+      const off = '.venix-theme-switcher__item--toggle:not(.venix-theme-switcher__item--on) .venix-theme-switcher__switch'
+      expect((await paint(off)).shadow).not.toBe('none')
+      expect((await paint(off, '::after')).background).not.toBe(background)
+      expect((await paint('.venix-theme-switcher__item--toggle .iconify')).background).not.toBe(background)
+
+      await page.getByRole('menuitem', { name: 'Back' }).click()
+      const selected = await paint('.venix-theme-switcher__item--active')
+      expect(selected.background).not.toBe(background)
+      expect(selected.color).toBe(background)
+
+      // O nome do tema sazonal em uso, na cor do texto e não na do tema nem na da página
+      await page.addStyleTag({ content: 'body { color: rgb(1, 2, 3); }' })
+      await page.getByRole('menuitemradio', { name: /Christmas/ }).click()
+      await page.locator('.venix-theme-switcher__season-name').waitFor()
+      expect((await paint('.venix-theme-switcher__season-name')).color).toBe((await paint('.venix-theme-switcher__heading')).color)
+    })
   })
 
   describe('theme-color', () => {

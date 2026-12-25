@@ -1396,6 +1396,8 @@ onUnmounted(() => {
      `primary`, toned until it reads at AA (`switcher-color.ts`). The seasonal
      themes' buttons have a faint tint of that tone behind the icon. Other
      backgrounds, outlines, the selection and everything else stay neutral.
+   - Under the system's contrast themes (`forced-colors`), only the system's
+     text and background colors, at the end of this style.
    - The color editor (`ThemeLabPanel.vue`) follows the same rule; only its
      color fields show the colors being edited.
 
@@ -2102,6 +2104,65 @@ onUnmounted(() => {
   .venix-theme-switcher__switch,
   .venix-theme-switcher__switch::after {
     transition: none;
+  }
+}
+
+/* The system's contrast themes (Windows): the browser drops backgrounds and
+   shadows there, and with them the switches and what is selected. The switcher
+   paints itself instead, with the system's own two colors: the text's and the
+   background's. The color editor takes them from here too. */
+@media (forced-colors: active) {
+  .venix-theme-switcher,
+  .venix-theme-switcher--dark {
+    forced-color-adjust: none;
+    --venix-switcher-bg: Canvas;
+    --venix-switcher-text: CanvasText;
+    --venix-switcher-text-soft: CanvasText;
+    --venix-switcher-hover: Canvas;
+    --venix-switcher-active: Canvas;
+    --venix-switcher-border: CanvasText;
+    --venix-switcher-separator: CanvasText;
+    --venix-switcher-button-outline: CanvasText;
+    --venix-switcher-switch-off: Canvas;
+    --venix-switcher-knob-off: CanvasText;
+    --venix-switcher-shadow: transparent;
+  }
+
+  /* Over `buttonColors`, set inline: the system's request comes first */
+  .venix-theme-switcher__trigger {
+    --venix-switcher-button-bg: var(--venix-switcher-bg) !important;
+    --venix-switcher-button-icon: var(--venix-switcher-text) !important;
+    --venix-switcher-button-border: var(--venix-switcher-border) !important;
+    --venix-switcher-button-hover: var(--venix-switcher-bg) !important;
+  }
+
+  /* Over each theme's own color, also inline */
+  .venix-theme-switcher__item,
+  .venix-theme-switcher__season,
+  .venix-theme-switcher__season-name {
+    --venix-switcher-theme: currentColor !important;
+  }
+
+  .venix-theme-switcher__season {
+    background: var(--venix-switcher-bg);
+    box-shadow: inset 0 0 0 1px var(--venix-switcher-border);
+  }
+
+  /* Selected: the two colors swapped, under the pointer too */
+  .venix-theme-switcher__item.venix-theme-switcher__item--active,
+  .venix-theme-switcher__season.venix-theme-switcher__season--active {
+    background: var(--venix-switcher-text);
+    color: var(--venix-switcher-bg);
+  }
+
+  .venix-theme-switcher__item--active:focus-visible,
+  .venix-theme-switcher__season--active:focus-visible {
+    outline-color: var(--venix-switcher-bg);
+    outline-offset: -4px;
+  }
+
+  .venix-theme-switcher__switch {
+    box-shadow: inset 0 0 0 1px var(--venix-switcher-border);
   }
 }
 </style>

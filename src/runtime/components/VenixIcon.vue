@@ -50,4 +50,13 @@ const resolved = useJadeIcon(computed(() => icon))
   width: 1em;
   height: 1em;
 }
+
+/* An icon in CSS mode is a background cut by a mask: under the system's
+   contrast themes the browser would paint it in the page's color, and it would
+   disappear. This keeps it in the color of the text around it. */
+@media (forced-colors: active) {
+  .venix-icon--iconify {
+    forced-color-adjust: preserve-parent-color;
+  }
+}
 </style>
