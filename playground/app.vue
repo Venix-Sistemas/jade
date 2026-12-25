@@ -162,7 +162,7 @@
                 </div>
               </template>
 
-              <!-- The original model's palette: one variable per color -->
+              <!-- The theme's own colors, what the tokens are made from -->
               <h4 class="demo__label">
                 {{ $t('color.palette') }}
               </h4>
@@ -194,32 +194,7 @@
               aria-labelledby="color-tab-tokens"
               class="panel"
             >
-              <template v-if="!tokens.current.value">
-                <p class="demo__status">
-                  {{ $t('color.tokens.pick') }}
-                </p>
-                <div class="chips">
-                  <button
-                    v-for="item in tokenThemes"
-                    :key="item.value"
-                    type="button"
-                    class="chip"
-                    @click="theme.set(item.value)"
-                  >
-                    <JadeIcon
-                      v-if="item.icon"
-                      :icon="item.icon.value"
-                      :mode="item.icon.format === 'emote' ? undefined : item.icon.format"
-                    />
-                    <span>{{ item.name }}</span>
-                  </button>
-                </div>
-              </template>
-
-              <div
-                v-else
-                class="sheet"
-              >
+              <div class="sheet">
                 <div
                   class="sheet__nav"
                   role="group"
@@ -317,7 +292,6 @@
                           <tr
                             v-for="row in tokenPairs"
                             :key="`${row.text}-${row.surface}`"
-                            :class="{ 'pairs__row--original': row.original }"
                           >
                             <td>
                               <span
@@ -1037,9 +1011,6 @@ const onTabKeydown = (event: KeyboardEvent) => {
 
 // ===== Semantic tokens =====
 
-// The themes with `tokens: true`, to offer when the current one has none.
-const tokenThemes = computed(() => themes.value.filter(item => theme.colors.groups[item.value]?.tokens === true))
-
 const FOCUS_TOKEN = 'border-focus'
 
 // The roles with their own tokens, in the order the module writes them. Primary
@@ -1122,17 +1093,11 @@ const TOKEN_PAIRS: Array<[string, string, number]> = [
   ['border-focus', 'bg-subtle', OUTLINE_MIN],
 ]
 
-// The original model's pair first (`primary` text on the `background`), so the
-// page shows the contrast problem the tokens solve, then the token pairs.
 const tokenPairs = computed(() => {
   const current = tokens.current.value
   if (!current) return []
 
-  const rows: Array<{ text: string, surface: string, textColor: string, surfaceColor: string, min: number, original?: boolean }> = []
-  const original = theme.colors.themes[theme.value.value]
-  if (original?.primary && original.background) {
-    rows.push({ text: '--jade-primary', surface: '--jade-background', textColor: original.primary, surfaceColor: original.background, min: TEXT_MIN, original: true })
-  }
+  const rows: Array<{ text: string, surface: string, textColor: string, surfaceColor: string, min: number }> = []
   for (const [text, surface, min] of TOKEN_PAIRS) {
     const textColor = current[text]
     const surfaceColor = current[surface]
@@ -1155,10 +1120,9 @@ const sheetNav = computed(() => [
   { key: 'use' as TokenView, count: 0 },
 ])
 
-// How many of the token pairs fall short, for the Contrast button. The original
-// model's row doesn't count: it is there to show the problem the tokens solve.
+// How many of the token pairs fall short, for the Contrast button.
 const contrastSummary = computed(() => {
-  const rows = tokenPairs.value.filter(row => !row.original)
+  const rows = tokenPairs.value
   return { total: rows.length, failed: rows.filter(row => !row.pass).length }
 })
 
@@ -1195,36 +1159,27 @@ const colorList = computed(() => {
 </script>
 
 <style>
-/* The playground's own colors. Each one is a semantic token with the original
-   variable as its fallback, so on a theme with `tokens: true` the whole page
-   uses the tokens (legible by construction) and on every other theme it looks
-   as it always did. */
+/* The playground's own colors, each one a semantic token. */
 /* `[data-jade-surface]` too: a custom property that reads another one is
    resolved where it is declared, so these are declared again inside the bold
    scope, where the `--jade-*` tokens mean the brand panel. */
 :root,
 [data-jade-surface] {
-  --pg-bg: var(--jade-bg, var(--jade-background));
-  --pg-surface: var(--jade-bg-subtle, var(--jade-background2));
-  --pg-surface-muted: var(--jade-bg-muted, var(--jade-background3));
-  --pg-border: var(--jade-border, var(--jade-background3));
-  --pg-field-border: var(--jade-border-strong, var(--jade-background3));
+  --pg-bg: var(--jade-bg);
+  --pg-surface: var(--jade-bg-subtle);
+  --pg-surface-muted: var(--jade-bg-muted);
+  --pg-border: var(--jade-border);
+  --pg-field-border: var(--jade-border-strong);
   /* The Venix page's colors in text: primary for the main text and titles,
      secondary for the supporting text and labels, each in the step built to be
      read (`text-<role>`), in both modes and inside the colored areas too. */
-  --pg-text: var(--jade-text-primary, var(--jade-primary));
-  --pg-text-muted: var(--jade-text-secondary, var(--jade-secondary));
+  --pg-text: var(--jade-text-primary);
+  --pg-text-muted: var(--jade-text-secondary);
   --pg-title: var(--pg-text);
   --pg-label: var(--pg-text-muted);
-  /* Fading text with `opacity` would take it below AA on a token theme. The
-     value is a number on the other themes; on a token theme `--jade-bg` is a
-     color, so `opacity: var(--pg-dim-*)` is invalid there and falls back to 1. */
-  --pg-dim-label: var(--jade-bg, 0.8);
-  --pg-dim-hint: var(--jade-bg, 0.85);
-  --pg-dim-size: var(--jade-bg, 0.7);
   --pg-link: var(--pg-text);
-  --pg-accent: var(--jade-fill-primary, var(--jade-primary));
-  --pg-on-accent: var(--jade-on-primary, var(--jade-background));
+  --pg-accent: var(--jade-fill-primary);
+  --pg-on-accent: var(--jade-on-primary);
 }
 /* The browser's own placeholder gray fades into a brand color. */
 [data-jade-surface] ::placeholder {
@@ -1426,14 +1381,12 @@ code {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--pg-label);
-  opacity: var(--pg-dim-label);
 }
 
 .demo__hint {
   margin-top: 0.5rem;
   font-size: 0.8rem;
   color: var(--pg-text-muted);
-  opacity: var(--pg-dim-hint);
 }
 
 .demo__status {
@@ -1514,23 +1467,23 @@ code {
 }
 
 .chip--success {
-  color: var(--jade-text-success, var(--jade-success));
+  color: var(--jade-text-success);
   border-color: var(--jade-border-success, var(--pg-border));
 }
 
 .chip--success:hover {
-  background: var(--jade-fill-success, var(--jade-success));
-  color: var(--jade-on-success, var(--jade-background));
+  background: var(--jade-fill-success);
+  color: var(--jade-on-success);
 }
 
 .chip--error {
-  color: var(--jade-text-error, var(--jade-error));
+  color: var(--jade-text-error);
   border-color: var(--jade-border-error, var(--pg-border));
 }
 
 .chip--error:hover {
-  background: var(--jade-fill-error, var(--jade-error));
-  color: var(--jade-on-error, var(--jade-background));
+  background: var(--jade-fill-error);
+  color: var(--jade-on-error);
 }
 
 .tag {
@@ -2017,10 +1970,6 @@ code {
   font-weight: 600;
 }
 
-.pairs__row--original td {
-  background: var(--pg-surface-muted);
-}
-
 .pairs__pass {
   color: var(--pg-text);
 }
@@ -2233,7 +2182,6 @@ code {
   min-width: 4.5rem;
   font-size: 0.75rem;
   color: var(--pg-text-muted);
-  opacity: var(--pg-dim-size);
 }
 
 /* ===== Scrollbar ===== */

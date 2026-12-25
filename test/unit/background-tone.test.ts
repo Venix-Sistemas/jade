@@ -1,17 +1,18 @@
 import { describe, it, expect } from 'vitest'
+import { buildVuetifyThemes } from '../../src/shared/vuetify'
 import { checkTokenContrast, generateTokens } from '../../src/shared/css/tokens'
 import { generateThemeVars } from '../../src/shared/css/colors'
 import { applyChoice, choiceOf, decodeChoices, encodeChoices } from '../../src/shared/lab/choice'
-import { plainBackgrounds, toneBackground, toneColor } from '../../src/shared/utils/background-tone'
+import { plainBackground, toneBackground, toneColor } from '../../src/shared/utils/background-tone'
 import { mergeColorThemes, normalizeColorThemes } from '../../src/shared/utils/merge-themes'
 import { chromaOf, hexToOklab, hueOf } from '../../src/shared/utils/oklab'
 import builtIn from '../../src/shared/theme.json'
 import type { ThemeColors } from '../../src/shared/types'
 
-const DARK: ThemeColors = { dark: true, tokens: true, primary: '#FF6B6B', background: '#0C0C0C', background2: '#191919', background3: '#282828' }
-const NATAL: ThemeColors = { dark: true, tokens: true, primary: '#6FCF7F', background: '#0B1611' }
+const DARK: ThemeColors = { dark: true, primary: '#FF6B6B', background: '#0C0C0C' }
+const NATAL: ThemeColors = { dark: true, primary: '#6FCF7F', background: '#0B1611' }
 const BUILT_IN = Object.entries(normalizeColorThemes(builtIn.colors.themes as never).themes)
-  .filter(([, colors]) => colors.tokens && colors.primary)
+  .filter(([, colors]) => colors.primary)
 
 describe('toneColor', () => {
   it('deixa a cor do tema como está', () => {
@@ -46,7 +47,7 @@ describe('toneColor', () => {
     const toned = toneBackground(DARK, 'brand', true)
     expect(toned.background).not.toBe(DARK.background)
     expect(toned.surfaceBase).toBe(DARK.background)
-    for (const name of ['primary', 'background2', 'background3'] as const) expect(toned[name], name).toBe(DARK[name])
+    expect(toned.primary).toBe(DARK.primary)
     expect(toneBackground(DARK, undefined, true)).toBe(DARK)
     // um cinza posto em neutro não muda nada
     expect(toneBackground(DARK, 'neutral', true)).toBe(DARK)
@@ -92,7 +93,6 @@ describe('backgroundTone no editor', () => {
     const applied = applyChoice(DARK, { ...choiceOf(DARK), tone: 'brand' })
     expect(applied.background).toBe(toneColor('#0C0C0C', DARK.primary, 'brand', true))
     expect(applied.surfaceBase).toBe('#0C0C0C')
-    expect(applied.background2).toBe(DARK.background2)
   })
 
   it('um fundo escolhido pelo visitante vale como está, também para as superfícies', () => {
@@ -129,37 +129,36 @@ describe('backgroundTone no editor', () => {
 })
 
 describe('neutralTint: "gray"', () => {
-  const CARNAVAL = { primary: '#C2186F', background: '#FFF7FB', background2: '#FCEAF3', background3: '#F6D8E8' }
+  const CARNAVAL = { primary: '#C2186F', background: '#FFF7FB' }
   const gray = (color: string) => toneColor(color, undefined, 'neutral', false)
 
-  it('deixa cinzas a página e as superfícies de um tema sazonal, na mesma luminosidade', () => {
-    const plain = plainBackgrounds(CARNAVAL, undefined, false)
-    for (const name of ['background', 'background2', 'background3'] as const) {
-      expect(chromaOf(plain[name]!), name).toBeLessThan(0.002)
-      expect(plain[name], name).toBe(gray(CARNAVAL[name]))
-    }
+  it('deixa cinza o fundo de um tema sazonal, na mesma luminosidade', () => {
+    const plain = plainBackground(CARNAVAL, undefined, false)
+    expect(chromaOf(plain.background)).toBeLessThan(0.002)
+    expect(plain.background).toBe(gray(CARNAVAL.background))
     expect(plain.surfaceBase).toBeUndefined()
     expect(plain.primary).toBe(CARNAVAL.primary)
   })
 
   it('um `backgroundTone` dito vale para a página; os cartões saem do cinza', () => {
-    const theme = plainBackgrounds(CARNAVAL, 'theme', false)
+    const theme = plainBackground(CARNAVAL, 'theme', false)
     expect(theme.background).toBe(CARNAVAL.background)
     expect(theme.surfaceBase).toBe(gray(CARNAVAL.background))
-    const brand = plainBackgrounds(CARNAVAL, 'brand', false)
+    const brand = plainBackground(CARNAVAL, 'brand', false)
     expect(brand.background).toBe(toneColor(CARNAVAL.background, CARNAVAL.primary, 'brand', false))
-    expect(brand.background2).toBe(gray(CARNAVAL.background2))
+    expect(brand.surfaceBase).toBe(gray(CARNAVAL.background))
   })
 
   it('um tema já cinza fica como está', () => {
-    expect(plainBackgrounds(DARK, undefined, true)).toBe(DARK)
+    expect(plainBackground(DARK, undefined, true)).toBe(DARK)
   })
 
   it('na configuração: num sazonal claro, também chega ao Vuetify', () => {
     const merged = mergeColorThemes(builtIn.colors.themes as never, { carnival: { light: { neutralTint: 'gray' } } })
     const { themes, groups } = normalizeColorThemes(merged)
     const light = themes[groups.carnival!.variants.light!]!
-    for (const name of ['background', 'background2', 'background3'] as const) expect(chromaOf(light[name]!), name).toBeLessThan(0.002)
+    expect(chromaOf(light.background!)).toBeLessThan(0.002)
+    expect(chromaOf(buildVuetifyThemes({ themes: { light } } as never).light!.colors.surface!)).toBeLessThan(0.002)
     expect(light.neutralTint).toBe(false)
     // o escuro, sem a opção, continua com a cor dele
     expect(chromaOf(themes[groups.carnival!.variants.dark!]!.background!)).toBeGreaterThan(0.004)
@@ -169,12 +168,12 @@ describe('neutralTint: "gray"', () => {
   it('vale no tema todo, e a variante vence', () => {
     const merged = mergeColorThemes(builtIn.colors.themes as never, { christmas: { neutralTint: 'gray', dark: { neutralTint: true } } })
     const { themes, groups } = normalizeColorThemes(merged)
-    expect(chromaOf(themes[groups.christmas!.variants.light!]!.background2!)).toBeLessThan(0.002)
+    expect(chromaOf(themes[groups.christmas!.variants.light!]!.background!)).toBeLessThan(0.002)
     expect(chromaOf(themes[groups.christmas!.variants.dark!]!.background!)).toBeGreaterThan(0.004)
   })
 
   it('sem ele, `neutralTint: false` não mexe no fundo que o projeto escreveu', () => {
-    const { themes } = normalizeColorThemes({ posto: { tokens: true, neutralTint: false, light: { primary: '#008829', background: '#F5FBF7' } } })
+    const { themes } = normalizeColorThemes({ posto: { neutralTint: false, light: { primary: '#008829', background: '#F5FBF7' } } })
     expect(themes['posto-light']!.background).toBe('#F5FBF7')
   })
 })

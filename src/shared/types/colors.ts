@@ -17,7 +17,7 @@ export type ThemeMode = 'light' | 'dark'
 /** The user's mode choice: a fixed mode, or `'system'` to follow the OS. */
 export type ThemeModePreference = ThemeMode | 'system'
 
-/** The color slots of a theme variant — each becomes a `--jade-<name>` CSS variable. */
+/** The colors of a theme variant, which its semantic tokens (`--jade-*`) are generated from. */
 export interface ThemePalette {
   primary?: string
   secondary?: string
@@ -27,8 +27,6 @@ export interface ThemePalette {
   success?: string
   warning?: string
   background?: string
-  background2?: string
-  background3?: string
 }
 
 /** Token name → step of a generated scale (`'neutral-3'`, `'primary-9'`; 1–12). */
@@ -87,20 +85,15 @@ export interface ThemeMeta {
   /** A plain emoji ('🎨') or an object with per-format variants — see `ThemeIconFormats`. */
   icon?: string | ThemeIconFormats
   /**
-   * Also generates the semantic color tokens
-   * (`--jade-text-primary`, `--jade-fill-primary`, `--jade-bg-subtle`…)
-   * from the variant's `primary`, `secondary` and `background`, next to the
-   * usual `--jade-<name>` color variables, which stay unchanged. Default: `false`.
-   *
-   * An object also turns them on and re-points individual tokens at another
-   * step (1–12) of the generated scales, so a surface can be stronger or
-   * weaker without a fixed color: `{ 'bg-subtle': 'neutral-3' }`. Steps are
-   * the same in light and dark, so one entry covers both modes, and the
-   * contrast check runs on the result. `on-<role>` can't be overridden.
+   * Re-points semantic tokens at another step (1–12) of the generated scales,
+   * so a surface can be stronger or weaker without a fixed color:
+   * `{ 'bg-subtle': 'neutral-3' }`. Steps are the same in light and dark, so
+   * one entry covers both modes, and the contrast check runs on the result.
+   * `on-<role>` can't be overridden.
    */
-  tokens?: boolean | TokenOverrides
+  tokens?: TokenOverrides
   /**
-   * Only with `tokens`. The neutral tokens (`bg`, `bg-subtle`, `text`,
+   * The neutral tokens (`bg`, `bg-subtle`, `text`,
    * `border`…) lean slightly toward the hue of `primary` by default, so the
    * theme feels of one piece; a `background` with a color of its own keeps
    * its hue instead, and its surfaces gain more of it the farther from the
@@ -108,9 +101,8 @@ export interface ThemeMeta {
    * `background`, a trace of its hue over one with a color of its own.
    * Contrast is the same either way.
    *
-   * `'gray'` leaves no hue at all: the backgrounds the theme writes
-   * (`background`, `background2`, `background3`) turn gray too, at the same
-   * lightness, so a seasonal theme's tinted page and Vuetify surfaces (menus,
+   * `'gray'` leaves no hue at all: the `background` the theme writes turns
+   * gray too, at the same lightness, so a seasonal theme's tinted page and Vuetify surfaces (menus,
    * drawers, dialogs) come out clean with no colors to rewrite. A
    * `backgroundTone` that is set still chooses the page.
    *
@@ -125,7 +117,7 @@ export interface ThemeMeta {
    */
   neutralTint?: NeutralTint
   /**
-   * Only with `tokens`. `true` (default of a light variant that sets no
+   * `true` (default of a light variant that sets no
    * `neutralTint`) adds a **scope** for areas painted in the brand color (a
    * side menu, a header, some cards). Inside an element with
    * `data-jade-surface="bold"` the neutral and role tokens (`--jade-bg`,
@@ -139,7 +131,7 @@ export interface ThemeMeta {
    */
   brandAreas?: boolean
   /**
-   * Only with `tokens`. How much the outlines of cards, panels and menus stand
+   * How much the outlines of cards, panels and menus stand
    * out:
    *
    * - `'default'`: a line clearly apart from the surface it surrounds.
@@ -153,7 +145,7 @@ export interface ThemeMeta {
    */
   borders?: ThemeBorders
   /**
-   * Only with `tokens`. How much brand color a side menu takes: an element with
+   * How much brand color a side menu takes: an element with
    * `data-jade-surface="menu"`, whose tokens are redefined for what is inside.
    *
    * - `'plain'`: no brand color: black on a dark variant, white on a light one,
@@ -248,18 +240,9 @@ export interface ColorsConfig {
   transition?: boolean | 'auto'
   /** `color.fixed`, checked and flattened: `#RRGGBB` by name (`rarity-rare`). Build time only. */
   fixed?: Record<string, string>
-  /**
-   * The variants (ids in `themes`) whose tokens are the module's own default
-   * for its built-in themes, not something the project asked for with
-   * `tokens` or `experimental`. In 1.x Vuetify keeps its own surfaces on them,
-   * so those don't change under existing projects, and the build doesn't warn
-   * about their contrast. Build time
-   * only. Removed in 2.0, when the tokens become the only model.
-   */
-  defaultTokens?: string[]
   /** Initial choice for new visitors: a theme name, a variant id (`'dark'`) or `'system'`. */
   defaultColor: string
-  /** Every concrete color variant, by id — what `data-theme` receives. */
+  /** Every concrete color variant, by id — what `data-jade-theme` receives. */
   themes: Record<string, ThemeColors>
   /** The selectable themes (plus the `'system'` placeholder), each pointing at its variants. */
   groups: Record<string, ResolvedThemeGroup>

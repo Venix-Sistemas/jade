@@ -5,8 +5,8 @@ import { contrastRatio } from '../../src/shared/utils/contrast'
 import { normalizeColorThemes } from '../../src/shared/utils/merge-themes'
 import type { ThemeColors } from '../../src/shared/types'
 
-const DARK: ThemeColors = { dark: true, tokens: true, neutralTint: 'vivid', primary: '#4FC3D9', secondary: '#7FD8C9', background: '#08141A' }
-const LIGHT: ThemeColors = { dark: false, tokens: true, brandAreas: true, primary: '#0B6E8A', secondary: '#0A6462', background: '#F4FAFC' }
+const DARK: ThemeColors = { dark: true, neutralTint: 'vivid', primary: '#4FC3D9', secondary: '#7FD8C9', background: '#08141A' }
+const LIGHT: ThemeColors = { dark: false, brandAreas: true, primary: '#0B6E8A', secondary: '#0A6462', background: '#F4FAFC' }
 const VARIANTS = [
   ['escuro', DARK],
   ['claro bold', LIGHT],
@@ -59,7 +59,7 @@ describe('borders: "soft"', () => {
   it('vale no tema ou na variante, que vence', () => {
     const light = { primary: '#0B6E8A', background: '#FFFFFF' }
     const dark = { primary: '#4FC3D9', background: '#08141A' }
-    const { themes } = normalizeColorThemes({ t: { tokens: true, borders: 'soft', light: { ...light, borders: 'default' }, dark } })
+    const { themes } = normalizeColorThemes({ t: { borders: 'soft', light: { ...light, borders: 'default' }, dark } })
     expect(themes['t-light']).toMatchObject({ borders: 'default' })
     expect(themes['t-dark']).toMatchObject({ borders: 'soft' })
   })

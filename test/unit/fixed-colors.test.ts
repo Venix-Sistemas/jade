@@ -139,8 +139,8 @@ describe('color.fixed: em todos os temas', () => {
 })
 
 describe('color.fixed: o CSS', () => {
-  const LIGHT: ThemeColors = { dark: false, tokens: true, primary: '#1565C0', background: '#F5F8FC' }
-  const DARK: ThemeColors = { dark: true, tokens: true, primary: '#64B5F6', background: '#0B1420' }
+  const LIGHT: ThemeColors = { dark: false, primary: '#1565C0', background: '#F5F8FC' }
+  const DARK: ThemeColors = { dark: true, primary: '#64B5F6', background: '#0B1420' }
 
   it('sem cores fixas, nada muda', () => {
     expect(generateFixedCss('light', LIGHT, undefined)).toEqual({ vars: '', css: '' })
@@ -154,13 +154,6 @@ describe('color.fixed: o CSS', () => {
     expect(page).toContain('--jade-text-fixed-rarity-rare:')
     expect(css).toContain(':root[data-jade-theme=\'acme-light\'] [data-jade-surface=\'bold\'] {\n  --jade-fixed-rarity-common')
     expect(css).toContain(':root[data-jade-theme=\'acme-light\'] [data-jade-surface=\'menu\'] {\n  --jade-fixed-rarity-common')
-  })
-
-  it('num tema sem os tokens semânticos, só a página, sobre os fundos que o tema escreve', () => {
-    const plain: ThemeColors = { dark: true, primary: '#FFC7C7', background: '#0F0F0F', background2: '#191919', background3: '#232323' }
-    const { vars, css } = generateFixedCss('plain', plain, FIXED)
-    expect(vars).toContain('--jade-text-fixed-rarity-common: #F6F8FF;')
-    expect(css).toBe('')
   })
 
   it('com highContrast, os valores AAA que mudam, em prefers-contrast: more', () => {

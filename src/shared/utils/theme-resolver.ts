@@ -32,7 +32,7 @@ export function createThemeResolver() {
   const DEFAULT_THEME = 'dark'
 
   /** The built-in themes renamed in 2.0: visitors still have the old names saved. */
-  const RENAMED_THEMES = new Map([['carnaval', 'carnival'], ['pascoa', 'easter'], ['namorados', 'valentines'], ['natal', 'christmas']])
+  const RENAMED_THEMES: Record<string, string> = { carnaval: 'carnival', pascoa: 'easter', namorados: 'valentines', natal: 'christmas' }
 
   /** `easter`, `easter-47`, `easter+1` — days relative to Easter Sunday. */
   const EASTER_RELATIVE = /^easter([+-]\d+)?$/
@@ -139,8 +139,7 @@ export function createThemeResolver() {
 
   /** A saved theme name or variant id as it is called now: `'natal-light'` → `'christmas-light'`. */
   function currentThemeName(saved: string): string {
-    const name = saved.replace(/-(?:light|dark)$/, '')
-    return (RENAMED_THEMES.get(name) ?? name) + saved.slice(name.length)
+    return saved.replace(/^[a-z]+/, name => RENAMED_THEMES[name] || name)
   }
 
   /**

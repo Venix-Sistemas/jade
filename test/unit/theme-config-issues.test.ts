@@ -43,7 +43,7 @@ describe('findThemeConfigIssues', () => {
   })
 
   it('warns about a name at the wrong level, which nothing reads', () => {
-    const messages = issues({ promo: { primary: '#ff0000', light: { primary: '#ff0000', tokens: true } } as never })
+    const messages = issues({ promo: { primary: '#ff0000', light: { primary: '#ff0000', tokens: {} } } as never })
 
     expect(messages).toHaveLength(2)
     expect(messages[0]).toContain('`color.themes.promo.primary` is ignored there: it goes inside `light` or `dark`')
@@ -72,6 +72,15 @@ describe('findThemeConfigIssues', () => {
     expect(messages[3]).toContain('`neutralTint: \'gray\'`')
   })
 
+  it('avisa das superfícies e dos booleanos de `tokens` que a 2.0 deixou de ler', () => {
+    const messages = issues({ mar: { tokens: true, light: { primary: '#ff0000', background2: '#eeeeee', background3: '#dddddd' } }, sol: { tokens: false } } as never)
+    expect(messages).toHaveLength(4)
+    expect(messages[0]).toContain('`color.themes.mar.tokens` is `true`, which does nothing since 2.0')
+    expect(messages[1]).toContain('`color.themes.mar.light.background2` was removed in 2.0, so it is ignored. The `bg-subtle` token replaces it')
+    expect(messages[2]).toContain('`bg-muted`')
+    expect(messages[3]).toContain('`color.themes.sol.tokens` is `false`')
+  })
+
   it('avisa quando um nome antigo de tema embutido criaria um tema novo', () => {
     const [message, ...rest] = issues({ natal: { light: { menu: 'soft' } } })
     expect(rest).toEqual([])
@@ -86,7 +95,7 @@ describe('findThemeConfigIssues', () => {
       full: {
         accessibility: true, prefersContrast: true, contrast: 'AAA', translations: { 'en-US': 'Full' }, icon: '🎨', tokens: { 'bg-subtle': 'neutral-3' },
         neutralTint: 'gray', brandAreas: true, borders: 'soft', menu: 'plain', backgroundTone: 'brand',
-        light: { id: 'full', primary: '#ff0000', background: '#fff', background2: '#eee', background3: '#ddd', neutralTint: false, brandAreas: false, borders: 'default', menu: 'faint', backgroundTone: 'theme' },
+        light: { id: 'full', primary: '#ff0000', background: '#fff', neutralTint: false, brandAreas: false, borders: 'default', menu: 'faint', backgroundTone: 'theme' },
       },
     })).toEqual([])
   })

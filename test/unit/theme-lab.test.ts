@@ -10,7 +10,7 @@ import { contrastRatio } from '../../src/shared/utils/contrast'
 import { hexToOklab, hueOf } from '../../src/shared/utils/oklab'
 import type { ThemeColors } from '../../src/shared/types'
 
-const LIGHT: ThemeColors = { dark: false, tokens: true, brandAreas: true, primary: '#0B6E8A', secondary: '#0A6462', background: '#F4FAFC' }
+const LIGHT: ThemeColors = { dark: false, brandAreas: true, primary: '#0B6E8A', secondary: '#0A6462', background: '#F4FAFC' }
 const DARK: ThemeColors = { dark: true, primary: '#4FC3D9', background: '#08141A' }
 const THEMES = { 'sea-light': LIGHT, 'sea-dark': DARK }
 const OPTIONS = { contrast: 'AA', highContrast: false, vuetify0: false } as const
@@ -29,17 +29,16 @@ describe('escolhas do visitante', () => {
     expect(generateThemeVars('sea-light', applyChoice(LIGHT, choiceOf(LIGHT)))).toBe(generateThemeVars('sea-light', LIGHT))
   })
 
-  it('liga os tokens, e normal tira o bold de uma variante clara', () => {
-    expect(applyChoice(DARK, choiceOf(DARK)).tokens).toBe(true)
+  it('normal tira o bold de uma variante clara', () => {
     const normal = applyChoice(LIGHT, { ...choiceOf(LIGHT), bold: false })
     expect(normal.brandAreas).toBe(false)
     expect(generateThemeVars('sea-light', normal)).not.toContain('data-jade-surface=\'bold\'')
   })
 
   it('aplica qualquer cor do tema, e os fundos ficam do lado deles', () => {
-    const applied = applyChoice(DARK, { ...choiceOf(DARK), colors: { error: '#ff8888', background2: '#EEEEEE' } })
+    const applied = applyChoice(DARK, { ...choiceOf(DARK), colors: { error: '#ff8888', background: '#EEEEEE' } })
     expect(applied.error).toBe('#FF8888')
-    expect(hexToOklab(applied.background2!)[0]).toBeCloseTo(0.25, 1)
+    expect(hexToOklab(applied.background!)[0]).toBeCloseTo(0.25, 1)
     expect(applied.primary).toBe(DARK.primary)
   })
 
@@ -54,6 +53,8 @@ describe('escolhas do visitante', () => {
 describe('cookie das escolhas', () => {
   it('vai e volta', () => {
     expect(decodeChoices(encodeChoices(CHOICES), Object.keys(THEMES))).toEqual(CHOICES)
+    // `background2` e `background3`, da 1.x: o resto da escolha continua valendo
+    expect(decodeChoices('sea-light,0,s,d,0-FF0000,8-EEEEEE,9-DDDDDD', Object.keys(THEMES))).toEqual({ 'sea-light': { bold: false, tint: true, borders: 'default', colors: { primary: '#FF0000' } } })
   })
 
   it.each([
@@ -80,7 +81,7 @@ describe('CSS das escolhas', () => {
   it('vence o CSS do build, só nas variantes escolhidas', () => {
     expect(css).toContain(':root[data-jade-theme=\'sea-light\'][data-jade-lab~=\'sea-light\'] {')
     expect(css).toContain(':root[data-jade-theme=\'sea-dark\'][data-jade-lab~=\'sea-dark\'] [data-jade-surface=\'bold\'] {')
-    expect(css).toContain('--jade-primary: #8A0B2E;')
+    expect(css).toContain('--jade-fill-primary: #8A0B2E;')
     expect(css).not.toContain('--color-primary')
   })
 

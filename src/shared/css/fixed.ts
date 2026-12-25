@@ -1,13 +1,13 @@
 // src/shared/css/fixed.ts
 import type { ContrastLevel, ThemeColors } from '../types'
 import { generateFixedSteps } from '../utils/scale'
-import { FIXED_TOKENS, fixedTokenName, levelOf, tokensEnabled } from '../token-names'
+import { FIXED_TOKENS, fixedTokenName, levelOf } from '../token-names'
 import { boldSelector, generateBoldSurface } from './bold'
 import { changedTokens, declareTokens, highContrastCss } from './declarations'
 import type { TokenPairs } from './declarations'
 import { generateFaintMenu } from './faint-menu'
 import { generateMenuSurface, menuOf } from './menu'
-import { FALLBACK_BACKGROUND, generateTokens } from './tokens'
+import { generateTokens } from './tokens'
 import { themeSelector } from './selector'
 import type { LabSelector } from './selector'
 
@@ -24,7 +24,7 @@ import type { LabSelector } from './selector'
 export interface FixedArea {
   /** Its `bg`, `bg-subtle` and `bg-muted`. */
   surfaces: [string, string, string]
-  /** Its main text, which must stay legible on the soft backgrounds; none without the semantic tokens. */
+  /** Its main text, which must stay legible on the soft backgrounds. */
   text?: string
 }
 
@@ -50,16 +50,9 @@ function areaOf(tokens: Map<string, string>, base?: Map<string, string>): FixedA
   return { surfaces: [bg, subtle, muted], text: read('text') }
 }
 
-/**
- * The page of a variant. With the semantic tokens, their surfaces and text;
- * without, the backgrounds the theme writes, which are what its components
- * sit on.
- */
+/** The page of a variant. */
 export function fixedPageArea(colors: ThemeColors, level: ContrastLevel): FixedArea {
-  if (tokensEnabled(colors)) return areaOf(new Map(generateTokens(colors, level)))!
-  const bg = colors.background ?? FALLBACK_BACKGROUND[colors.dark === true ? 'dark' : 'light']
-  const subtle = colors.background2 ?? bg
-  return { surfaces: [bg, subtle, colors.background3 ?? subtle] }
+  return areaOf(new Map(generateTokens(colors, level)))!
 }
 
 /** The bold panel of a variant, or `null` when it has none. */
@@ -69,12 +62,11 @@ function boldArea(colors: ThemeColors, level: ContrastLevel): FixedArea | null {
 }
 
 /**
- * The side menu of a variant, or `null` when it has none (no semantic tokens).
+ * The side menu of a variant, or `null` when it has none.
  * A `'soft'` menu only moves the page's `bg` to `bg-primary`; the others
  * redefine their own surfaces and text.
  */
 function menuArea(colors: ThemeColors, level: ContrastLevel): FixedArea | null {
-  if (!tokensEnabled(colors)) return null
   const page = new Map(generateTokens(colors, level))
   const kind = menuOf(colors)
   if (kind === 'bold') {

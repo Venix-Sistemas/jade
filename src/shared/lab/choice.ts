@@ -3,17 +3,16 @@
 // this is what loads with the page.
 import type { BackgroundTone, ThemeBorders, ThemeColors, ThemeMenu } from '../types'
 import { chromaOf, colorWithHue, hexToOklab, normalizeHex, oklabToHex } from '../utils/oklab'
-import { hasBrandAreas, neutralTintOf, tokensEnabled } from '../token-names'
+import { hasBrandAreas, neutralTintOf } from '../token-names'
 import { toneColor } from '../utils/background-tone'
 import { COLOR_PROPERTIES } from '../constants'
 import { currentThemeName } from '../utils/theme-resolve'
 
-/** Every color of a theme can be changed. The cookie names them by position: new ones go at the end. */
+/** Every color of a theme can be changed. The cookie names them by position: new ones go after the retired. */
 export const LAB_COLORS = COLOR_PROPERTIES
+/** The positions of `background2` and `background3`, up to 1.x: read and left out. */
+const RETIRED = [8, 9]
 export type LabColor = typeof LAB_COLORS[number]
-
-/** The page's own colors: kept light on a light variant, dark on a dark one. */
-const BACKGROUNDS: readonly LabColor[] = ['background', 'background2', 'background3']
 
 export interface LabChoice {
   /** `brandAreas`. */
@@ -49,7 +48,7 @@ export function asHex(color: unknown): string | undefined {
 /** What the variant looks like as it is, as a starting choice. */
 export function choiceOf(colors: ThemeColors): LabChoice {
   return {
-    bold: tokensEnabled(colors) && hasBrandAreas(colors),
+    bold: hasBrandAreas(colors),
     tint: neutralTintOf(colors),
     borders: colors.borders ?? 'default',
   }
@@ -66,11 +65,10 @@ export function limitBackground(color: string, dark: boolean): string {
   return colorWithHue(limit, color, chromaOf(color)) ?? oklabToHex(limit, 0, 0) ?? color
 }
 
-/** The variant with the visitor's choices over it. The semantic tokens are on: the styles are made of them. */
+/** The variant with the visitor's choices over it. */
 export function applyChoice(colors: ThemeColors, choice: LabChoice): ThemeColors {
   const result: ThemeColors = {
     ...colors,
-    tokens: tokensEnabled(colors) ? colors.tokens : true,
     brandAreas: choice.bold,
     neutralTint: choice.tint,
     borders: choice.borders,
@@ -78,7 +76,7 @@ export function applyChoice(colors: ThemeColors, choice: LabChoice): ThemeColors
   if (choice.menu) result.menu = choice.menu
   for (const name of LAB_COLORS) {
     const hex = asHex(choice.colors?.[name])
-    if (hex) result[name] = BACKGROUNDS.includes(name) ? limitBackground(hex, colors.dark === true) : hex
+    if (hex) result[name] = name === 'background' ? limitBackground(hex, colors.dark === true) : hex
   }
   // A page color the visitor picked is the page and the base of its surfaces.
   // Otherwise the tone goes over the theme's own background, which stays that base
@@ -134,12 +132,12 @@ export function decodeChoices(value: unknown, variants: readonly string[]): LabC
 
   for (const entry of value.split('|').slice(0, MAX_VARIANTS)) {
     const parts = entry.split(',')
-    if (parts.length < 4 || parts.length > 6 + LAB_COLORS.length) continue
+    if (parts.length < 4 || parts.length > 6 + LAB_COLORS.length + RETIRED.length) continue
     const [saved, bold, tint, borders, ...rest] = parts as [string, string, string, string, ...string[]]
     const menu = Object.hasOwn(MENUS, rest[0] ?? '') ? MENUS[rest[0] as keyof typeof MENUS] : undefined
     const afterMenu = menu ? rest.slice(1) : rest
     const tone = Object.hasOwn(TONES, afterMenu[0] ?? '') ? TONES[afterMenu[0] as keyof typeof TONES] : undefined
-    const changed = tone ? afterMenu.slice(1) : afterMenu
+    const changed = (tone ? afterMenu.slice(1) : afterMenu).filter(color => !RETIRED.some(position => new RegExp(`^${position}-[\\da-f]{6}$`, 'i').test(color)))
     const id = VARIANT_ID.test(saved) ? currentVariant(saved, variants) : undefined
     if (!id) continue
     if (!['0', '1'].includes(bold) || !Object.hasOwn(TINTS, tint) || !['d', 'q'].includes(borders)) continue

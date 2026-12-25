@@ -1,6 +1,6 @@
 import type { ThemeConfig } from '../types'
-import { COLOR_PROPERTIES, OVERLAY_SCROLLBAR_THEME, SCROLLBAR_ATTRIBUTE } from '../constants'
-import { hasBrandAreas, tokensEnabled } from '../token-names'
+import { OVERLAY_SCROLLBAR_THEME, SCROLLBAR_ATTRIBUTE } from '../constants'
+import { LAYER_TOKENS, TOKEN_NAMES, TOKEN_ROLES, hasBrandAreas } from '../token-names'
 
 // Every rule only applies while `<html>` doesn't have the attribute set to
 // 'off' (the visitor's choice, see `scrollbar.set()`), which brings back the
@@ -11,11 +11,21 @@ import { hasBrandAreas, tokensEnabled } from '../token-names'
 const ON = `html:not([${SCROLLBAR_ATTRIBUTE}='off'])`
 const on = (pseudo: string): string => `${ON}${pseudo},\n${ON} ${pseudo}`
 
-/** The semantic token that stands in for each of the old model's surfaces (`background`, `background2`, `background3`). */
-const SURFACE_TOKENS: Record<string, string> = {
-  background: 'bg',
-  background2: 'bg-subtle',
-  background3: 'bg-muted',
+/** The token a color name of the options stands for: a role is its fill, `background` the page. */
+export function scrollbarToken(name: string): string | null {
+  if ((TOKEN_ROLES as readonly string[]).includes(name)) return `fill-${name}`
+  if (name === 'background') return 'bg'
+  return [...TOKEN_NAMES, ...LAYER_TOKENS, 'scheme', 'inverse'].includes(name) ? name : null
+}
+
+/** What replaces the surfaces of the old model. */
+const REMOVED_SURFACES: Record<string, string> = { background2: 'bg-subtle', background3: 'bg-muted' }
+
+/** The build warnings about `scrollbar.colors`: the surfaces removed in 2.0, which leave the declaration without a color. */
+export function findScrollbarColorIssues(colors: Partial<Record<string, string>> | undefined): string[] {
+  return Object.entries(colors ?? {}).flatMap(([key, value]) => value && REMOVED_SURFACES[value]
+    ? [`\`scrollbar.colors.${key}\` is \`'${value}'\`, a color removed in 2.0. Use \`'${REMOVED_SURFACES[value]}'\`.`]
+    : [])
 }
 
 /** The `--jade-scrollbar-*` variable of each color option, set by the bold scope. */
@@ -32,29 +42,23 @@ export function generateCustomScrollbarCSS(theme: ThemeConfig): string {
   // With brand areas (see `hasBrandAreas`), the theme colors give way inside a bold
   // panel to the `--jade-scrollbar-*` variables its scope sets. A literal color
   // the project chose stays as it is everywhere.
-  const bold = Object.values(theme.colors?.themes ?? {}).some(colors => tokensEnabled(colors) && hasBrandAreas(colors))
+  const bold = Object.values(theme.colors?.themes ?? {}).some(colors => hasBrandAreas(colors))
 
   const colorVar = (key: keyof NonNullable<ThemeConfig['customScrollbar']>['colors'], fallback: string): string => {
     const value = scrollbar.colors?.[key] || fallback
     if (value.startsWith('var(--') || value.startsWith('#') || value.startsWith('rgb')) {
       return value
     }
-    // A theme with tokens may leave out the old model's surfaces (docs/guide/semantic-tokens.md
-    // says it needn't set `background2`/`3`). An undefined variable would
-    // drop the whole declaration (the thumb's `border` with it, so it would
-    // look thicker, and the track would turn transparent): fall back to the
-    // token that took the surface's place.
-    const token = SURFACE_TOKENS[value]
-    // A theme color is the module's own variable; any other name is the project's `--color-<name>`
-    const variable = [...COLOR_PROPERTIES, 'scheme', 'inverse'].includes(value) ? `--jade-${value}` : `--color-${value}`
-    const themed = token ? `var(${variable}, var(--jade-${token}))` : `var(${variable})`
+    // A theme color or a token is the module's own variable; any other name is the project's `--color-<name>`
+    const token = scrollbarToken(value)
+    const themed = token ? `var(--jade-${token})` : `var(--color-${value})`
     return bold ? `var(--jade-scrollbar-${SCOPE_NAMES[key]}, ${themed})` : themed
   }
 
   const thumb = colorVar('thumb', 'primary')
   const thumbHover = colorVar('thumbHover', 'secondary')
-  const track = colorVar('track', 'background2')
-  const border = colorVar('border', 'background3')
+  const track = colorVar('track', 'bg-subtle')
+  const border = colorVar('border', 'bg-muted')
 
   let css = '\n/* ============================================ */\n'
   css += '/* Custom Scrollbar                             */\n'

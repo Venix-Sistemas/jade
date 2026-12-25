@@ -232,11 +232,11 @@ const shown = computed<Partial<Record<LabColor, string>>>(() => {
   }))
 })
 
-// Grouped by what they are for; `background2`/`background3` only on a theme that has them
+// Grouped by what they are for
 const colorSections = computed(() => ([
   { title: text.value.brand, colors: ['primary', 'secondary', 'accent'] },
   { title: text.value.statusColors, colors: ['error', 'info', 'success', 'warning'] },
-  { title: text.value.backgrounds, colors: ['background', 'background2', 'background3'] },
+  { title: text.value.backgrounds, colors: ['background'] },
 ] satisfies { title: string, colors: LabColor[] }[])
   .map(section => ({ ...section, colors: section.colors.filter(name => shown.value[name as LabColor]) as LabColor[] })))
 
@@ -378,8 +378,7 @@ const copyConfig = async () => {
       ...(choice.tone && choice.tone !== 'theme' && { backgroundTone: choice.tone }),
     }
   }
-  const themes = Object.fromEntries(Object.entries(entries).map(([name, variants]) => [name, { tokens: true, ...variants }]))
-  snippet.value = `color: {\n  themes: ${JSON.stringify(themes, null, 2).replaceAll('\n', '\n  ')},\n}`
+  snippet.value = `color: {\n  themes: ${JSON.stringify(entries, null, 2).replaceAll('\n', '\n  ')},\n}`
   try {
     await navigator.clipboard.writeText(snippet.value)
     status.value = text.value.copied

@@ -4,8 +4,8 @@ import { contrastRatio } from '../../src/shared/utils/contrast'
 import type { ThemeColors } from '../../src/shared/types'
 import builtIn from '../../src/shared/theme.json'
 
-const LIGHT: ThemeColors = { dark: false, tokens: true, primary: '#FF0000', secondary: '#FF8800', background: '#FAFAFA' }
-const DARK: ThemeColors = { dark: true, tokens: true, primary: '#FF6B6B', secondary: '#FFB96A', background: '#0C0C0C' }
+const LIGHT: ThemeColors = { dark: false, primary: '#FF0000', secondary: '#FF8800', background: '#FAFAFA' }
+const DARK: ThemeColors = { dark: true, primary: '#FF6B6B', secondary: '#FFB96A', background: '#0C0C0C' }
 
 const toMap = (colors: ThemeColors, level: 'AA' | 'AAA' = 'AA') => Object.fromEntries(generateTokens(colors, level))
 
@@ -34,14 +34,14 @@ describe('generateTokens', () => {
   })
 
   it('deve gerar todos os papéis de um tema que só define o primary', () => {
-    const names = Object.keys(toMap({ dark: false, tokens: true, primary: '#1D4ED8', background: '#FFFFFF' }))
+    const names = Object.keys(toMap({ dark: false, primary: '#1D4ED8', background: '#FFFFFF' }))
     expect(names).toEqual(Object.keys(toMap(LIGHT)))
     expect(names).toContain('fill-secondary')
     expect(names).toContain('fill-warning')
   })
 
   it('deve gerar sem border-focus, e só os papéis definidos, quando não há primary', () => {
-    const names = Object.keys(toMap({ dark: false, tokens: true, secondary: '#1D4ED8', background: '#FFFFFF' }))
+    const names = Object.keys(toMap({ dark: false, secondary: '#1D4ED8', background: '#FFFFFF' }))
     expect(names).not.toContain('border-focus')
     expect(names).toContain('fill-secondary')
     expect(names).not.toContain('fill-primary')
@@ -49,8 +49,8 @@ describe('generateTokens', () => {
   })
 
   it('deve usar um fundo padrão quando a variante não define background', () => {
-    expect(toMap({ dark: false, tokens: true, primary: '#1D4ED8' }).bg).toBe('#FFFFFF')
-    expect(toMap({ dark: true, tokens: true, primary: '#FF6B6B' }).bg).toBe('#121212')
+    expect(toMap({ dark: false, primary: '#1D4ED8' }).bg).toBe('#FFFFFF')
+    expect(toMap({ dark: true, primary: '#FF6B6B' }).bg).toBe('#121212')
   })
 
   describe.each([['claro', LIGHT], ['escuro', DARK]] as const)('tema %s', (_label, colors) => {
@@ -133,7 +133,7 @@ describe('checkTokenContrast', () => {
   })
 
   it('deve pular os pares de tokens que não existem', () => {
-    const tokens = generateTokens({ dark: false, tokens: true, primary: '#1D4ED8', background: '#FFFFFF' })
+    const tokens = generateTokens({ dark: false, primary: '#1D4ED8', background: '#FFFFFF' })
     expect(() => checkTokenContrast(tokens, 'AA')).not.toThrow()
     expect(checkTokenContrast([], 'AA')).toEqual([])
   })
@@ -195,8 +195,8 @@ describe('neutralTint', () => {
 })
 
 describe('neutralTint: \'vivid\'', () => {
-  const GREEN_LIGHT: ThemeColors = { dark: false, tokens: true, primary: '#0B7A24', secondary: '#1565C0', background: '#FFFFFF', neutralTint: 'vivid' }
-  const GREEN_DARK: ThemeColors = { dark: true, tokens: true, primary: '#4CAF50', secondary: '#64B5F6', background: '#121212', neutralTint: 'vivid' }
+  const GREEN_LIGHT: ThemeColors = { dark: false, primary: '#0B7A24', secondary: '#1565C0', background: '#FFFFFF', neutralTint: 'vivid' }
+  const GREEN_DARK: ThemeColors = { dark: true, primary: '#4CAF50', secondary: '#64B5F6', background: '#121212', neutralTint: 'vivid' }
   const SURFACES = ['bg-subtle', 'bg-muted', 'bg-hover', 'bg-active', 'border']
   const spread = (hex: string) => {
     const channels = [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16))
@@ -386,7 +386,7 @@ describe('papéis de status e accent', () => {
   })
 
   it('não deve gerar os papéis que o tema não define quando não há primary de onde derivá-los', () => {
-    const names = Object.keys(toMap({ dark: false, tokens: true, secondary: '#FF8800', background: '#FAFAFA' }))
+    const names = Object.keys(toMap({ dark: false, secondary: '#FF8800', background: '#FAFAFA' }))
     expect(names.some(name => name.includes('error') || name.includes('warning') || name.includes('accent'))).toBe(false)
   })
 

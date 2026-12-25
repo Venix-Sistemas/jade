@@ -206,31 +206,15 @@ describe('tokens', () => {
   const light = { primary: '#FF0000', background: '#FAFAFA' }
   const dark = { primary: '#FF6B6B', background: '#0C0C0C' }
 
-  it('deve levar `tokens: true` do tema para as duas variantes', () => {
-    const { themes, groups } = normalizeColorThemes({ t: { tokens: true, light, dark } })
-    expect(themes['t-light']).toMatchObject({ dark: false, tokens: true })
-    expect(themes['t-dark']).toMatchObject({ dark: true, tokens: true })
-    expect(groups.t!.tokens).toBe(true)
-  })
-
-  it('não deve acrescentar `tokens` a temas que não decidiram', () => {
+  it('não deve acrescentar `tokens` a um tema sem overrides, nem com o booleano da 1.x', () => {
     const { themes, groups } = normalizeColorThemes({ t: { light, dark } })
     expect(themes['t-light']).not.toHaveProperty('tokens')
     expect(groups.t).not.toHaveProperty('tokens')
-  })
-
-  it('deve guardar o `tokens: false` de quem recusou, para a opção `experimental` deixá-lo de fora', () => {
-    const { themes } = normalizeColorThemes({ u: { tokens: false, light } })
-    expect(themes['u-light']).toMatchObject({ tokens: false })
-  })
-
-  it('deve ativar `tokens` num tema existente por override, sem mexer nas cores', () => {
-    const merged = mergeColorThemes({ t: { light, dark } }, { t: { tokens: true } })
-    expect(merged.t).toMatchObject({ tokens: true, light, dark })
+    expect(normalizeColorThemes({ t: { tokens: false, light } } as never).themes['t-light']).not.toHaveProperty('tokens')
   })
 
   it('não deve contar `tokens` como cor do tema', () => {
-    expect(overridesBrandColors({ venix: { tokens: true } })).toBe(false)
+    expect(overridesBrandColors({ venix: { tokens: { 'bg-subtle': 'neutral-3' } } })).toBe(false)
   })
 })
 
@@ -238,44 +222,38 @@ describe('neutralTint', () => {
   const light = { primary: '#FF0000', background: '#FAFAFA' }
   const dark = { primary: '#FF6B6B', background: '#0C0C0C' }
 
-  it('deve levar `neutralTint: false` do tema para as duas variantes, junto de `tokens`', () => {
-    const { themes } = normalizeColorThemes({ t: { tokens: true, neutralTint: false, light, dark } })
-    expect(themes['t-light']).toMatchObject({ tokens: true, neutralTint: false })
-    expect(themes['t-dark']).toMatchObject({ tokens: true, neutralTint: false })
+  it('deve levar `neutralTint: false` do tema para as duas variantes', () => {
+    const { themes } = normalizeColorThemes({ t: { neutralTint: false, light, dark } })
+    expect(themes['t-light']).toMatchObject({ neutralTint: false })
+    expect(themes['t-dark']).toMatchObject({ neutralTint: false })
   })
 
-  it('deve levar `neutralTint: \'vivid\'` do tema para as duas variantes, junto de `tokens`', () => {
-    const { themes } = normalizeColorThemes({ t: { tokens: true, neutralTint: 'vivid', light, dark } })
-    expect(themes['t-light']).toMatchObject({ tokens: true, neutralTint: 'vivid' })
-    expect(themes['t-dark']).toMatchObject({ tokens: true, neutralTint: 'vivid' })
+  it('deve levar `neutralTint: \'vivid\'` do tema para as duas variantes', () => {
+    const { themes } = normalizeColorThemes({ t: { neutralTint: 'vivid', light, dark } })
+    expect(themes['t-light']).toMatchObject({ neutralTint: 'vivid' })
+    expect(themes['t-dark']).toMatchObject({ neutralTint: 'vivid' })
   })
 
   it('não deve acrescentar `neutralTint` quando o tema deixa o padrão', () => {
-    const { themes } = normalizeColorThemes({ t: { tokens: true, light, dark } })
+    const { themes } = normalizeColorThemes({ t: { light, dark } })
     expect(themes['t-light']).not.toHaveProperty('neutralTint')
   })
 
   it('deve manter um `neutralTint: true` explícito, que tira o bold padrão da variante clara', () => {
-    const { themes } = normalizeColorThemes({ u: { tokens: true, neutralTint: true, light } })
+    const { themes } = normalizeColorThemes({ u: { neutralTint: true, light } })
     expect(themes['u-light']).toMatchObject({ neutralTint: true })
   })
 
-  it('deve levar `neutralTint` também sem tokens, que o `experimental` pode ligar depois', () => {
-    const { themes } = normalizeColorThemes({ t: { neutralTint: false, light, dark } })
-    expect(themes['t-light']).toMatchObject({ neutralTint: false })
-    expect(themes['t-light']).not.toHaveProperty('tokens')
-  })
-
   it('deve deixar a variante ganhar do tema em `neutralTint` e `brandAreas`', () => {
-    const { themes } = normalizeColorThemes({ t: { tokens: true, neutralTint: 'vivid', light, dark: { ...dark, neutralTint: false, brandAreas: true } } })
+    const { themes } = normalizeColorThemes({ t: { neutralTint: 'vivid', light, dark: { ...dark, neutralTint: false, brandAreas: true } } })
     expect(themes['t-light']).toMatchObject({ neutralTint: 'vivid' })
     expect(themes['t-light']).not.toHaveProperty('brandAreas')
     expect(themes['t-dark']).toMatchObject({ neutralTint: false, brandAreas: true })
   })
 
   it('deve aplicar `neutralTint` por override num tema existente', () => {
-    const merged = mergeColorThemes({ t: { tokens: true, light, dark } }, { t: { neutralTint: false } })
-    expect(merged.t).toMatchObject({ tokens: true, neutralTint: false, light, dark })
+    const merged = mergeColorThemes({ t: { light, dark } }, { t: { neutralTint: false } })
+    expect(merged.t).toMatchObject({ neutralTint: false, light, dark })
   })
 })
 

@@ -1,6 +1,5 @@
 // src/shared/unocss-preset.ts
-import { COLOR_PROPERTIES } from './constants'
-import { FIXED_TOKENS, LAYER_TOKENS, TOKEN_NAMES } from './token-names'
+import { FIXED_TOKENS, LAYER_TOKENS, TOKEN_NAMES, TOKEN_ROLES } from './token-names'
 import { normalizeFixedColors } from './utils/fixed-colors'
 import type { FixedColorsOption } from './types'
 
@@ -24,8 +23,7 @@ export interface JadeUnoPresetOptions {
    * → `jade-bg-subtle`, `jade-text-muted`, `jade-border-strong`,
    * `jade-fill-primary`, `jade-on-primary`… The prefix keeps them from
    * clashing with the classes of other color systems (Vuetify's `text-primary`,
-   * Bootstrap's or shadcn's `text-muted`/`bg-muted`). They only have a value on
-   * themes with `tokens: true`. Default: `true`.
+   * Bootstrap's or shadcn's `text-muted`/`bg-muted`). Default: `true`.
    */
   tokens?: boolean
   /**
@@ -56,15 +54,15 @@ const TOKEN_PROPERTY: Record<string, string> = {
 
 /**
  * UnoCSS preset that exposes the theme's colors as `theme.colors` (`primary`,
- * `secondary`, `background2`, ...), all pointing at the CSS vars this module
- * generates (`--jade-primary`, ...) — enables utilities like `text-primary`,
- * `bg-background2/80` or `border-accent`.
+ * `secondary`, `background`, ...), pointing at the token of each color as the
+ * theme sets it (`--jade-fill-primary`, `--jade-bg`) — enables utilities like
+ * `bg-primary`, `bg-background/80` or `border-accent`.
  *
  * With `tokens` (the default), the semantic tokens too, one class per token
  * named after its CSS variable: `--jade-text-muted` → `jade-text-muted`. They
  * are rules and not theme colors: the class says `jade-`, not the utility, and
  * sets the property the token is for (`bg-*`/`fill-*` the background, `text-*`/`on-*`
- * the text color, `border-*` the border color). See `VenixUnoPresetOptions`.
+ * the text color, `border-*` the border color). See `JadeUnoPresetOptions`.
  *
  * Also points `cursor-default`, `cursor-pointer` and `cursor-text` at the
  * module's cursor variables (`--jade-cursor-pointer`, ...), falling back to the
@@ -94,11 +92,9 @@ const TOKEN_PROPERTY: Record<string, string> = {
 export function jadeUnoPreset(options: JadeUnoPresetOptions = {}): JadeUnoPreset {
   const colors: Record<string, string> = {
     inverse: 'var(--jade-inverse)',
+    background: 'var(--jade-bg)',
   }
-
-  for (const property of COLOR_PROPERTIES) {
-    colors[property] = `var(--jade-${property})`
-  }
+  for (const role of TOKEN_ROLES) colors[role] = `var(--jade-fill-${role})`
 
   const rules: JadeUnoPreset['rules'] = CURSOR_TYPES.map(type => [`cursor-${type}`, { cursor: `var(--jade-cursor-${type}, ${type})` }])
 

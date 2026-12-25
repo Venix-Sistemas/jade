@@ -79,10 +79,10 @@ export function findColorOptionIssues(option: ModuleOptions['color'], colors: Co
   messages.push(...findTokenOverrideIssues(theme.colors.themes))
   const level = resolveContrast(colors.contrast)
   if (level) {
-    // The module's own default tokens (built-in themes) are not the
-    // project's to fix, so they stay out of this check: at `'AAA'` a
-    // seed can't reach 7:1 and the warning would have no cure.
-    const projectThemes = Object.fromEntries(Object.entries(theme.colors.themes).filter(([id]) => !theme.colors.defaultTokens?.includes(id)))
+    // Only the themes the project changed or added: at `'AAA'` some built-in
+    // colors can't reach 7:1 under black or white text, which isn't its to fix
+    const own = new Set(Object.keys(colors.themes).flatMap(name => Object.values(theme.colors.groups[name]?.variants ?? {})))
+    const projectThemes = Object.fromEntries(Object.entries(theme.colors.themes).filter(([id]) => own.has(id)))
     messages.push(...findTokenContrastIssues(projectThemes, level))
   }
   return messages

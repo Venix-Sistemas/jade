@@ -11,10 +11,10 @@ import { normalizeColorThemes } from '../../src/shared/utils/merge-themes'
 import builtIn from '../../src/shared/theme.json'
 import type { ThemeColors } from '../../src/shared/types'
 
-const LIGHT: ThemeColors = { dark: false, tokens: true, primary: '#D80000', secondary: '#FF8800', background: '#FAFAFA' }
-const DARK: ThemeColors = { dark: true, tokens: true, primary: '#FF6B6B', secondary: '#FFB96A', background: '#0C0C0C' }
+const LIGHT: ThemeColors = { dark: false, primary: '#D80000', secondary: '#FF8800', background: '#FAFAFA' }
+const DARK: ThemeColors = { dark: true, primary: '#FF6B6B', secondary: '#FFB96A', background: '#0C0C0C' }
 const BUILT_IN = Object.entries(normalizeColorThemes(builtIn.colors.themes as never).themes)
-  .filter(([, colors]) => colors.tokens && colors.primary)
+  .filter(([, colors]) => colors.primary)
 
 describe('menu lateral', () => {
   it('é forte num tema bold, fraco no escuro e discreto no claro, até o tema escolher', () => {
@@ -150,18 +150,14 @@ describe('menu lateral', () => {
     }
   })
 
-  it('não gera nada sem tokens', () => {
-    expect(generateMenuCss('x', { ...DARK, tokens: false })).toBe('')
-  })
-
   it('vale no tema ou na variante, que vence', () => {
-    const { themes } = normalizeColorThemes({ t: { tokens: true, menu: 'bold', light: { primary: '#000000', menu: 'soft' }, dark: { primary: '#FFFFFF' } } })
+    const { themes } = normalizeColorThemes({ t: { menu: 'bold', light: { primary: '#000000', menu: 'soft' }, dark: { primary: '#FFFFFF' } } })
     expect(themes['t-light']).toMatchObject({ menu: 'soft' })
     expect(themes['t-dark']).toMatchObject({ menu: 'bold' })
   })
 
   it.each(['plain', 'faint', 'soft', 'bold'] as const)('o menu %s escrito na configuração chega à variante', (menu) => {
-    const { themes } = normalizeColorThemes({ t: { tokens: true, dark: { primary: '#FF6B6B', menu } } })
+    const { themes } = normalizeColorThemes({ t: { dark: { primary: '#FF6B6B', menu } } })
     expect(themes['t-dark']!.menu).toBe(menu)
   })
 

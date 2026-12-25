@@ -7,7 +7,7 @@
 import type { ColorsConfig, ContrastLevel, ThemeColors } from '../types'
 import { isColorTheme } from '../utils/theme-resolve'
 import { onColor, relativeLuminance } from '../utils/contrast'
-import { levelOf, tokensEnabled } from '../token-names'
+import { levelOf } from '../token-names'
 import { boldVuetifyColors, buildVuetifyThemes, themeDefinition } from '../vuetify'
 import type { VuetifyThemeDefinition } from '../vuetify'
 import { generateFaintMenu } from './faint-menu'
@@ -96,14 +96,14 @@ function menuVuetifyColors(base: Record<string, string>, themeColors: ThemeColor
 }
 
 /**
- * The stylesheet that gives every `data-jade-surface` area of each token theme
- * the Vuetify theme of its surface. Empty when no theme has the tokens.
+ * The stylesheet that gives every `data-jade-surface` area of each theme
+ * the Vuetify theme of its surface. Empty when no theme has a `primary`.
  */
 export function generateVuetifySurfacesCss(colors: ColorsConfig, themes: Record<string, VuetifyThemeDefinition> = buildVuetifyThemes(colors)): string {
   let css = ''
   for (const [id, themeColors] of Object.entries(colors.themes)) {
     const page = themes[id]
-    if (!page || !isColorTheme(themeColors) || !tokensEnabled(themeColors) || !themeColors.primary) continue
+    if (!page || !isColorTheme(themeColors) || !themeColors.primary) continue
     const root = themeSelector(id)
 
     const bold = themes[`${id}-bold`]

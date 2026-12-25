@@ -42,12 +42,11 @@ export default defineI18nConfig(() => ({
           saving: 'Saving',
         },
         help: {
-          theme: 'The same choice as the switcher in the navigation bar: both stay in sync. Below, the original model\'s palette: one variable per color, such as `--jade-primary`.',
-          tokens: 'A theme with `tokens: true` also gets variables named for where the color goes. On those themes this whole page uses them; on the others it keeps the original variables.',
+          theme: 'The same choice as the switcher in the navigation bar: both stay in sync. Below, the colors the theme sets. The tokens are made from them.',
+          tokens: 'Variables named for where the color goes, on every theme. This whole page uses them.',
           saving: 'Without consent, switching themes still works — it just isn\'t remembered on the next visit.',
         },
         tokens: {
-          pick: 'The current theme has no tokens. Pick one that does:',
           view: {
             neutral: 'Neutral',
             primary: 'Primary',
@@ -89,7 +88,7 @@ export default defineI18nConfig(() => ({
             },
           },
           focusHint: 'The ring (3px, no offset) against what is inside it. WCAG asks for 3:1.',
-          pairsHint: 'AA: text 4.5:1, outlines 3:1. The first row is the original model.',
+          pairsHint: 'AA: text 4.5:1, outlines 3:1.',
           text: 'Text or outline',
           surface: 'On',
           ratio: 'Ratio',
@@ -196,12 +195,11 @@ export default defineI18nConfig(() => ({
           saving: 'Salvar',
         },
         help: {
-          theme: 'A mesma escolha do seletor na barra de navegação: os dois ficam sincronizados. Abaixo, a paleta do modelo original: uma variável por cor, como `--jade-primary`.',
-          tokens: 'Um tema com `tokens: true` também ganha variáveis nomeadas pelo lugar onde a cor vai. Nesses temas esta página inteira as usa; nos outros ela mantém as variáveis originais.',
+          theme: 'A mesma escolha do seletor na barra de navegação: os dois ficam sincronizados. Abaixo, as cores que o tema define. Os tokens são feitos a partir delas.',
+          tokens: 'Variáveis nomeadas pelo lugar onde a cor vai, em todos os temas. Esta página inteira as usa.',
           saving: 'Sem consentimento a troca de tema ainda funciona, só não é lembrada na próxima visita.',
         },
         tokens: {
-          pick: 'O tema atual não tem tokens. Escolha um que tenha:',
           view: {
             neutral: 'Neutros',
             primary: 'Primária',
@@ -243,7 +241,7 @@ export default defineI18nConfig(() => ({
             },
           },
           focusHint: 'O anel (3px, sem afastamento) contra o que há dentro dele. O WCAG pede 3:1.',
-          pairsHint: 'AA: texto 4,5:1, contornos 3:1. A primeira linha é o modelo original.',
+          pairsHint: 'AA: texto 4,5:1, contornos 3:1.',
           text: 'Texto ou contorno',
           surface: 'Sobre',
           ratio: 'Razão',
@@ -350,12 +348,11 @@ export default defineI18nConfig(() => ({
           saving: 'Guardar',
         },
         help: {
-          theme: 'La misma elección que el selector de la barra de navegación: ambos se mantienen sincronizados. Abajo, la paleta del modelo original: una variable por color, como `--jade-primary`.',
-          tokens: 'Un tema con `tokens: true` también recibe variables nombradas por el lugar donde va el color. En esos temas toda esta página las usa; en los demás mantiene las variables originales.',
+          theme: 'La misma elección que el selector de la barra de navegación: ambos se mantienen sincronizados. Abajo, los colores que define el tema. Los tokens se hacen a partir de ellos.',
+          tokens: 'Variables nombradas por el lugar donde va el color, en todos los temas. Toda esta página las usa.',
           saving: 'Sin consentimiento, el cambio de tema sigue funcionando — solo no se recuerda en la próxima visita.',
         },
         tokens: {
-          pick: 'El tema actual no tiene tokens. Elige uno que los tenga:',
           view: {
             neutral: 'Neutros',
             primary: 'Primario',
@@ -397,7 +394,7 @@ export default defineI18nConfig(() => ({
             },
           },
           focusHint: 'El anillo (3px, sin separación) contra lo que hay dentro. El WCAG pide 3:1.',
-          pairsHint: 'AA: texto 4,5:1, contornos 3:1. La primera fila es el modelo original.',
+          pairsHint: 'AA: texto 4,5:1, contornos 3:1.',
           text: 'Texto o contorno',
           surface: 'Sobre',
           ratio: 'Razón',

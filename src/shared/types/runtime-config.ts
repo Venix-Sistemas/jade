@@ -22,7 +22,7 @@ export interface JadeRuntimeConfig {
   /** The color of each variant that drives `<meta name="theme-color">` (`color.themeColorMeta`); absent when it is off. */
   themeColorMeta?: string
   /**
-   * The semantic tokens of every theme variant with `tokens: true`, by
+   * The semantic tokens of every theme variant, by
    * variant id (`{ 'light': { 'text-primary': '#CF0000', ... } }`), with
    * the tokens of the fixed colors (`color.fixed`) of every variant.
    * Generated at build time; empty when no theme uses tokens (the

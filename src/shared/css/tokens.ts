@@ -7,7 +7,7 @@ import { OUTLINE_MIN, TEXT_MIN, contrastRatio } from '../utils/contrast'
 import { deriveSeeds } from '../utils/derive-seeds'
 import { generateScales } from '../utils/scale'
 import type { RoleScale } from '../utils/scale'
-import { NEUTRAL_TOKENS, OVERRIDABLE_TOKEN_NAMES, ROLE_TOKENS, TOKEN_ROLES as ROLES, levelOf, neutralTintOf, parseStepRef, roleTokenName, tokenOverrides, tokensEnabled } from '../token-names'
+import { NEUTRAL_TOKENS, OVERRIDABLE_TOKEN_NAMES, ROLE_TOKENS, TOKEN_ROLES as ROLES, levelOf, neutralTintOf, parseStepRef, roleTokenName, tokenOverrides } from '../token-names'
 import type { TokenRole } from '../token-names'
 
 /**
@@ -157,14 +157,14 @@ export function generateTokenVars(colors: ThemeColors, level: ContrastLevel = 'A
 }
 
 /**
- * The tokens of every variant with `tokens: true`, by variant id and token
+ * The tokens of every variant, by variant id and token
  * name, as plain hex values — what the runtime config carries so the client
  * can read them without the color engine.
  */
 export function collectTokens(themes: Record<string, ThemeColors>, level: ContrastLevel = 'AA'): Record<string, Record<string, string>> {
   const collected: Record<string, Record<string, string>> = {}
   for (const [id, colors] of Object.entries(themes)) {
-    if (tokensEnabled(colors)) collected[id] = Object.fromEntries(generateTokens(colors, level))
+    collected[id] = Object.fromEntries(generateTokens(colors, level))
   }
   return collected
 }
@@ -230,14 +230,13 @@ export function checkTokenContrast(tokens: Array<[string, string]>, level: Contr
 const formatRatio = (ratio: number) => (Math.floor(ratio * 100) / 100).toFixed(2)
 
 /**
- * One build warning per token theme variant with pairs below `level`, or an
- * empty list when everything passes. Variants without tokens are skipped.
+ * One build warning per theme variant with pairs below `level`, or an
+ * empty list when everything passes.
  */
 export function findTokenContrastIssues(themes: Record<string, ThemeColors>, level: ContrastLevel): string[] {
   const messages: string[] = []
 
   for (const [id, colors] of Object.entries(themes)) {
-    if (!tokensEnabled(colors)) continue
     const own = levelOf(colors, level)
     const issues = checkTokenContrast(generateTokens(colors, own), own)
     const boldIssues = checkTokenContrast(generateBoldSurface(colors, own)?.tokens ?? [], own)
@@ -264,7 +263,7 @@ function hasRole(colors: ThemeColors, role: TokenRole): boolean {
 }
 
 /**
- * One build warning per token theme variant whose `tokens` overrides name an
+ * One build warning per theme variant whose `tokens` overrides name an
  * unknown token (or `on-<role>`), a step that doesn't exist, or a role the
  * variant has no seed for. Those entries are ignored, so the warning is the
  * only sign.

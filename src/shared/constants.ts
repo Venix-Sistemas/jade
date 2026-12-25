@@ -132,8 +132,6 @@ export const COLOR_PROPERTIES = [
   'success',
   'warning',
   'background',
-  'background2',
-  'background3',
 ] as const
 
 // ===== THEME STYLESHEETS =====

@@ -54,15 +54,6 @@ describe('vuetify0', () => {
     expect(block(':root[data-jade-theme=\'light\'] [data-jade-surface=\'bold\'] {')).toContain('--v0-primary: var(--jade-fill-primary);')
   })
 
-  it('deve usar as cores do tema, com preto ou branco por cima, sem tokens', () => {
-    const flat = css({ vuetify0: true, color: { themes: { own: { tokens: false, light: { primary: '#0B3D91', background: '#FFFFFF' } } } } })
-    const own = flat.slice(flat.indexOf(':root[data-jade-theme=\'own-light\']')).split('\n}')[0]!
-    expect(own).toContain('--v0-primary: var(--jade-primary);')
-    expect(own).toContain('--v0-on-primary: #FFFFFF;')
-    expect(own).toContain('--v0-on-background: #000000;')
-    expect(own).toContain('--v0-surface: var(--jade-background);')
-  })
-
   it('deve dar a mão de arrastar aos sliders, só com a opção', () => {
     expect(output).toContain('[role="slider"]')
     expect(css()).not.toContain('[role="slider"]')

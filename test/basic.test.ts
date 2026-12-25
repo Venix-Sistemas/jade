@@ -117,7 +117,7 @@ describe('jade module', () => {
     it('deve gerar CSS', () => {
       const theme = loadTheme()
       const css = processTheme(theme)
-      expect(css).toContain('--jade-primary')
+      expect(css).toContain('--jade-fill-primary: ')
       expect(css).toContain(':root[data-jade-theme=\'dark\']')
     })
   })

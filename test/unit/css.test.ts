@@ -24,7 +24,7 @@ describe('processTheme', () => {
 
   it('deve gerar CSS com cores', () => {
     const css = processTheme(theme)
-    expect(css).toContain('--jade-primary')
+    expect(css).toContain('--jade-fill-primary: ')
     expect(css).toContain(':root[data-jade-theme=\'dark\']')
   })
 
@@ -40,8 +40,8 @@ describe('processTheme', () => {
 
     const css = processTheme(themeWithoutColors)
 
-    // Só a definição das variáveis: a scrollbar ainda as usa (`var(--jade-primary)`)
-    expect(css).not.toContain('--jade-primary:')
+    // Só a definição das variáveis: a scrollbar ainda as usa (`var(--jade-fill-primary)`)
+    expect(css).not.toContain('--jade-fill-primary:')
     expect(css).not.toContain(':root[data-jade-theme=\'dark\']')
   })
 
@@ -85,7 +85,7 @@ describe('processTheme', () => {
 
   it('deve qualificar as regras da scrollbar com html, não :root, para o :hover da alça funcionar no Chromium', () => {
     const css = processTheme(theme)
-    expect(css).toContain('html:not([data-jade-scrollbar=\'off\'])::-webkit-scrollbar-thumb:hover,\nhtml:not([data-jade-scrollbar=\'off\']) ::-webkit-scrollbar-thumb:hover {\n  background: var(--jade-secondary);')
+    expect(css).toContain('html:not([data-jade-scrollbar=\'off\'])::-webkit-scrollbar-thumb:hover,\nhtml:not([data-jade-scrollbar=\'off\']) ::-webkit-scrollbar-thumb:hover {\n  background: var(--jade-fill-secondary);')
     expect(css).not.toContain(':root:not([data-jade-scrollbar')
   })
 
@@ -98,13 +98,13 @@ describe('processTheme', () => {
     const rule = css.match(/\.os-theme-jade \{([^}]*)\}/)?.[1] ?? ''
     expect(rule).toContain('--os-size: 10px;')
     expect(rule).toContain('--os-handle-border-radius: 8px;')
-    expect(rule).toContain('--os-handle-bg: var(--jade-primary);')
-    expect(rule).toContain('--os-handle-bg-hover: var(--jade-secondary);')
-    expect(rule).toContain('--os-track-bg: var(--jade-background2, var(--jade-bg-subtle));')
+    expect(rule).toContain('--os-handle-bg: var(--jade-fill-primary);')
+    expect(rule).toContain('--os-handle-bg-hover: var(--jade-fill-secondary);')
+    expect(rule).toContain('--os-track-bg: var(--jade-bg-subtle);')
   })
 
   it('deve mudar a cor da alça ao passar o mouse em qualquer ponto da scrollbar, não só sobre a alça', () => {
-    expect(processTheme(overlayTheme)).toContain('.os-theme-jade.os-scrollbar:hover {\n  --os-handle-bg: var(--jade-secondary);\n}')
+    expect(processTheme(overlayTheme)).toContain('.os-theme-jade.os-scrollbar:hover {\n  --os-handle-bg: var(--jade-fill-secondary);\n}')
   })
 
   it('deve esconder a scrollbar nativa da página até o OverlayScrollbars assumir, só com JavaScript e com a scrollbar ligada', () => {
@@ -123,19 +123,19 @@ describe('processTheme', () => {
   })
 
   it('deve pintar o canto entre as duas scrollbars com a cor da trilha', () => {
-    expect(processTheme(theme)).toContain('::-webkit-scrollbar-corner {\n  background: var(--jade-background2, var(--jade-bg-subtle));\n}')
+    expect(processTheme(theme)).toContain('::-webkit-scrollbar-corner {\n  background: var(--jade-bg-subtle);\n}')
   })
 
-  it('deve cair nos tokens quando o tema não define background2/3 (a borda da alça não pode sumir)', () => {
+  it('deve pintar a trilha e a borda da alça com os tokens das superfícies', () => {
     const css = processTheme(theme)
-    expect(css).toContain('border: 3px solid var(--jade-background3, var(--jade-bg-muted));')
-    expect(css).toContain('::-webkit-scrollbar-track {\n  background: var(--jade-background2, var(--jade-bg-subtle));')
+    expect(css).toContain('border: 3px solid var(--jade-bg-muted);')
+    expect(css).toContain('::-webkit-scrollbar-track {\n  background: var(--jade-bg-subtle);')
   })
 
   it('deve manter a cor escolhida pelo projeto, sem fallback de token', () => {
     const custom = { ...theme, customScrollbar: { ...theme.customScrollbar, colors: { ...theme.customScrollbar.colors, track: 'accent', border: '#112233' } } }
     const css = processTheme(custom)
-    expect(css).toContain('::-webkit-scrollbar-track {\n  background: var(--jade-accent);')
+    expect(css).toContain('::-webkit-scrollbar-track {\n  background: var(--jade-fill-accent);')
     expect(css).toContain('border: 3px solid #112233;')
   })
 
@@ -424,11 +424,7 @@ describe('customizeTheme (cursor)', () => {
 
 describe('generateThemeVars', () => {
   it('deve ignorar o tema system', () => {
-    const css = generateThemeVars('system', {
-      translations: { 'pt-BR': 'Sistema' },
-      icon: 'i-line-md:light-dark-loop',
-    })
-    expect(css).not.toContain('--jade-primary')
+    expect(processTheme(loadTheme())).not.toContain('data-jade-theme=\'system\'')
   })
 
   it('deve gerar cores válidas', () => {
@@ -437,58 +433,30 @@ describe('generateThemeVars', () => {
       primary: '#FF6B6B',
       secondary: '#FFB96A',
     })
-    expect(css).toContain('--jade-primary: #FF6B6B')
-    expect(css).toContain('--jade-secondary: #FFB96A')
+    expect(css).toContain('--jade-fill-primary: #FF6B6B')
+    expect(css).toContain('--jade-fill-secondary: #FFB96A')
   })
 })
 
 describe('generateThemeVars com tokens', () => {
   const flat = { dark: false, primary: '#FF0000', secondary: '#FF8800', background: '#FAFAFA' }
 
-  it('deve manter o CSS idêntico, byte a byte, para temas sem `tokens`', () => {
-    const expected = `\n/* ============================================ */\n`
-      + `/* Colors - Light Theme                     */\n`
-      + `/* ============================================ */\n\n`
-      + `:root[data-jade-theme='light'] {\n`
-      + `  color-scheme: light;\n`
-      + `  --jade-scheme: #FFFFFF;\n`
-      + `  --jade-inverse: #000000;\n`
-      + `  --jade-primary: #FF0000;\n`
-      + `  --jade-secondary: #FF8800;\n`
-      + `  --jade-background: #FAFAFA;\n`
-      + `}\n`
-    expect(generateThemeVars('light', flat)).toBe(expected)
-    expect(generateThemeVars('light', { ...flat, tokens: false })).toBe(expected)
-  })
-
-  it('deve dar tokens a todos os temas embutidos, sem mudar nenhuma variável de sempre', () => {
+  it('deve dar tokens a todos os temas embutidos', () => {
     const theme = loadTheme()
-    // A scrollbar passa a ler as variáveis do painel bold: testada em `bold.test.ts`
-    theme.customScrollbar = { ...theme.customScrollbar, enabled: false }
     const css = processTheme(theme)
-    expect(css).toContain('/* Semantic tokens */')
-    expect(css).toContain('--jade-text-primary:')
-
-    // Sem o bloco dos tokens, o CSS é o mesmo de um tema sem eles: o modelo antigo segue idêntico
-    const withoutTokens = structuredClone(theme)
-    for (const colors of Object.values(withoutTokens.colors.themes)) delete colors.tokens
-    const tokenBlock = /\n {2}\/\* Semantic tokens \*\/\n[\s\S]*?(?=\n\}\n)/g
-    // ...nem o escopo `bold`, que só acrescenta um bloco depois do tema
-    const boldBlock = /\n\/\* Bold surfaces - [^\n]*\*\/\n[^\n]*\{\n[\s\S]*?\n\}\n/g
-    // ...nem o menu lateral, outro bloco à parte
-    const menuBlock = /\n\/\* Side menu - [^\n]*\*\/\n[^\n]*\{\n[\s\S]*?\n\}\n/g
-    // ...nem a área de trabalho e as sombras, um bloco único depois dos temas
-    const layersBlock = /\n\n\/\* Workspace and shadows[^\n]*\*\/\n[^\n]*\{\n[\s\S]*?\n\}\n/
-    expect(css.replace(tokenBlock, '').replace(boldBlock, '').replace(menuBlock, '').replace(layersBlock, '')).toBe(processTheme(withoutTokens))
+    for (const id of Object.keys(theme.colors.themes)) {
+      const rule = css.split(`:root[data-jade-theme='${id}'] {`)[1]!.split('}')[0]
+      expect(rule, id).toContain('--jade-text-primary:')
+    }
   })
 
-  it('deve acrescentar os tokens ao bloco do tema, depois das variáveis de sempre', () => {
-    const css = generateThemeVars('venixTokens-light', { ...flat, tokens: true, neutralTint: true })
+  it('deve escrever os tokens no bloco do tema, sem as variáveis antigas das cores', () => {
+    const css = generateThemeVars('venixTokens-light', { ...flat, neutralTint: true })
     const block = css.slice(css.indexOf(':root'))
     expect(block.startsWith(`:root[data-jade-theme='venixTokens-light'] {`)).toBe(true)
     expect(block.endsWith('}\n')).toBe(true)
-    expect(block.indexOf('--jade-primary: #FF0000;')).toBeLessThan(block.indexOf('/* Semantic tokens */'))
-    expect(block.indexOf('/* Semantic tokens */')).toBeLessThan(block.indexOf('--jade-bg: #FAFAFA;'))
+    expect(block).toContain('--jade-bg: #FAFAFA;')
+    expect(block).not.toMatch(/--jade-(?:primary|secondary|background\d?):/)
     expect(block).toContain('--jade-fill-primary: #FF0000;')
     expect(block).toContain('--jade-on-primary: #000000;')
     expect(block).toContain('--jade-text-secondary:')
@@ -496,15 +464,8 @@ describe('generateThemeVars com tokens', () => {
     expect(block.match(/:root\[[^\]]+\] \{/g)).toHaveLength(1)
   })
 
-  it('deve manter as variáveis antigas do tema com tokens iguais às de um tema sem tokens', () => {
-    const withTokens = generateThemeVars('x', { ...flat, tokens: true })
-    const without = generateThemeVars('x', flat)
-    const head = without.slice(0, without.lastIndexOf('}'))
-    expect(withTokens.startsWith(head)).toBe(true)
-  })
-
   it('deve gerar os tokens também no escuro', () => {
-    const css = generateThemeVars('d', { dark: true, tokens: true, primary: '#FF6B6B', background: '#0C0C0C' })
+    const css = generateThemeVars('d', { dark: true, primary: '#FF6B6B', background: '#0C0C0C' })
     expect(css).toContain('color-scheme: dark;')
     expect(css).toContain('--jade-bg: #0C0C0C;')
     expect(css).toContain('--jade-fill-primary: #FF6B6B;')
@@ -512,7 +473,7 @@ describe('generateThemeVars com tokens', () => {
 })
 
 describe('color.contrast', () => {
-  const colors = { dark: false, tokens: true, primary: '#FF0000', background: '#FAFAFA' }
+  const colors = { dark: false, primary: '#FF0000', background: '#FAFAFA' }
 
   it('deve gerar os tokens em AA por padrão e com `false`', () => {
     const base = generateThemeVars('x', colors)
@@ -525,7 +486,7 @@ describe('color.contrast', () => {
 
   it('deve levar `color.contrast` ao CSS gerado', () => {
     const config = (contrast: 'AA' | 'AAA' | false) => customizeTheme(loadTheme(), {
-      color: { contrast, themes: { t: { tokens: true, light: colors, dark: { primary: '#FF6B6B', background: '#0C0C0C' } } } },
+      color: { contrast, themes: { t: { light: colors, dark: { primary: '#FF6B6B', background: '#0C0C0C' } } } },
     })
     expect(config('AAA').colors.contrast).toBe('AAA')
     expect(config(false).colors.contrast).toBe(false)

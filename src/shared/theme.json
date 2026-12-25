@@ -25,8 +25,8 @@
         "colors": {
             "thumb": "primary",
             "thumbHover": "secondary",
-            "track": "background2",
-            "border": "background3"
+            "track": "bg-subtle",
+            "border": "bg-muted"
         }
     },
     "customCursor": {
@@ -115,7 +115,6 @@
                 }
             },
             "venix": {
-                "tokens": true,
                 "translations": {
                     "pt-BR": "Venix",
                     "en-US": "Venix",
@@ -145,9 +144,7 @@
                     "info": "#2196F3",
                     "success": "#4CAF50",
                     "warning": "#FCCF3D",
-                    "background": "#0C0C0C",
-                    "background2": "#191919",
-                    "background3": "#282828"
+                    "background": "#0C0C0C"
                 },
                 "light": {
                     "id": "light",
@@ -158,13 +155,10 @@
                     "info": "#2196F3",
                     "success": "#4CAF50",
                     "warning": "#FCCF3D",
-                    "background": "#FAFAFA",
-                    "background2": "#F0F0F0",
-                    "background3": "#E6E6E6"
+                    "background": "#FAFAFA"
                 }
             },
             "neutral": {
-                "tokens": true,
                 "translations": {
                     "pt-BR": "Neutro",
                     "en-US": "Neutral",
@@ -191,9 +185,7 @@
                     "info": "#2196F3",
                     "success": "#4CAF50",
                     "warning": "#FCCF3D",
-                    "background": "#0C0C0C",
-                    "background2": "#191919",
-                    "background3": "#282828"
+                    "background": "#0C0C0C"
                 },
                 "light": {
                     "brandAreas": true,
@@ -206,13 +198,10 @@
                     "info": "#2196F3",
                     "success": "#4CAF50",
                     "warning": "#FCCF3D",
-                    "background": "#FAFAFA",
-                    "background2": "#F0F0F0",
-                    "background3": "#E6E6E6"
+                    "background": "#FAFAFA"
                 }
             },
             "carnival": {
-                "tokens": true,
                 "seasonal": true,
                 "dateRange": {
                     "start": "easter-65",
@@ -242,9 +231,7 @@
                     "info": "#4FC3F7",
                     "success": "#66D17A",
                     "warning": "#FFA54C",
-                    "background": "#170A16",
-                    "background2": "#210F20",
-                    "background3": "#2E152B"
+                    "background": "#170A16"
                 },
                 "light": {
                     "primary": "#C2186F",
@@ -254,13 +241,10 @@
                     "info": "#0277BD",
                     "success": "#2E8B4E",
                     "warning": "#E65100",
-                    "background": "#FFF7FB",
-                    "background2": "#FCEAF3",
-                    "background3": "#F6D8E8"
+                    "background": "#FFF7FB"
                 }
             },
             "easter": {
-                "tokens": true,
                 "seasonal": true,
                 "dateRange": {
                     "start": "easter-7",
@@ -290,9 +274,7 @@
                     "info": "#42A5F5",
                     "success": "#66BB6A",
                     "warning": "#FFCA28",
-                    "background": "#1B1225",
-                    "background2": "#251A33",
-                    "background3": "#301F40"
+                    "background": "#1B1225"
                 },
                 "light": {
                     "primary": "#C2185B",
@@ -302,13 +284,10 @@
                     "info": "#1E88E5",
                     "success": "#43A047",
                     "warning": "#FFB300",
-                    "background": "#FFFDF5",
-                    "background2": "#FFF3E0",
-                    "background3": "#FDE2ED"
+                    "background": "#FFFDF5"
                 }
             },
             "valentines": {
-                "tokens": true,
                 "seasonal": true,
                 "dateRange": {
                     "start": "02-07",
@@ -344,9 +323,7 @@
                     "info": "#64B5F6",
                     "success": "#66BB6A",
                     "warning": "#FFCA28",
-                    "background": "#1C0B10",
-                    "background2": "#281118",
-                    "background3": "#371922"
+                    "background": "#1C0B10"
                 },
                 "light": {
                     "primary": "#B80F3E",
@@ -356,13 +333,10 @@
                     "info": "#1976D2",
                     "success": "#2E7D32",
                     "warning": "#E08700",
-                    "background": "#FFF6F7",
-                    "background2": "#FDE8EC",
-                    "background3": "#F8D5DD"
+                    "background": "#FFF6F7"
                 }
             },
             "christmas": {
-                "tokens": true,
                 "seasonal": true,
                 "dateRange": {
                     "start": "12-01",
@@ -392,9 +366,7 @@
                     "info": "#64B5F6",
                     "success": "#66D49A",
                     "warning": "#FFB74D",
-                    "background": "#0B1611",
-                    "background2": "#10201A",
-                    "background3": "#172C23"
+                    "background": "#0B1611"
                 },
                 "light": {
                     "primary": "#2E7D32",
@@ -404,13 +376,10 @@
                     "info": "#1976D2",
                     "success": "#2E7D4F",
                     "warning": "#EF6C00",
-                    "background": "#FBFAF5",
-                    "background2": "#F0F5EE",
-                    "background3": "#E1EBE0"
+                    "background": "#FBFAF5"
                 }
             },
             "halloween": {
-                "tokens": true,
                 "seasonal": true,
                 "dateRange": {
                     "start": "10-01",
@@ -440,9 +409,7 @@
                     "info": "#64A8E8",
                     "success": "#66BB6A",
                     "warning": "#FFCA28",
-                    "background": "#16100C",
-                    "background2": "#1F1711",
-                    "background3": "#2B1F17"
+                    "background": "#16100C"
                 },
                 "light": {
                     "primary": "#C2410C",
@@ -452,9 +419,7 @@
                     "info": "#1E6FB8",
                     "success": "#388E3C",
                     "warning": "#E09B00",
-                    "background": "#FFF8F0",
-                    "background2": "#FBEBDD",
-                    "background3": "#F3DCC8"
+                    "background": "#FFF8F0"
                 }
             },
             "highContrast": {
@@ -490,9 +455,7 @@
                     "info": "#82CFFF",
                     "success": "#5CF28A",
                     "warning": "#FFB000",
-                    "background": "#000000",
-                    "background2": "#0F0F0F",
-                    "background3": "#1C1C1C"
+                    "background": "#000000"
                 },
                 "light": {
                     "menu": "plain",
@@ -504,13 +467,10 @@
                     "info": "#003F7D",
                     "success": "#004A1B",
                     "warning": "#5C3A00",
-                    "background": "#FFFFFF",
-                    "background2": "#F4F4F4",
-                    "background3": "#E9E9E9"
+                    "background": "#FFFFFF"
                 }
             },
             "protanopia": {
-                "tokens": true,
                 "accessibility": true,
                 "translations": {
                     "pt-BR": "Protanopia",
@@ -537,9 +497,7 @@
                     "info": "#FFF1FF",
                     "success": "#5A93F2",
                     "warning": "#D8AC21",
-                    "background": "#0C0C0C",
-                    "background2": "#191919",
-                    "background3": "#282828"
+                    "background": "#0C0C0C"
                 },
                 "light": {
                     "menu": "soft",
@@ -551,13 +509,10 @@
                     "info": "#360B3E",
                     "success": "#3B74C6",
                     "warning": "#9E8D0D",
-                    "background": "#FAFAFA",
-                    "background2": "#F0F0F0",
-                    "background3": "#E6E6E6"
+                    "background": "#FAFAFA"
                 }
             },
             "deuteranopia": {
-                "tokens": true,
                 "accessibility": true,
                 "translations": {
                     "pt-BR": "Deuteranopia",
@@ -584,9 +539,7 @@
                     "info": "#C2B6FC",
                     "success": "#206FD7",
                     "warning": "#FEEA4E",
-                    "background": "#0C0C0C",
-                    "background2": "#191919",
-                    "background3": "#282828"
+                    "background": "#0C0C0C"
                 },
                 "light": {
                     "menu": "soft",
@@ -598,13 +551,10 @@
                     "info": "#24144C",
                     "success": "#2986E2",
                     "warning": "#B08600",
-                    "background": "#FAFAFA",
-                    "background2": "#F0F0F0",
-                    "background3": "#E6E6E6"
+                    "background": "#FAFAFA"
                 }
             },
             "tritanopia": {
-                "tokens": true,
                 "accessibility": true,
                 "translations": {
                     "pt-BR": "Tritanopia",
@@ -631,9 +581,7 @@
                     "info": "#667A80",
                     "success": "#61FDD2",
                     "warning": "#FDA6E4",
-                    "background": "#0C0C0C",
-                    "background2": "#191919",
-                    "background3": "#282828"
+                    "background": "#0C0C0C"
                 },
                 "light": {
                     "menu": "soft",
@@ -645,13 +593,10 @@
                     "info": "#15252C",
                     "success": "#159696",
                     "warning": "#851253",
-                    "background": "#FAFAFA",
-                    "background2": "#F0F0F0",
-                    "background3": "#E6E6E6"
+                    "background": "#FAFAFA"
                 }
             },
             "achromatopsia": {
-                "tokens": true,
                 "accessibility": true,
                 "translations": {
                     "pt-BR": "Acromatopsia",
@@ -678,9 +623,7 @@
                     "info": "#737373",
                     "success": "#9D9D9D",
                     "warning": "#C9C9C9",
-                    "background": "#0C0C0C",
-                    "background2": "#191919",
-                    "background3": "#282828"
+                    "background": "#0C0C0C"
                 },
                 "light": {
                     "menu": "soft",
@@ -692,13 +635,10 @@
                     "info": "#8B8B8B",
                     "success": "#656565",
                     "warning": "#424242",
-                    "background": "#FAFAFA",
-                    "background2": "#F0F0F0",
-                    "background3": "#E6E6E6"
+                    "background": "#FAFAFA"
                 }
             },
             "photophobia": {
-                "tokens": true,
                 "accessibility": true,
                 "translations": {
                     "pt-BR": "Fotofobia",
@@ -724,9 +664,7 @@
                     "info": "#8FA9B8",
                     "success": "#93AD7E",
                     "warning": "#D3A95C",
-                    "background": "#181714",
-                    "background2": "#201F1B",
-                    "background3": "#2A2824"
+                    "background": "#181714"
                 },
                 "light": {
                     "neutralTint": true,
@@ -738,13 +676,10 @@
                     "info": "#35566B",
                     "success": "#44602F",
                     "warning": "#7A5300",
-                    "background": "#D6D0C1",
-                    "background2": "#CCC5B4",
-                    "background3": "#C1B9A6"
+                    "background": "#D6D0C1"
                 }
             },
             "dyslexia": {
-                "tokens": true,
                 "accessibility": true,
                 "translations": {
                     "pt-BR": "Dislexia",
@@ -770,9 +705,7 @@
                     "info": "#8FC1E3",
                     "success": "#9CCF8F",
                     "warning": "#F0C36A",
-                    "background": "#1D222B",
-                    "background2": "#262C37",
-                    "background3": "#303846"
+                    "background": "#1D222B"
                 },
                 "light": {
                     "neutralTint": true,
@@ -784,9 +717,7 @@
                     "info": "#1D4E7A",
                     "success": "#2F6330",
                     "warning": "#835500",
-                    "background": "#FAF1DC",
-                    "background2": "#F3E7C9",
-                    "background3": "#EBDCB5"
+                    "background": "#FAF1DC"
                 }
             }
         }

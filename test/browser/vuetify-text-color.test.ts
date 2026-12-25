@@ -29,8 +29,7 @@ const theme = customizeTheme(loadTheme(), {
   color: {
     themes: {
       apagado: {
-        tokens: true,
-        dark: { primary: '#7A1F1F', secondary: '#7A4A00', accent: '#1F3F8A', error: '#8E0000', info: '#0D4F8B', success: '#1B5E20', warning: '#6B5300', background: '#0C0C0C', background2: '#191919' },
+        dark: { primary: '#7A1F1F', secondary: '#7A4A00', accent: '#1F3F8A', error: '#8E0000', info: '#0D4F8B', success: '#1B5E20', warning: '#6B5300', background: '#0C0C0C' },
       },
     },
   },

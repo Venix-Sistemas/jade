@@ -1,8 +1,7 @@
 // src/shared/utils/merge-themes.ts
-import type { ThemeMenu, ThemeBorders, ThemeColors, ThemeDefinition, ThemeEntry, ThemeMode, ThemePalette, ThemeVariant, ResolvedThemeGroup } from '../types'
+import type { ThemeColors, ThemeDefinition, ThemeEntry, ThemeMode, ThemePalette, ThemeVariant, ResolvedThemeGroup } from '../types'
 import { COLOR_PROPERTIES, THEME_MODES } from '../constants'
-import { tokensEnabled } from '../token-names'
-import { plainBackgrounds, toneBackground } from './background-tone'
+import { plainBackground, toneBackground } from './background-tone'
 import { didYouMean } from './options'
 import { currentThemeName } from './theme-resolve'
 
@@ -50,48 +49,43 @@ function pickPalette(variant: ThemeVariant): ThemePalette {
 /**
  * How the neutrals of a variant come out, its own choices winning over the
  * theme's: the `neutralTint` its tokens take, if one is set, and whether the
- * backgrounds it writes turn gray. `neutralTint: 'gray'` is both at once:
- * `false`, over gray backgrounds. With them, its `brandAreas`, if set.
+ * `background` it writes turns gray. `neutralTint: 'gray'` is both at once:
+ * `false`, over a gray `background`. With them, its `brandAreas`, if set.
  */
-function neutralsOf(entry: Partial<ThemeEntry>, variant?: ThemeVariant): { neutralTint?: boolean | 'vivid', brandAreas?: boolean, grayBackgrounds: boolean } {
+function neutralsOf(entry: Partial<ThemeEntry>, variant?: ThemeVariant): { neutralTint?: boolean | 'vivid', brandAreas?: boolean, grayBackground: boolean } {
   const tint = variant?.neutralTint ?? entry.neutralTint
   return {
     brandAreas: [variant?.brandAreas, entry.brandAreas].find(value => typeof value === 'boolean'),
     neutralTint: tint === 'gray' ? false : isChoice('neutralTint', tint) ? tint : undefined,
-    grayBackgrounds: tint === 'gray',
+    grayBackground: tint === 'gray',
   }
 }
 
 /**
- * `{ tokens: true }` for a theme that opted in, `{ tokens: false }` for one that
- * opted out on purpose (the `experimental` option leaves it alone). With them go
- * `neutralTint`, `brandAreas`, `borders` and `menu`, the variant's winning over the theme's, also
- * without `tokens`, since `experimental` turns them on later. A variant that
- * sets none of these stays as it was.
+ * What a variant takes from its theme besides colors: the token overrides, and
+ * `neutralTint`, `brandAreas`, `borders` and `menu`, its own winning over the
+ * theme's. A variant that sets none of these gets nothing.
  */
-function tokensFlag(entry: Partial<ThemeEntry>, variant?: ThemeVariant): { tokens?: boolean | Record<string, string>, neutralTint?: boolean | 'vivid', brandAreas?: boolean, borders?: ThemeBorders, menu?: ThemeMenu, contrast?: 'AAA' } {
-  if (entry.tokens === false) return { tokens: false }
+function optionsOf(entry: Partial<ThemeEntry>, variant?: ThemeVariant): Pick<ThemeColors, 'tokens' | 'brandAreas' | 'borders' | 'menu' | 'contrast'> & { neutralTint?: boolean | 'vivid' } {
   const { borders = entry.borders, menu = entry.menu } = variant ?? {}
   const { neutralTint, brandAreas } = neutralsOf(entry, variant)
-  const choices = {
+  return {
+    ...(typeof entry.tokens === 'object' && entry.tokens !== null ? { tokens: { ...entry.tokens } } : {}),
     ...(entry.contrast === 'AAA' ? { contrast: 'AAA' as const } : {}),
     ...(neutralTint !== undefined ? { neutralTint } : {}),
     ...(brandAreas !== undefined ? { brandAreas } : {}),
     ...(isChoice('borders', borders) ? { borders } : {}),
     ...(isChoice('menu', menu) ? { menu } : {}),
   }
-  if (!tokensEnabled(entry)) return choices
-  const tokens = typeof entry.tokens === 'object' ? { ...entry.tokens } : true as const
-  return { tokens, ...choices }
 }
 
 /**
  * The variant's colors, its page in the `backgroundTone` it (or its theme) asks
- * for; with gray backgrounds (see `neutralsOf`), every one it writes in gray.
+ * for; with a gray background (see `neutralsOf`), the one it writes in gray.
  */
 function tonedPalette(entry: Partial<ThemeEntry>, variant: ThemeVariant, mode: ThemeMode): ThemePalette {
   const tone = variant.backgroundTone ?? entry.backgroundTone
-  if (neutralsOf(entry, variant).grayBackgrounds) return plainBackgrounds(pickPalette(variant), tone, mode === 'dark')
+  if (neutralsOf(entry, variant).grayBackground) return plainBackground(pickPalette(variant), tone, mode === 'dark')
   return toneBackground(pickPalette(variant), tone, mode === 'dark')
 }
 
@@ -157,7 +151,7 @@ export function normalizeColorThemes(entries: Record<string, ThemeEntry>): {
       // `dark: true` is the flat format of 1.x, reported by `findThemeConfigIssues`
       if (typeof variant !== 'object') continue
       const id = variantId(themeName, mode, variant)
-      themes[id] = { dark: mode === 'dark', ...tokensFlag(entry, variant), ...tonedPalette(entry, variant, mode) }
+      themes[id] = { dark: mode === 'dark', ...optionsOf(entry, variant), ...tonedPalette(entry, variant, mode) }
       group.variants[mode] = id
     }
 
@@ -180,6 +174,8 @@ export function overridesBrandColors(overrides?: Record<string, Partial<ThemeEnt
 const REMOVED: Record<string, string> = {
   surfaces: 'Use `brandAreas: true` in place of `\'bold\'`, `neutralTint: true` of `\'soft\'` and `neutralTint: \'vivid\'` of `\'vivid\'`.',
   neutralBackgrounds: 'Use `neutralTint: \'gray\'`.',
+  background2: 'The `bg-subtle` token replaces it, generated from `background`; `tokens: { \'bg-subtle\': \'neutral-3\' }` makes it stronger.',
+  background3: 'The `bg-muted` token replaces it, generated from `background`; `tokens: { \'bg-muted\': \'neutral-4\' }` makes it stronger.',
 }
 
 const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i
@@ -219,6 +215,9 @@ function findIgnoredKeys(path: string, entry: object, level: 'theme' | 'variant'
       if (level === 'theme' && variantProperties.includes(key)) return [`${name} is ignored there: it goes inside \`light\` or \`dark\`.`]
       if (level === 'variant' && themeProperties.includes(key)) return [`${name} is ignored there: it goes on the theme, next to \`light\` and \`dark\`.`]
       return [`${name} is not a theme option or color, so it is ignored.${didYouMean(key, known)}`]
+    }
+    if (key === 'tokens' && typeof value === 'boolean') {
+      return [`${name} is \`${value}\`, which does nothing since 2.0: every theme has the tokens. Remove it (an object of overrides still works).`]
     }
     if (!(key in CHOICES) || value === undefined || isChoice(key as Choice, value)) return []
     const choices = CHOICES[key as Choice].map(choice => `\`${typeof choice === 'string' ? `'${choice}'` : choice}\``).join(', ')

@@ -1,8 +1,9 @@
 import { fileURLToPath } from 'node:url'
 import { defineNuxtModule, createResolver, addImports, useLogger } from '@nuxt/kit'
 import type { NuxtModule } from '@nuxt/schema'
+import { findScrollbarColorIssues } from './shared/css/scrollbar'
 import { loadTheme } from './shared/utils/load'
-import type { TypographyConfig, ScrollbarConfig, CursorConfig, ColorOptions, TranslationConfig, VuetifyOptions, IconOptions, ExperimentalConfig, JadeRuntimeConfig } from './shared/types'
+import type { TypographyConfig, ScrollbarConfig, CursorConfig, ColorOptions, TranslationConfig, VuetifyOptions, IconOptions, JadeRuntimeConfig } from './shared/types'
 import { DEFAULT_LOCALE, DEFAULT_LOCALE_COOKIE_NAME, DEFAULT_THEME } from './shared/constants'
 import { resolveThemeColorName } from './shared/utils/theme-color'
 import { resolveTransitionMaxNodes, resolveTransitionMode } from './shared/utils/theme-transition'
@@ -59,13 +60,6 @@ export interface ModuleOptions {
    */
   icon?: boolean | Partial<IconOptions>
   /**
-   * The semantic color tokens for every theme, and for Vuetify's colors, as if
-   * each one had `tokens: true` (see `ExperimentalConfig`). The tokens are
-   * stable; the option keeps the name it had while they were experimental, and
-   * goes away in 2.0, when every theme has them. Default: `false`.
-   */
-  experimental?: boolean | Partial<ExperimentalConfig>
-  /**
    * Runs the color code audit (`venix-jade audit`) in `nuxt dev` and
    * `nuxt build` and warns in the terminal. `failOnError` stops the build;
    * `ignore` leaves files or folders out. Default: `true`.
@@ -82,13 +76,13 @@ const DEFAULT_OPTIONS: ModuleOptions = {
   vuetify: false,
   vuetify0: false,
   icon: true,
-  experimental: false,
   audit: true,
 }
 
 /** The options up to 1.x that are gone, and what to do instead. */
 const REMOVED_OPTIONS = {
   legacyNames: 'The names up to 1.5 (`useVenixTheme`, `--color-*`, `data-theme`…) no longer exist: see the migration guide.',
+  experimental: 'Every theme has the semantic tokens now.',
 }
 
 const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
@@ -137,6 +131,7 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       ...findUnknownKeys('venixJade', options, Object.keys(DEFAULT_OPTIONS), REMOVED_OPTIONS),
       ...findColorOptionIssues(options.color, colorOptions, theme),
       ...findUnknownKeys('cursor', options.cursor, ['enabled', 'themed', 'defaultCursors', 'themeCursors'], { cursors: 'Use `defaultCursors`.' }),
+      ...findScrollbarColorIssues(theme.customScrollbar.colors),
       ...findCursorThemeIssues(theme.customCursor.themeCursors, theme),
     ]
     for (const message of issues) useLogger('jade').warn(message)

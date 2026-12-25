@@ -118,14 +118,9 @@ export function parseFixedToken(token: string): { kind: FixedTokenKind, name: st
 /** Tokens that can be overridden: every one except `on-<role>`, which is white or black, not a step. */
 export const OVERRIDABLE_TOKEN_NAMES: readonly string[] = TOKEN_NAMES.filter(name => !name.startsWith('on-'))
 
-/** `tokens` of a theme: `true`, or an object of overrides (which also turns the tokens on). */
-export function tokensEnabled(entry: { tokens?: boolean | object }): boolean {
-  return entry.tokens === true || (typeof entry.tokens === 'object' && entry.tokens !== null)
-}
-
-/** The overrides in `tokens`, or none when it's a boolean. */
-export function tokenOverrides(entry: { tokens?: boolean | Record<string, string> }): Record<string, string> {
-  return typeof entry.tokens === 'object' && entry.tokens !== null ? entry.tokens : {}
+/** The overrides in `tokens`. A boolean, from 1.x, has none. */
+export function tokenOverrides(entry: { tokens?: unknown }): Record<string, string> {
+  return typeof entry.tokens === 'object' && entry.tokens !== null ? entry.tokens as Record<string, string> : {}
 }
 
 /**

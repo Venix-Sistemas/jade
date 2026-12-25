@@ -18,7 +18,7 @@ import { launchBrowser, loadVuetify } from './helpers/vuetify'
  */
 
 const theme = customizeTheme(loadTheme(), {
-  color: { themes: { apagado: { tokens: true, dark: { primary: '#7A1F1F', error: '#8E0000', background: '#0C0C0C', background2: '#191919' } } } },
+  color: { themes: { apagado: { dark: { primary: '#7A1F1F', error: '#8E0000', background: '#0C0C0C' } } } },
 })
 const themes = buildVuetifyThemes(theme.colors)
 const MODES = Object.entries(theme.colors.themes).flatMap(([name, colors]) => isColorTheme(colors) ? [name] : [])

@@ -10,7 +10,7 @@ const theme = buildResolvedTheme({
     reveillon: {
       seasonal: true,
       dateRange: { start: '12-28', end: '01-03' },
-      dark: { primary: '#ffd700', secondary: '#111111', background2: '#222222' },
+      dark: { primary: '#ffd700', secondary: '#111111', accent: '#222222' },
       light: { primary: '#b8860b' },
     },
   },
@@ -51,9 +51,9 @@ describe('toInitThemeData', () => {
 
 describe('toInitThemeData com theme-color', () => {
   it('mantém só a cor que o theme-color segue, além do que o script já lê', () => {
-    const data = toInitThemeData(theme, 'background2')
+    const data = toInitThemeData(theme, 'accent')
 
-    expect(data.colors.themes['reveillon-dark']).toEqual({ primary: '#ffd700', background2: '#222222' })
+    expect(data.colors.themes['reveillon-dark']).toEqual({ primary: '#ffd700', accent: '#222222' })
     expect(toInlineScriptJson(data)).not.toContain('#111111')
   })
 
@@ -62,6 +62,6 @@ describe('toInitThemeData com theme-color', () => {
   })
 
   it('não inventa a cor de uma variante que não a define', () => {
-    expect(toInitThemeData(theme, 'background2').colors.themes['reveillon-light']).toEqual({ primary: '#b8860b' })
+    expect(toInitThemeData(theme, 'accent').colors.themes['reveillon-light']).toEqual({ primary: '#b8860b' })
   })
 })

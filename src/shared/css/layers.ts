@@ -1,7 +1,4 @@
 // src/shared/css/layers.ts
-import type { ThemeColors } from '../types'
-import { tokensEnabled } from '../token-names'
-
 /**
  * The workspace and the shadows (`LAYER_TOKENS`): what is closer is lighter.
  *
@@ -25,9 +22,4 @@ export function generateLayersCss(): string {
     + '  --jade-shadow-raised: 0 1px 2px var(--jade-shadow-color-near), 0 4px 14px var(--jade-shadow-color);\n'
     + '  --jade-shadow-overlay: 0 1px 3px var(--jade-shadow-color-near), 0 12px 32px var(--jade-shadow-color);\n'
     + '}\n'
-}
-
-/** Whether any variant has the semantic tokens the layers are made of. */
-export function needsLayers(themes: Record<string, ThemeColors | unknown>): boolean {
-  return Object.values(themes).some(colors => typeof colors === 'object' && colors !== null && tokensEnabled(colors as ThemeColors))
 }

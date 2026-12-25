@@ -112,8 +112,8 @@ describe('deriveSeeds', () => {
 
 describe('tokens com seeds derivados', () => {
   const toMap = (colors: Parameters<typeof generateTokens>[0], level: 'AA' | 'AAA' = 'AA') => Object.fromEntries(generateTokens(colors, level))
-  const LIGHT = { dark: false, tokens: true, primary: '#1D4ED8', background: '#FFFFFF' } as const
-  const DARK = { dark: true, tokens: true, primary: '#FF6B6B', background: '#0C0C0C' } as const
+  const LIGHT = { dark: false, primary: '#1D4ED8', background: '#FFFFFF' } as const
+  const DARK = { dark: true, primary: '#FF6B6B', background: '#0C0C0C' } as const
 
   it('deve usar o seed derivado exatamente como fill do papel', () => {
     for (const colors of [LIGHT, DARK]) {
@@ -153,7 +153,7 @@ describe('tokens com seeds derivados', () => {
   ] as const)('contraste dos papéis derivados no tema %s', (_label, dark, background, primaries) => {
     it.each(primaries)('deve passar AA e AAA com o primary %s', (primary) => {
       for (const level of ['AA', 'AAA'] as const) {
-        const issues = checkTokenContrast(generateTokens({ dark, tokens: true, primary, background }, level), level)
+        const issues = checkTokenContrast(generateTokens({ dark, primary, background }, level), level)
         // `on-<papel>` em AAA depende de o seed alcançar 7:1 com preto ou branco, e nem todo alcança
         expect(issues.filter(issue => !issue.text.startsWith('on-')), `${level} com ${primary}`).toEqual([])
       }

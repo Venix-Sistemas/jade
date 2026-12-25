@@ -14,16 +14,14 @@ describe('jadeUnoPreset', () => {
 
     expect(theme.colors).toEqual({
       inverse: 'var(--jade-inverse)',
-      primary: 'var(--jade-primary)',
-      secondary: 'var(--jade-secondary)',
-      accent: 'var(--jade-accent)',
-      error: 'var(--jade-error)',
-      info: 'var(--jade-info)',
-      success: 'var(--jade-success)',
-      warning: 'var(--jade-warning)',
-      background: 'var(--jade-background)',
-      background2: 'var(--jade-background2)',
-      background3: 'var(--jade-background3)',
+      primary: 'var(--jade-fill-primary)',
+      secondary: 'var(--jade-fill-secondary)',
+      accent: 'var(--jade-fill-accent)',
+      error: 'var(--jade-fill-error)',
+      info: 'var(--jade-fill-info)',
+      success: 'var(--jade-fill-success)',
+      warning: 'var(--jade-fill-warning)',
+      background: 'var(--jade-bg)',
     })
   })
 

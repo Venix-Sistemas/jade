@@ -55,8 +55,7 @@ export interface ColorOptions {
    */
   allowVenixOverride: boolean
   /**
-   * The contrast the semantic tokens (themes with
-   * `tokens: true`) aim for: `'AA'` (text 4.5:1, outlines 3:1) or `'AAA'`
+   * The contrast the semantic tokens aim for: `'AA'` (text 4.5:1, outlines 3:1) or `'AAA'`
    * (text 7:1). The build warns, per theme variant, about every token pair
    * that falls short. `false` skips the warning but still generates the
    * tokens, as AA. Default: `'AA'`.
@@ -65,7 +64,7 @@ export interface ColorOptions {
   /**
    * Keeps `<meta name="theme-color">` in step with the theme, so the browser
    * bar on phones and in installed apps follows it. `true` uses the variant's
-   * `background`; a color name (`'primary'`, `'background2'`…) uses that one.
+   * `background`; a color name (`'primary'`) uses that one.
    * The tag is written by the pre-hydration script (right color on the first
    * paint, even for the automatic mode) and updated on every switch; remove
    * a `theme-color` your project writes itself, or there will be two.
@@ -76,8 +75,7 @@ export interface ColorOptions {
    * Also writes the AAA values (text 7:1) of the semantic
    * tokens inside `@media (prefers-contrast: more)`, so visitors who ask their
    * system for more contrast get it with no setting on the site. Only the
-   * tokens that change are written, per theme variant (themes with
-   * `tokens: true`). Best effort: a seed that can't reach 7:1 with black or
+   * tokens that change are written, per theme variant. Best effort: a seed that can't reach 7:1 with black or
    * white keeps the best it can, without a build warning. Nothing to add when
    * `contrast` is already `'AAA'`. Costs build time (the scales are computed a
    * second time) and a little CSS. Default: `false`.

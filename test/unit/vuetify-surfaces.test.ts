@@ -10,7 +10,6 @@ const theme = customizeTheme(loadTheme(), {
   color: {
     themes: {
       posto: {
-        tokens: true,
         light: { primary: '#008829', background: '#F5FBF7', menu: 'bold' },
         dark: { primary: '#157A3C', background: '#0C0C0C', menu: 'faint' },
       },
@@ -57,11 +56,5 @@ describe('Vuetify dentro de data-jade-surface', () => {
   it('escreve só o que muda em relação à página', () => {
     const dark = rule(':root[data-jade-theme=\'posto-dark\'] [data-jade-surface=\'menu\']')!
     expect(dark).not.toContain('--v-theme-error:')
-  })
-
-  it('não escreve nada sem tokens', () => {
-    const plain = customizeTheme(loadTheme(), { color: { themes: { t: { light: { primary: '#008829', background: '#FFFFFF' } } } } })
-    const own = generateVuetifySurfacesCss(plain.colors)
-    expect(own).not.toContain('data-jade-theme=\'t-light\'')
   })
 })

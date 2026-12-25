@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { customizeTheme } from '../../src/setup/customize-theme'
 import { loadTheme } from '../../src/shared/utils/load'
-import { buildVuetifyThemes } from '../../src/shared/vuetify'
+import { buildVuetifyThemes, themeDefinition } from '../../src/shared/vuetify'
 import { generateVuetifyEmphasisCss } from '../../src/shared/css/vuetify-emphasis'
 import { contrastRatio, onColor } from '../../src/shared/utils/contrast'
 import { TOKEN_ROLES } from '../../src/shared/token-names'
@@ -16,7 +16,6 @@ const theme = customizeTheme(loadTheme(), {
   color: {
     themes: {
       airseg: {
-        tokens: true,
         neutralTint: false,
         light: { primary: '#008829', secondary: '#22B24C', background: '#F5FBF7', menu: 'bold' },
         dark: { primary: '#157A3C', secondary: '#2FCB68', background: '#0C0C0C', menu: 'plain' },
@@ -63,8 +62,9 @@ describe('ênfase do Vuetify', () => {
   })
 
   it('não deve esmaecer menos do que o Vuetify quando o contraste já basta', () => {
-    expect(themes.dark!.variables['medium-emphasis-opacity']).toBe(0.7)
-    expect(themes.dark!.variables['jade-field-border-opacity']).toBe(0.38)
+    const { variables } = themeDefinition(true, { 'background': '#000000', 'surface': '#000000', 'on-surface': '#FFFFFF' }, 'AA')
+    expect(variables['medium-emphasis-opacity']).toBe(0.7)
+    expect(variables['jade-field-border-opacity']).toBe(0.38)
   })
 
   it('deve deixar o desativado e os estados dos campos com o Vuetify', () => {

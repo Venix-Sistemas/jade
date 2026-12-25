@@ -1,7 +1,5 @@
 // src/shared/css/colors.ts
 import type { ContrastLevel, ThemeColors } from '../types'
-import { getThemeHexColors } from '../utils/theme-resolve'
-import { tokensEnabled } from '../token-names'
 import { generateBoldCss } from './bold'
 import { generateMenuCss } from './menu'
 import { generateFixedCss } from './fixed'
@@ -21,20 +19,10 @@ export interface ThemeVarsOptions {
 }
 
 export function generateThemeVars(mode: string, colors: ThemeColors, contrast?: ContrastLevel, highContrast = false, options: ThemeVarsOptions = {}): string {
-  const hexColors = getThemeHexColors(colors)
-  const colorVars = hexColors
-    .map(([key, value]) => `  --jade-${key}: ${value};`)
-    .join('\n')
-
   const v0Vars = options.vuetify0 ? `\n  /* Vuetify0 */\n${vuetify0Vars(colors)}` : ''
 
-  // Opt-in: themes without `tokens: true` produce the same CSS as before.
-  const tokenVars = tokensEnabled(colors)
-    ? `\n  /* Semantic tokens */\n${generateTokenVars(colors, contrast)}`
-    : ''
-
   // Opt-in (`color.highContrast`): the AAA values, for visitors who ask their system for more contrast.
-  const strict = highContrast && tokensEnabled(colors) ? highContrastTokens(colors, contrast) : []
+  const strict = highContrast ? highContrastTokens(colors, contrast) : []
   const highContrastBlock = strict.length ? `\n${highContrastCss(themeSelector(mode, options.lab), strict)}` : ''
 
   // `brandAreas`: the scope for areas in the brand color, after the variant's own block.
@@ -58,7 +46,7 @@ export function generateThemeVars(mode: string, colors: ThemeColors, contrast?: 
     + `  color-scheme: ${colorScheme};\n`
     + `  --jade-scheme: ${colorScheme === 'dark' ? '#000000' : '#FFFFFF'};\n`
     + `  --jade-inverse: ${inverseColor};\n`
-    + colorVars + tokenVars + fixedVars + v0Vars + '\n'
+    + generateTokenVars(colors, contrast) + fixedVars + v0Vars + '\n'
     + `}\n`
     + highContrastBlock
     + boldBlock

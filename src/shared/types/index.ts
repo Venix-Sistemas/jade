@@ -12,6 +12,7 @@ export type {
   ThemeMode,
   ThemeModePreference,
   ThemePalette,
+  TokenOverrides,
   ThemeVariant,
   ThemeMeta,
   ThemeDefinition,
@@ -25,7 +26,6 @@ export type { TranslationConfig } from './translation'
 export type { ColorOptions, FixedColorsOption, ThemeColorName, ThemeStyles } from './color-options'
 export type { VuetifyOptions } from './vuetify'
 export type { IconOptions } from './icon'
-export type { ExperimentalConfig } from './experimental'
 export type { JadeRuntimeConfig } from './runtime-config'
 export type { FixedColorName, FixedColors, FixedTokenName, ThemeName, ThemeOrVariantName } from './theme-names'
 export type { LayerTokenName, TokenName } from '../token-names'

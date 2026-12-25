@@ -3,13 +3,12 @@ import { loadTheme } from '../../../src/shared/utils/load'
 import type { ContrastLevel } from '../../../src/shared/types'
 
 /**
- * Todos os temas embutidos mais alguns personalizados, com tokens em todos,
+ * Todos os temas embutidos mais alguns personalizados,
  * como o setup do módulo os monta.
  */
 export function colorTheme(contrast: ContrastLevel, highContrast: boolean) {
   return customizeTheme(loadTheme(), {
     vuetify0: true,
-    experimental: true,
     color: {
       contrast,
       highContrast,

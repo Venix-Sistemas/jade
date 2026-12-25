@@ -58,8 +58,8 @@ export default defineNuxtConfig({
       // colors: {
       //  thumb: "primary",
       //  thumbHover: "secondary",
-      //  track: "background2",
-      //  border: "background3"
+      //  track: "bg-subtle",
+      //  border: "bg-muted"
       // }
     },
 
@@ -80,7 +80,6 @@ export default defineNuxtConfig({
         // built-in ones. Leave out `seasonal`/`dateRange` for a theme the
         // user picks by hand; add them to make it take over by date.
         oceano: {
-          tokens: true,
           translations: { 'en-US': 'Ocean', 'pt-BR': 'Oceano', 'es-ES': 'Océano' },
           icon: {
             emote: '🌊',
@@ -96,8 +95,6 @@ export default defineNuxtConfig({
             success: '#2E8B57',
             warning: '#E09F3E',
             background: '#F4FAFC',
-            background2: '#E6F2F6',
-            background3: '#D3E7EE',
           },
           dark: {
             primary: '#4FC3D9',
@@ -108,8 +105,6 @@ export default defineNuxtConfig({
             success: '#5FD38D',
             warning: '#FFC857',
             background: '#08141A',
-            background2: '#0E1E26',
-            background3: '#152A34',
           },
         },
       },
@@ -119,11 +114,6 @@ export default defineNuxtConfig({
       // Falls back to 'emote' automatically for themes that only have an emoji.
       iconFormat: 'svg',
     },
-
-    // Off by default, build time only: the semantic color
-    // tokens on every theme, and on Vuetify's colors. The built-in themes and
-    // `oceano` above set `tokens` already.
-    experimental: false,
 
     // Vuetify: enable with `vuetify: true` in projects using vuetify-nuxt-module
     // (must come before it in `modules`). See docs/guide/vuetify.md.

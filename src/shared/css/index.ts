@@ -1,7 +1,7 @@
 import type { ThemeConfig } from '../types'
 import { generateFontFaces, generateRootVars } from './typography'
 import { generateThemeVars } from './colors'
-import { generateLayersCss, needsLayers } from './layers'
+import { generateLayersCss } from './layers'
 import { generateCustomScrollbarCSS } from './scrollbar'
 import { generateCursorThemesCSS, generateCustomCursorCSS } from './cursor'
 import { generateThemeTransitionCSS } from './transition'
@@ -42,7 +42,7 @@ export function processTheme(theme: ThemeConfig, include?: (id: string) => boole
       if (theme.colors.transition !== false) output.push(generateThemeTransitionCSS())
       const colors = generateColorThemesCSS(theme, include)
       if (colors) output.push(colors)
-      if (needsLayers(theme.colors.themes)) output.push(generateLayersCss())
+      output.push(generateLayersCss())
     }
   }
 

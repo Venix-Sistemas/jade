@@ -6,8 +6,8 @@ import { loadTheme } from '../../src/shared/utils/load'
 import type { ThemeColors } from '../../src/shared/types'
 import { hasBrandAreas } from '../../src/shared/token-names'
 
-const DARK: ThemeColors = { dark: true, tokens: true, primary: '#FF6B6B', secondary: '#FFB96A', background: '#0C0C0C' }
-const LIGHT: ThemeColors = { dark: false, tokens: true, primary: '#1D4ED8', background: '#FFFFFF' }
+const DARK: ThemeColors = { dark: true, primary: '#FF6B6B', secondary: '#FFB96A', background: '#0C0C0C' }
+const LIGHT: ThemeColors = { dark: false, primary: '#1D4ED8', background: '#FFFFFF' }
 const MEDIA = '@media (prefers-contrast: more)'
 
 /** O bloco de alto contraste de uma variante, ou null. */
@@ -60,10 +60,6 @@ describe('generateThemeVars com alto contraste', () => {
     expect(generateThemeVars('dark', DARK, 'AA', false)).not.toContain(MEDIA)
   })
 
-  it('não deve escrever nada para um tema sem tokens', () => {
-    expect(generateThemeVars('dark', { dark: true, primary: '#FF6B6B', background: '#0C0C0C' }, 'AA', true)).not.toContain(MEDIA)
-  })
-
   it('não deve escrever nada quando o contraste já é AAA', () => {
     expect(generateThemeVars('dark', DARK, 'AAA', true)).not.toContain(MEDIA)
   })
@@ -75,14 +71,14 @@ describe('processTheme com colors.highContrast', () => {
   const themes = Object.fromEntries(['dark', 'light', 'christmas-dark', 'christmas-light'].map(id => [id, loaded.colors.themes[id]!]))
   const theme = { ...loaded, colors: { ...loaded.colors, themes } }
 
-  it('deve escrever um bloco por variante com tokens, só quando ligado', () => {
+  it('deve escrever um bloco por variante, só quando ligado', () => {
     const off = processTheme(theme)
     expect(off).not.toContain(MEDIA)
 
     const on = processTheme({ ...theme, colors: { ...theme.colors, highContrast: true } })
     // um bloco por variante; nas que têm o escopo `bold`, outro para o escopo e outro para o menu forte.
     // O menu fraco das escuras herda os textos da página, que já se leem nele (ver menu.test.ts)
-    const variants = Object.values(themes).filter(colors => colors.tokens)
+    const variants = Object.values(themes)
     const bold = variants.filter(colors => hasBrandAreas(colors)).length
     expect(on.split(MEDIA).length - 1).toBe(variants.length + 2 * bold)
     expect(on.startsWith(off.slice(0, 200))).toBe(true)

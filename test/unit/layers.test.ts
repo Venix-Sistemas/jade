@@ -27,7 +27,7 @@ describe('área de trabalho e sombras', () => {
     expect(css).toMatch(/--jade-shadow-color: light-dark\(rgba\(0, 0, 0, [\d.]+\), rgba\(0, 0, 0, [\d.]+\)\);/)
   })
 
-  it.each(Object.entries(normalizeColorThemes(builtIn.colors.themes as never).themes).filter(([, colors]) => colors.tokens && colors.dark === false))(
+  it.each(Object.entries(normalizeColorThemes(builtIn.colors.themes as never).themes).filter(([, colors]) => colors.dark === false))(
     'em %s o texto discreto continua legível sobre a área de trabalho',
     (_id, colors) => {
       const tokens = Object.fromEntries(generateTokens(colors))
@@ -35,12 +35,10 @@ describe('área de trabalho e sombras', () => {
     },
   )
 
-  it('só entra no CSS quando algum tema tem tokens', () => {
-    const withTokens = customizeTheme(loadTheme(), { experimental: true } as never)
-    expect(processTheme(withTokens)).toContain('--jade-bg-canvas')
-    const plain = customizeTheme(loadTheme(), { color: { themes: {} } } as never)
+  it('entra no CSS com qualquer tema', () => {
+    const plain = customizeTheme(loadTheme(), {})
     plain.colors.themes = { t: { dark: false, primary: '#008829', background: '#FFFFFF' } }
-    expect(processTheme(plain)).not.toContain('--jade-bg-canvas')
+    expect(processTheme(plain)).toContain('--jade-bg-canvas')
   })
 
   it('o UnoCSS tem as classes e a verificação conhece os nomes', () => {

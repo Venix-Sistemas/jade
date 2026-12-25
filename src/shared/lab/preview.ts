@@ -47,7 +47,7 @@ const pairs = (colors: ThemeColors, level: ContrastLevel): string[] => {
  * ones the choice brings, not those the theme already has as it is.
  */
 export function lostContrast(base: ThemeColors, chosen: ThemeColors, level: ContrastLevel): string[] {
-  const already = new Set(pairs({ ...base, tokens: base.tokens || true }, level))
+  const already = new Set(pairs(base, level))
   return pairs(chosen, level).filter(pair => !already.has(pair))
 }
 
@@ -100,7 +100,6 @@ const channels = (hex: string): string => {
  * a component reads in JavaScript (`useTheme().current`) keeps the project's.
  */
 function vuetifyCss(id: string, colors: ThemeColors, level: ContrastLevel): string {
-  // Customized, a variant is made of tokens: Vuetify's surfaces follow them
   const themes = buildVuetifyThemes({ themes: { [id]: colors }, contrast: level } as unknown as ColorsConfig)
   const plain = themes[id]
   if (!plain) return ''
