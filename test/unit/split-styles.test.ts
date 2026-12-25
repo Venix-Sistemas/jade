@@ -67,7 +67,7 @@ describe('themeStylesHref', () => {
 
 describe('script do <head> com o CSS dividido', () => {
   const resolved = buildResolvedTheme({ defaultTheme: 'dark', colorThemes: {} })
-  const options = createInitThemeOptions(false, null, true, null, { href: '/themes/', critical: ['dark', 'light'] })
+  const options = createInitThemeOptions(false, null, null, { href: '/themes/', critical: ['dark', 'light'] })
 
   /** Roda o script com um documento falso e devolve o que ele escreveu na página e o `<link>` que achou depois. */
   const run = (cookie: string) => {

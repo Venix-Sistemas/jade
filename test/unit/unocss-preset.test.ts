@@ -1,13 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { jadeUnoPreset, venixUnoPreset } from '../../src/shared/unocss-preset'
+import { jadeUnoPreset } from '../../src/shared/unocss-preset'
 import { TOKEN_NAMES } from '../../src/shared/token-names'
 
 describe('jadeUnoPreset', () => {
   it('deve ter o nome do preset', () => {
     expect(jadeUnoPreset().name).toBe('jade')
     // o nome até a 1.5 segue valendo
-    expect(venixUnoPreset).toBe(jadeUnoPreset)
   })
 
   it('deve expor todas as propriedades de cor como CSS vars', () => {

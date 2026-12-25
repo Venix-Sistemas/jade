@@ -22,7 +22,7 @@ export default defineNitroPlugin((nitroApp) => {
   // recognizes a project's own themes too. Built once at Nitro startup:
   // public runtimeConfig doesn't vary per request.
   const runtimeConfig = useRuntimeConfig()
-  const themeConfig = runtimeConfig.public.venixTheme
+  const themeConfig = runtimeConfig.public.venixJade
   const theme = buildResolvedTheme(themeConfig)
 
   // The site's language only matters to a season with dates of its own in some
@@ -44,7 +44,7 @@ export default defineNitroPlugin((nitroApp) => {
   const themeStyles = themeConfig?.themeStyles
   const styles = themeStyles ? { href: themeStylesHref(themeStyles, runtimeConfig.app), critical: themeStyles.critical } : null
 
-  const scriptBody = renderInitThemeScript(theme, createInitThemeOptions(themeConfig?.requireConsent !== false, themeConfig?.themeColorMeta ?? null, themeConfig?.legacyNames !== false, locale, styles), scriptSources)
+  const scriptBody = renderInitThemeScript(theme, createInitThemeOptions(themeConfig?.requireConsent !== false, themeConfig?.themeColorMeta ?? null, locale, styles), scriptSources)
 
   // `render:html` is added by Nuxt's own Nitro integration, it isn't part of
   // "plain" nitropack's `NitroRuntimeHooks` — cast needed for the same

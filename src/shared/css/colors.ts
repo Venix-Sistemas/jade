@@ -12,8 +12,6 @@ import { themeSelector } from './selector'
 import type { LabSelector } from './selector'
 
 export interface ThemeVarsOptions {
-  /** Also the `--color-*` names of 1.5 and earlier, as aliases. Default: `true`. */
-  legacyNames?: boolean
   /** Also Vuetify0's `--v0-*`. */
   vuetify0?: boolean
   /** With `color.lab`: `'guard'` for the built CSS, `'preview'` for the visitor's own. */
@@ -28,13 +26,6 @@ export function generateThemeVars(mode: string, colors: ThemeColors, contrast?: 
     .map(([key, value]) => `  --jade-${key}: ${value};`)
     .join('\n')
 
-  // Aliases of the new names, so overriding a `--jade-*` also reaches CSS still written with the old one
-  const legacyVars = options.legacyNames !== false
-    ? '\n  /* Names up to 1.5, removed in 2.0 */\n' + ['scheme', 'inverse', ...hexColors.map(([key]) => key)]
-      .map(name => `  --color-${name}: var(--jade-${name});`)
-      .join('\n')
-    : ''
-
   const v0Vars = options.vuetify0 ? `\n  /* Vuetify0 */\n${vuetify0Vars(colors)}` : ''
 
   // Opt-in: themes without `tokens: true` produce the same CSS as before.
@@ -46,7 +37,7 @@ export function generateThemeVars(mode: string, colors: ThemeColors, contrast?: 
   const strict = highContrast && tokensEnabled(colors) ? highContrastTokens(colors, contrast) : []
   const highContrastBlock = strict.length ? `\n${highContrastCss(themeSelector(mode, options.lab), strict)}` : ''
 
-  // `surfaces: 'bold'`: the scope for areas in the brand color, after the variant's own block.
+  // `brandAreas`: the scope for areas in the brand color, after the variant's own block.
   const boldBlock = generateBoldCss(mode, colors, contrast, highContrast, options.vuetify0, options.lab)
 
   // The side menu (`data-jade-surface="menu"`)
@@ -67,7 +58,7 @@ export function generateThemeVars(mode: string, colors: ThemeColors, contrast?: 
     + `  color-scheme: ${colorScheme};\n`
     + `  --jade-scheme: ${colorScheme === 'dark' ? '#000000' : '#FFFFFF'};\n`
     + `  --jade-inverse: ${inverseColor};\n`
-    + colorVars + legacyVars + tokenVars + fixedVars + v0Vars + '\n'
+    + colorVars + tokenVars + fixedVars + v0Vars + '\n'
     + `}\n`
     + highContrastBlock
     + boldBlock

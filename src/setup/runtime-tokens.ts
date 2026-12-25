@@ -25,7 +25,7 @@ export function readsTokens(source: string): boolean {
   if (!code.includes('tokens')) return false
   return /\.\s*tokens\b|\[\s*(['"`])tokens\1\s*\]/.test(code) // `jade.tokens`, `jade['tokens']`
     || /\{[^{}]*\btokens\b[^{}]*\}\s*=/.test(code) // `const { tokens } = …`
-    || (/\b(?:useJade|useVenixTheme)\b/.test(code) && /\btokens\b/.test(code))
+    || (/\buseJade\b/.test(code) && /\btokens\b/.test(code))
 }
 
 function someFileReadsTokens(dir: string, atRoot: boolean): boolean {

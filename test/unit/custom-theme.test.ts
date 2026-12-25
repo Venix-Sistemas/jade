@@ -55,8 +55,8 @@ describe('registering a brand-new custom theme (not overriding a built-in one)',
   })
 
   it('is also picked up at runtime (client/SSR), via the colorThemes runtimeConfig round-trip', () => {
-    // This is the separate merge path `useVenixTheme`/`theme-init.server.ts`
-    // actually use — reconstructed from `runtimeConfig.public.venixTheme` at
+    // This is the separate merge path `useJade`/`theme-init.server.ts`
+    // actually use — reconstructed from `runtimeConfig.public.venixJade` at
     // request/app-init time, not by reusing the build-time `customizeTheme()`
     // result directly. Exercising it here (instead of only the build-time
     // path above) is what actually proves a consumer's custom theme reaches

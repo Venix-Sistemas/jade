@@ -50,7 +50,7 @@ describe('theme in a browser', async () => {
   const grantConsent = (context: BrowserContext) =>
     context.addInitScript((value) => { localStorage.setItem('venix-cookie-consent', value) }, CONSENT)
 
-  const dataTheme = (page: Page) => page.evaluate(() => document.documentElement.dataset.theme)
+  const dataTheme = (page: Page) => page.evaluate(() => document.documentElement.dataset.jadeTheme)
   const state = async (page: Page) => (await page.locator('#state').textContent())?.trim() ?? ''
 
   async function openMenu(page: Page) {
@@ -108,7 +108,7 @@ describe('theme in a browser', async () => {
       expect(await dataTheme(page)).toBe('light')
 
       await pickMode(page, 'Dark')
-      await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
+      await page.waitForFunction(() => document.documentElement.dataset.jadeTheme === 'dark')
 
       await page.reload()
       expect(await dataTheme(page)).toBe('dark')
@@ -123,7 +123,7 @@ describe('theme in a browser', async () => {
       expect(await dataTheme(page)).toBe('light')
 
       await pickMode(page, 'Dark')
-      await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
+      await page.waitForFunction(() => document.documentElement.dataset.jadeTheme === 'dark')
       expect((await context.cookies()).find(cookie => cookie.name === COOKIE.mode)?.value).toBe('system')
 
       await page.reload()
@@ -151,7 +151,7 @@ describe('theme in a browser', async () => {
 
       await page.waitForLoadState('networkidle')
       await page.clock.runFor(20_000)
-      await page.waitForFunction(() => !document.documentElement.dataset.theme?.startsWith('natal'))
+      await page.waitForFunction(() => !document.documentElement.dataset.jadeTheme?.startsWith('natal'))
     })
   })
 
@@ -188,7 +188,7 @@ describe('theme in a browser', async () => {
       return page
     }
     const row = (page: Page) => page.getByRole('group', { name: 'Seasonal themes' }).getByRole('menuitemradio')
-    const caption = (page: Page) => page.locator('.venix-theme-switcher__season-caption')
+    const caption = (page: Page) => page.locator('.jade-theme-switcher__season-caption')
 
     it('deve ter um botão por tema sazonal, na cor dele, os do projeto também', async () => {
       const page = await openOn('2025-07-10T12:00:00')
@@ -201,8 +201,8 @@ describe('theme in a browser', async () => {
     it('deve nomear, sob os botões, o tema da estação com as datas dele', async () => {
       const page = await openOn('2025-12-10T12:00:00')
 
-      expect(await caption(page).locator('.venix-theme-switcher__season-name').textContent()).toBe('Christmas')
-      expect(await caption(page).locator('.venix-theme-switcher__item-season').textContent()).toMatch(/12.*12/)
+      expect(await caption(page).locator('.jade-theme-switcher__season-name').textContent()).toBe('Christmas')
+      expect(await caption(page).locator('.jade-theme-switcher__item-season').textContent()).toMatch(/12.*12/)
     })
 
     it('fora de estação não nomeia nada, e um clique escolhe o tema sem sair da tela', async () => {
@@ -211,10 +211,10 @@ describe('theme in a browser', async () => {
 
       const christmas = row(page).and(page.getByRole('menuitemradio', { name: /Christmas/ }))
       await christmas.click()
-      await page.waitForFunction(() => document.documentElement.dataset.theme?.startsWith('natal'))
+      await page.waitForFunction(() => document.documentElement.dataset.jadeTheme?.startsWith('natal'))
 
       expect(await christmas.getAttribute('aria-checked')).toBe('true')
-      expect(await caption(page).locator('.venix-theme-switcher__season-name').textContent()).toBe('Christmas')
+      expect(await caption(page).locator('.jade-theme-switcher__season-name').textContent()).toBe('Christmas')
       expect(await page.getByRole('menu').isVisible()).toBe(true)
     })
   })
@@ -243,7 +243,7 @@ describe('theme in a browser', async () => {
 
       await page.keyboard.press('Escape')
       await expect.poll(() => trigger.getAttribute('aria-expanded')).toBe('false')
-      await expect.poll(() => page.evaluate(() => document.activeElement?.classList.contains('venix-theme-switcher__trigger'))).toBe(true)
+      await expect.poll(() => page.evaluate(() => document.activeElement?.classList.contains('jade-theme-switcher__trigger'))).toBe(true)
     })
   })
 
@@ -274,24 +274,24 @@ describe('theme in a browser', async () => {
         const style = getComputedStyle(document.querySelector(selector!)!, pseudo)
         return { background: style.backgroundColor, color: style.color, shadow: style.boxShadow }
       }, [selector, pseudo] as const)
-      const { background } = await paint('.venix-theme-switcher__menu')
+      const { background } = await paint('.jade-theme-switcher__menu')
 
-      expect((await paint('.venix-theme-switcher__item--on .venix-theme-switcher__switch')).background).not.toBe(background)
-      const off = '.venix-theme-switcher__item--toggle:not(.venix-theme-switcher__item--on) .venix-theme-switcher__switch'
+      expect((await paint('.jade-theme-switcher__item--on .jade-theme-switcher__switch')).background).not.toBe(background)
+      const off = '.jade-theme-switcher__item--toggle:not(.jade-theme-switcher__item--on) .jade-theme-switcher__switch'
       expect((await paint(off)).shadow).not.toBe('none')
       expect((await paint(off, '::after')).background).not.toBe(background)
-      expect((await paint('.venix-theme-switcher__item--toggle .iconify')).background).not.toBe(background)
+      expect((await paint('.jade-theme-switcher__item--toggle .iconify')).background).not.toBe(background)
 
       await page.getByRole('menuitem', { name: 'Back' }).click()
-      const selected = await paint('.venix-theme-switcher__item--active')
+      const selected = await paint('.jade-theme-switcher__item--active')
       expect(selected.background).not.toBe(background)
       expect(selected.color).toBe(background)
 
       // O nome do tema sazonal em uso, na cor do texto e não na do tema nem na da página
       await page.addStyleTag({ content: 'body { color: rgb(1, 2, 3); }' })
       await page.getByRole('menuitemradio', { name: /Christmas/ }).click()
-      await page.locator('.venix-theme-switcher__season-name').waitFor()
-      expect((await paint('.venix-theme-switcher__season-name')).color).toBe((await paint('.venix-theme-switcher__heading')).color)
+      await page.locator('.jade-theme-switcher__season-name').waitFor()
+      expect((await paint('.jade-theme-switcher__season-name')).color).toBe((await paint('.jade-theme-switcher__heading')).color)
     })
   })
 
@@ -300,10 +300,10 @@ describe('theme in a browser', async () => {
       const page = await (await newContext({ reducedMotion })).newPage()
       await page.goto('/')
       await pickMode(page, 'Light')
-      await page.waitForFunction(() => document.documentElement.dataset.theme === 'light')
-      await page.locator('.venix-theme-switcher__trigger svg [repeatCount="indefinite"]').first().waitFor({ state: 'attached' })
+      await page.waitForFunction(() => document.documentElement.dataset.jadeTheme === 'light')
+      await page.locator('.jade-theme-switcher__trigger svg [repeatCount="indefinite"]').first().waitFor({ state: 'attached' })
 
-      const icons = () => page.evaluate(() => [...document.querySelectorAll<SVGSVGElement>('.venix-theme-switcher svg')].map(icon => icon.animationsPaused()))
+      const icons = () => page.evaluate(() => [...document.querySelectorAll<SVGSVGElement>('.jade-theme-switcher svg')].map(icon => icon.animationsPaused()))
       expect((await icons()).length).toBeGreaterThan(5)
       await expect.poll(async () => (await icons()).every(paused => paused === still)).toBe(true)
     })
@@ -316,13 +316,13 @@ describe('theme in a browser', async () => {
       await page.waitForLoadState('networkidle')
       await page.getByRole('button', { name: label }).click()
 
-      expect(await page.locator('.venix-theme-switcher__season').evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-label')!.split(',')[0]))).toContain(christmas)
+      expect(await page.locator('.jade-theme-switcher__season').evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-label')!.split(',')[0]))).toContain(christmas)
     })
 
     it.each([['/it', 'Colore del sito'], ['/it-services', 'Website color']])('deve ler o idioma de %s só quando é um prefixo', async (path, label) => {
       const page = await (await newContext()).newPage()
       await page.goto(path)
-      expect(await page.locator('.venix-theme-switcher__trigger').getAttribute('aria-label')).toBe(label)
+      expect(await page.locator('.jade-theme-switcher__trigger').getAttribute('aria-label')).toBe(label)
     })
   })
 
@@ -347,7 +347,7 @@ describe('theme in a browser', async () => {
       expect(await bar(page)).toEqual(['#FAFAFA'])
 
       await pickMode(page, 'Dark')
-      await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
+      await page.waitForFunction(() => document.documentElement.dataset.jadeTheme === 'dark')
       expect(await bar(page)).toEqual(['#0C0C0C'])
     })
   })
@@ -389,11 +389,11 @@ describe('theme in a browser', async () => {
 
       // Mudar só o modo não é escolher um tema
       await pickMode(page, 'Light')
-      await page.waitForFunction(() => document.documentElement.dataset.theme === 'highContrast-light')
+      await page.waitForFunction(() => document.documentElement.dataset.jadeTheme === 'highContrast-light')
       expect(await preference(context)).toBeUndefined()
 
       await page.emulateMedia({ contrast: 'no-preference' })
-      await page.waitForFunction(() => document.documentElement.dataset.theme === 'light')
+      await page.waitForFunction(() => document.documentElement.dataset.jadeTheme === 'light')
       expect(await preference(context)).toBeUndefined()
     })
 
@@ -407,7 +407,7 @@ describe('theme in a browser', async () => {
       await openMenu(page)
       await page.getByRole('menuitem', { name: 'Accessibility themes' }).click()
       await page.getByRole('menuitemradio', { name: 'Tritanopia' }).click()
-      await page.waitForFunction(() => document.documentElement.dataset.theme === 'tritanopia-dark')
+      await page.waitForFunction(() => document.documentElement.dataset.jadeTheme === 'tritanopia-dark')
       await expect.poll(() => preference(context)).toBe('tritanopia')
 
       await page.reload()
@@ -442,9 +442,9 @@ describe('theme in a browser', async () => {
       expect(await dataTheme(second)).toBe('light')
 
       await pickMode(first, 'Dark')
-      await first.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
+      await first.waitForFunction(() => document.documentElement.dataset.jadeTheme === 'dark')
 
-      await second.waitForFunction(() => document.documentElement.dataset.theme === 'dark', undefined, { timeout: 5000 })
+      await second.waitForFunction(() => document.documentElement.dataset.jadeTheme === 'dark', undefined, { timeout: 5000 })
     })
   })
 })

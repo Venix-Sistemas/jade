@@ -7,7 +7,7 @@ import type { ColorModel } from './theme-resolver'
 export type { ColorModel, ThemeSelection } from './theme-resolver'
 
 // The theme-resolution rule lives in `createThemeResolver` — a single
-// implementation shared by `useVenixTheme`, the SSR and Vuetify plugins and
+// implementation shared by `useJade`, the SSR and Vuetify plugins and
 // (serialized) the pre-hydration script. See `theme-resolver.ts`.
 export const {
   isColorTheme,

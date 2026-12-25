@@ -116,7 +116,7 @@ describe('renderThemeTypes', () => {
   })
 
   it('deve declarar o registro global que o módulo lê e ser um módulo', () => {
-    expect(output).toContain('interface VenixThemeRegistry')
+    expect(output).toContain('interface JadeThemeRegistry')
     expect(output).toContain('declare global')
     expect(output).toMatch(/export \{\}\s*$/)
   })

@@ -456,8 +456,6 @@ describe('generateThemeVars com tokens', () => {
       + `  --jade-primary: #FF0000;\n`
       + `  --jade-secondary: #FF8800;\n`
       + `  --jade-background: #FAFAFA;\n`
-      + `  /* Names up to 1.5, removed in 2.0 */\n`
-      + ['scheme', 'inverse', 'primary', 'secondary', 'background'].map(name => `  --color-${name}: var(--jade-${name});\n`).join('')
       + `}\n`
     expect(generateThemeVars('light', flat)).toBe(expected)
     expect(generateThemeVars('light', { ...flat, tokens: false })).toBe(expected)

@@ -12,8 +12,6 @@ import type { IconOptions } from '../shared/types'
 import { loadTheme } from '../shared/utils/load'
 import { resolveFeatureOption } from '../shared/utils/options'
 import { customizeTheme } from './customize-theme'
-import { withLegacyConfigKey } from './legacy-config'
-import type { ConfigKeys } from './legacy-config'
 import { iconModuleOptions } from './register-icon'
 
 const PACKAGE_NAME = '@venix-sistemas/jade'
@@ -64,10 +62,10 @@ export function inlineModuleOptions(nuxt: Nuxt, self: unknown, entryFile: string
  * with the collections of both bundled.
  */
 export function iconDependencies(nuxt: Nuxt, inline: ModuleOptions | undefined, defaults: ModuleOptions): ModuleDependencies {
-  const config = nuxt.options as unknown as ConfigKeys
-  if ((config.venixJade as unknown) === false) return {}
+  const config = (nuxt.options as unknown as { venixJade?: ModuleOptions | false }).venixJade
+  if (config === false) return {}
 
-  const { options } = withLegacyConfigKey(defu(inline ?? {}, config.venixJade ?? {}, defaults) as ModuleOptions, config)
+  const options = defu(inline ?? {}, config ?? {}, defaults) as ModuleOptions
   const iconOptions = resolveIconOptions(options.icon)
   if (!iconOptions.enabled) return {}
 

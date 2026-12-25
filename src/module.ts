@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url'
 import { defineNuxtModule, createResolver, addImports, useLogger } from '@nuxt/kit'
 import type { NuxtModule } from '@nuxt/schema'
 import { loadTheme } from './shared/utils/load'
-import type { TypographyConfig, ScrollbarConfig, CursorConfig, ColorOptions, TranslationConfig, VuetifyOptions, IconOptions, ExperimentalConfig, VenixRuntimeConfig } from './shared/types'
+import type { TypographyConfig, ScrollbarConfig, CursorConfig, ColorOptions, TranslationConfig, VuetifyOptions, IconOptions, ExperimentalConfig, JadeRuntimeConfig } from './shared/types'
 import { DEFAULT_LOCALE, DEFAULT_LOCALE_COOKIE_NAME, DEFAULT_THEME } from './shared/constants'
 import { resolveThemeColorName } from './shared/utils/theme-color'
 import { resolveTransitionMaxNodes, resolveTransitionMode } from './shared/utils/theme-transition'
@@ -19,8 +19,6 @@ import { customizeTheme } from './setup/customize-theme'
 import { registerPublicAssets } from './setup/register-assets'
 import { registerThemeComponents } from './setup/register-components'
 import { registerLabPrefetch } from './setup/lab-prefetch'
-import { withLegacyConfigKey } from './setup/legacy-config'
-import type { ConfigKeys } from './setup/legacy-config'
 import { registerThemePlugins } from './setup/register-plugins'
 import { registerThemeCSS } from './setup/register-css'
 import { registerThemeTypes } from './setup/register-types'
@@ -51,19 +49,9 @@ export interface ModuleOptions {
   /**
    * Integrates Vuetify0 (`@vuetify/v0`, installed by the project): fills its
    * `--v0-*` variables with the theme colors, registers the themes in it and
-   * keeps its `useTheme()` on the same one. Needs `legacyNames: false`, since
-   * Vuetify0 uses `data-theme`. Off by default.
+   * keeps its `useTheme()` on the same one. Off by default.
    */
   vuetify0?: boolean
-  /**
-   * Also writes and registers the names used up to 1.5, next to the new
-   * `jade` ones: `data-theme` and the bare theme class on `<html>`,
-   * `--color-*`, `--cursor-*`, `--font-family-base`, `data-venix-*`, the files
-   * at the site root, `useVenixTheme`, `<VenixThemeSwitcher>`, `<VenixIcon>`.
-   * Turn it off to avoid clashing with other packages. Default: `true`;
-   * removed, with those names, in 2.0.
-   */
-  legacyNames?: boolean
   /**
    * Integrates `@nuxt/icon` and registers `<JadeIcon>` / `useJadeIcon`,
    * able to render an emoji, an Iconify icon (e.g. `line-md:home`, animated)
@@ -85,22 +73,6 @@ export interface ModuleOptions {
   audit?: boolean | Partial<Omit<AuditOptions, 'enabled'>>
 }
 
-// `venixTheme`, the config key up to 1.5, is still accepted by `nuxt.config`
-// until 2.0. Under both names of the schema: a project is typed through one or the other.
-declare module '@nuxt/schema' {
-  interface NuxtConfig {
-    /** @deprecated Renamed to `venixJade`; removed in 2.0. */
-    venixTheme?: ModuleOptions
-  }
-}
-
-declare module 'nuxt/schema' {
-  interface NuxtConfig {
-    /** @deprecated Renamed to `venixJade`; removed in 2.0. */
-    venixTheme?: ModuleOptions
-  }
-}
-
 const DEFAULT_OPTIONS: ModuleOptions = {
   translation: true,
   color: true,
@@ -109,10 +81,14 @@ const DEFAULT_OPTIONS: ModuleOptions = {
   typography: true,
   vuetify: false,
   vuetify0: false,
-  legacyNames: true,
   icon: true,
   experimental: false,
   audit: true,
+}
+
+/** The options up to 1.x that are gone, and what to do instead. */
+const REMOVED_OPTIONS = {
+  legacyNames: 'The names up to 1.5 (`useVenixTheme`, `--color-*`, `data-theme`…) no longer exist: see the migration guide.',
 }
 
 const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
@@ -132,26 +108,23 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     return iconDependencies(nuxt, inline, DEFAULT_OPTIONS)
   },
 
-  async setup(moduleOptions, nuxt) {
+  async setup(options, nuxt) {
     const resolver = createResolver(import.meta.url)
 
-    // `venixTheme`, the config key up to 1.5
-    const { options, warning } = withLegacyConfigKey(moduleOptions, nuxt.options as unknown as ConfigKeys)
-    if (warning) useLogger('jade').warn(warning)
-    const legacyNames = options.legacyNames !== false
+    if ((nuxt.options as unknown as { venixTheme?: unknown }).venixTheme) {
+      useLogger('jade').warn('`venixTheme` was removed in 2.0, so everything in it is ignored. Rename it to `venixJade` in `nuxt.config`.')
+    }
 
     // 1. Register public assets
-    registerPublicAssets(nuxt, resolver, legacyNames)
+    registerPublicAssets(nuxt, resolver)
 
     // 2. Load and customize the theme
     const baseTheme = loadTheme()
     const theme = customizeTheme(baseTheme, options)
 
     // 3. Register the composable and the ready-made theme switcher component
-    for (const name of legacyNames ? ['useJade', 'useVenixTheme'] : ['useJade']) {
-      addImports({ name, from: resolver.resolve('./runtime/composables/useVenixTheme') })
-    }
-    registerThemeComponents(resolver, legacyNames)
+    addImports({ name: 'useJade', from: resolver.resolve('./runtime/composables/useJade') })
+    registerThemeComponents(resolver)
     // Also without `color.lab`: the editor's chunk is built with the switcher either way
     registerLabPrefetch(nuxt)
 
@@ -161,9 +134,9 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     // 4. Resolve color and translation options
     const colorOptions = resolveFeatureOption<ColorOptions>(options.color, defaultColorOptions(theme))
     const issues = [
-      ...findUnknownKeys('venixJade', options, Object.keys(DEFAULT_OPTIONS)),
+      ...findUnknownKeys('venixJade', options, Object.keys(DEFAULT_OPTIONS), REMOVED_OPTIONS),
       ...findColorOptionIssues(options.color, colorOptions, theme),
-      ...findUnknownKeys('cursor', options.cursor, ['enabled', 'themed', 'defaultCursors', 'themeCursors']),
+      ...findUnknownKeys('cursor', options.cursor, ['enabled', 'themed', 'defaultCursors', 'themeCursors'], { cursors: 'Use `defaultCursors`.' }),
     ]
     for (const message of issues) useLogger('jade').warn(message)
     colorOptions.contrast = resolveContrast(colorOptions.contrast)
@@ -205,11 +178,11 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 
     // 8. Register <JadeIcon> / useJadeIcon (`@nuxt/icon` is a module dependency)
     const iconOptions = resolveIconOptions(options.icon)
-    registerThemeIcon(resolver, iconOptions, legacyNames)
+    registerThemeIcon(resolver, iconOptions)
 
     // After the icons: Vuetify0 follows the theme state above
     const vuetify0 = options.vuetify0 === true && colorOptions.enabled
-    if (vuetify0) await registerThemeVuetify0(nuxt, resolver, legacyNames)
+    if (vuetify0) await registerThemeVuetify0(nuxt, resolver)
 
     // The visitor's own colors (`color.lab`)
     const lab = colorOptions.enabled && colorOptions.lab ? registerThemeLab(nuxt, resolver, assetTheme) : undefined
@@ -219,7 +192,7 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     const tokens = colorOptions.enabled && needsRuntimeTokens(nuxt, colorOptions.runtimeTokens)
       ? withFixedTokens(collectTokens(theme.colors.themes, colorOptions.contrast || 'AA'), collectFixedTokens(theme.colors.themes, theme.colors.fixed, colorOptions.contrast || 'AA'))
       : {}
-    const runtimeConfig: VenixRuntimeConfig = {
+    const runtimeConfig: JadeRuntimeConfig = {
       defaultTheme: theme.colors?.defaultColor || DEFAULT_THEME,
       colorThemes: colorOptions.themes,
       applyColors: shouldApplyColors,
@@ -233,7 +206,6 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       accessibility: colorOptions.accessibility,
       transition: resolveTransitionMode(colorOptions.transition),
       transitionMaxNodes: resolveTransitionMaxNodes(colorOptions.transitionMaxNodes),
-      legacyNames,
       ...(themeColorMeta && { themeColorMeta }),
       ...(lab && { lab }),
       ...(themeStyles && { themeStyles }),
@@ -256,7 +228,7 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       },
     }
     // Not assigned by property: Nuxt infers that property's type from the app's own config
-    Object.assign(nuxt.options.runtimeConfig.public, { venixTheme: runtimeConfig })
+    Object.assign(nuxt.options.runtimeConfig.public, { venixJade: runtimeConfig })
 
     // Every color is generated by now
     colorCache.save()

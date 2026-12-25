@@ -42,7 +42,6 @@ describe('iconDependencies', () => {
   it.each([
     ['ao lado do módulo', {}, { icon: false }],
     ['em venixJade', { venixJade: { icon: false } }, undefined],
-    ['em venixTheme', { venixTheme: { icon: false } }, undefined],
     ['com o módulo desligado', { venixJade: false }, undefined],
   ])('não declara nada com os ícones desligados %s', (_, config, inline) => {
     expect(iconDependencies(fakeNuxt(config), inline, defaults)).toEqual({})

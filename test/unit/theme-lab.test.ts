@@ -13,7 +13,7 @@ import type { ThemeColors } from '../../src/shared/types'
 const LIGHT: ThemeColors = { dark: false, tokens: true, brandAreas: true, primary: '#0B6E8A', secondary: '#0A6462', background: '#F4FAFC' }
 const DARK: ThemeColors = { dark: true, primary: '#4FC3D9', background: '#08141A' }
 const THEMES = { 'sea-light': LIGHT, 'sea-dark': DARK }
-const OPTIONS = { contrast: 'AA', highContrast: false, legacyNames: false, vuetify0: false } as const
+const OPTIONS = { contrast: 'AA', highContrast: false, vuetify0: false } as const
 const CHOICES: LabChoices = {
   'sea-light': { bold: false, tint: 'vivid', borders: 'soft', colors: { primary: '#8A0B2E', background: '#FFFFFF', warning: '#8A6D00' } },
   'sea-dark': { bold: true, tint: false, borders: 'default', menu: 'soft' },

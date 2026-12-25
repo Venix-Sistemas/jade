@@ -2,23 +2,23 @@
   <aside
     v-if="base"
     ref="panelRef"
-    class="venix-theme-lab"
+    class="jade-theme-lab"
     role="dialog"
     :aria-labelledby="`${panelId}-title`"
     :aria-busy="pending > 0"
     tabindex="-1"
   >
-    <header class="venix-theme-lab__header">
-      <div class="venix-theme-lab__titles">
+    <header class="jade-theme-lab__header">
+      <div class="jade-theme-lab__titles">
         <strong
           :id="`${panelId}-title`"
-          class="venix-theme-lab__title"
+          class="jade-theme-lab__title"
         >{{ text.title }}</strong>
-        <span class="venix-theme-lab__subtitle">{{ editing }}</span>
+        <span class="jade-theme-lab__subtitle">{{ editing }}</span>
       </div>
       <button
         type="button"
-        class="venix-theme-lab__close"
+        class="jade-theme-lab__close"
         data-lab-control
         :aria-label="text.close"
         :title="text.close"
@@ -28,11 +28,11 @@
       </button>
     </header>
 
-    <div class="venix-theme-lab__body">
-      <label class="venix-theme-lab__group">
-        <span class="venix-theme-lab__legend">{{ text.theme }}</span>
+    <div class="jade-theme-lab__body">
+      <label class="jade-theme-lab__group">
+        <span class="jade-theme-lab__legend">{{ text.theme }}</span>
         <select
-          class="venix-theme-lab__select"
+          class="jade-theme-lab__select"
           :value="theme.preference.value"
           @change="theme.set(($event.target as HTMLSelectElement).value)"
         >
@@ -49,26 +49,26 @@
       <fieldset
         v-for="group in groups"
         :key="`${group.key}-${refusals}`"
-        class="venix-theme-lab__group"
+        class="jade-theme-lab__group"
       >
-        <legend class="venix-theme-lab__legend">
+        <legend class="jade-theme-lab__legend">
           {{ group.title }}
         </legend>
-        <div class="venix-theme-lab__segments">
+        <div class="jade-theme-lab__segments">
           <label
             v-for="option in group.options"
             :key="String(option.value)"
-            class="venix-theme-lab__segment"
+            class="jade-theme-lab__segment"
             data-lab-control
           >
             <input
               type="radio"
-              class="venix-theme-lab__radio"
+              class="jade-theme-lab__radio"
               :name="`${panelId}-${group.key}`"
               :checked="group.selected === option.value"
               @change="group.select(option.value)"
             >
-            <span class="venix-theme-lab__segment-text">{{ option.label }}</span>
+            <span class="jade-theme-lab__segment-text">{{ option.label }}</span>
           </label>
         </div>
       </fieldset>
@@ -76,29 +76,29 @@
       <fieldset
         v-for="section in colorSections"
         :key="section.title"
-        class="venix-theme-lab__group"
+        class="jade-theme-lab__group"
       >
-        <legend class="venix-theme-lab__legend">
+        <legend class="jade-theme-lab__legend">
           {{ section.title }}
         </legend>
-        <div class="venix-theme-lab__colors">
+        <div class="jade-theme-lab__colors">
           <label
             v-for="name in section.colors"
             :key="name"
-            class="venix-theme-lab__color"
+            class="jade-theme-lab__color"
             data-lab-control
           >
             <input
               type="color"
-              class="venix-theme-lab__swatch"
+              class="jade-theme-lab__swatch"
               :value="(picking[name] ?? shown[name]!).toLowerCase()"
               @input="pickColor(name, ($event.target as HTMLInputElement).value, false)"
               @change="pickColor(name, ($event.target as HTMLInputElement).value, true)"
               @blur="picking[name] = undefined"
             >
-            <span class="venix-theme-lab__color-text">
-              <span class="venix-theme-lab__color-name">{{ text[name] }}</span>
-              <code class="venix-theme-lab__color-value">{{ shown[name] }}</code>
+            <span class="jade-theme-lab__color-text">
+              <span class="jade-theme-lab__color-name">{{ text[name] }}</span>
+              <code class="jade-theme-lab__color-value">{{ shown[name] }}</code>
             </span>
           </label>
         </div>
@@ -106,7 +106,7 @@
 
       <textarea
         v-if="snippet"
-        class="venix-theme-lab__snippet"
+        class="jade-theme-lab__snippet"
         readonly
         rows="12"
         :value="snippet"
@@ -114,9 +114,9 @@
       />
     </div>
 
-    <footer class="venix-theme-lab__footer">
+    <footer class="jade-theme-lab__footer">
       <p
-        class="venix-theme-lab__status"
+        class="jade-theme-lab__status"
         role="status"
       >
         {{ status }}
@@ -124,12 +124,12 @@
 
       <div
         v-if="needsConsent"
-        class="venix-theme-lab__consent"
+        class="jade-theme-lab__consent"
       >
         <span>{{ text.notSaved }}</span>
         <button
           type="button"
-          class="venix-theme-lab__button venix-theme-lab__button--main"
+          class="jade-theme-lab__button jade-theme-lab__button--main"
           data-lab-control
           @click="saveChoices"
         >
@@ -137,12 +137,12 @@
         </button>
       </div>
 
-      <div class="venix-theme-lab__actions">
+      <div class="jade-theme-lab__actions">
         <!-- `aria-disabled`, not `disabled`: a focused button that gets
              disabled drops the focus -->
         <button
           type="button"
-          class="venix-theme-lab__button"
+          class="jade-theme-lab__button"
           data-lab-control
           :aria-disabled="!lab.choices.value[id]"
           @click="restore(id)"
@@ -151,7 +151,7 @@
         </button>
         <button
           type="button"
-          class="venix-theme-lab__button"
+          class="jade-theme-lab__button"
           data-lab-control
           :aria-disabled="!lab.customized.value"
           @click="restore()"
@@ -161,7 +161,7 @@
         <button
           v-if="exportConfig"
           type="button"
-          class="venix-theme-lab__button venix-theme-lab__button--wide"
+          class="jade-theme-lab__button jade-theme-lab__button--wide"
           data-lab-control
           @click="copyConfig"
         >
@@ -177,7 +177,7 @@
 // pencil of <JadeThemeSwitcher> and loaded only then. Its colors are the
 // switcher's own neutral ones.
 import { computed, onMounted, onUnmounted, reactive, ref, useId, watch } from 'vue'
-import { useJade } from '../composables/useVenixTheme'
+import { useJade } from '../composables/useJade'
 import { useThemeLab } from '../composables/useThemeLab'
 import { LAB_COLORS, applyChoice, asHex, choiceOf } from '../../shared/lab/choice'
 import { LAB_TEXT } from '../../shared/lab/text'
@@ -401,7 +401,7 @@ onMounted(() => panelRef.value?.focus({ preventScroll: true }))
 /* The switcher's rule applies here too: only its neutral `--venix-switcher-*`
    colors. The color fields show the color being edited, painted by the
    browser, and nothing else is colored. */
-.venix-theme-lab {
+.jade-theme-lab {
   position: fixed;
   top: 0;
   right: 0;
@@ -420,12 +420,12 @@ onMounted(() => panelRef.value?.focus({ preventScroll: true }))
   text-align: left;
 }
 
-.venix-theme-lab:focus {
+.jade-theme-lab:focus {
   outline: none;
 }
 
 /* Header and footer stay; what is between them scrolls */
-.venix-theme-lab__body {
+.jade-theme-lab__body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -435,12 +435,12 @@ onMounted(() => panelRef.value?.focus({ preventScroll: true }))
   scrollbar-color: var(--venix-switcher-border) transparent;
 }
 
-.venix-theme-lab__footer {
+.jade-theme-lab__footer {
   padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
   border-top: 1px solid var(--venix-switcher-separator);
 }
 
-.venix-theme-lab__header {
+.jade-theme-lab__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -449,25 +449,25 @@ onMounted(() => panelRef.value?.focus({ preventScroll: true }))
   border-bottom: 1px solid var(--venix-switcher-separator);
 }
 
-.venix-theme-lab__titles {
+.jade-theme-lab__titles {
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
 }
 
-.venix-theme-lab__title {
+.jade-theme-lab__title {
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
-.venix-theme-lab__subtitle {
+.jade-theme-lab__subtitle {
   color: var(--venix-switcher-text-soft);
   font-size: 0.75rem;
 }
 
-.venix-theme-lab__close {
+.jade-theme-lab__close {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -484,7 +484,7 @@ onMounted(() => panelRef.value?.focus({ preventScroll: true }))
   cursor: pointer;
 }
 
-.venix-theme-lab__group {
+.jade-theme-lab__group {
   display: block;
   min-width: 0;
   margin: 1rem 0 0;
@@ -492,7 +492,7 @@ onMounted(() => panelRef.value?.focus({ preventScroll: true }))
   border: 0;
 }
 
-.venix-theme-lab__legend {
+.jade-theme-lab__legend {
   display: block;
   margin-bottom: 0.375rem;
   padding: 0;
@@ -504,7 +504,7 @@ onMounted(() => panelRef.value?.focus({ preventScroll: true }))
 }
 
 /* One row of equal options, the selected one raised */
-.venix-theme-lab__segments {
+.jade-theme-lab__segments {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
@@ -514,14 +514,14 @@ onMounted(() => panelRef.value?.focus({ preventScroll: true }))
   border-radius: 0.625rem;
 }
 
-.venix-theme-lab__segment {
+.jade-theme-lab__segment {
   position: relative;
   display: flex;
   cursor: pointer;
 }
 
 /* Hidden but focusable: the text next to it is what shows */
-.venix-theme-lab__radio {
+.jade-theme-lab__radio {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -529,7 +529,7 @@ onMounted(() => panelRef.value?.focus({ preventScroll: true }))
   opacity: 0;
 }
 
-.venix-theme-lab__select {
+.jade-theme-lab__select {
   width: 100%;
   padding: 0.5rem 0.625rem;
   border: 1px solid var(--venix-switcher-border);
@@ -540,7 +540,7 @@ onMounted(() => panelRef.value?.focus({ preventScroll: true }))
   cursor: pointer;
 }
 
-.venix-theme-lab__segment-text {
+.jade-theme-lab__segment-text {
   flex: 1;
   padding: 0.5rem 0.25rem;
   border: 1px solid transparent;
@@ -550,26 +550,26 @@ onMounted(() => panelRef.value?.focus({ preventScroll: true }))
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.venix-theme-lab__radio:checked + .venix-theme-lab__segment-text {
+.jade-theme-lab__radio:checked + .jade-theme-lab__segment-text {
   border: 1px solid var(--venix-switcher-border);
   background: var(--venix-switcher-active);
   color: var(--venix-switcher-text);
   font-weight: 600;
 }
 
-.venix-theme-lab__select:focus-visible,
-.venix-theme-lab__radio:focus-visible + .venix-theme-lab__segment-text {
+.jade-theme-lab__select:focus-visible,
+.jade-theme-lab__radio:focus-visible + .jade-theme-lab__segment-text {
   outline: 2px solid var(--venix-switcher-text);
   outline-offset: -2px;
 }
 
-.venix-theme-lab__colors {
+.jade-theme-lab__colors {
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
 }
 
-.venix-theme-lab__color {
+.jade-theme-lab__color {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -578,7 +578,7 @@ onMounted(() => panelRef.value?.focus({ preventScroll: true }))
   cursor: pointer;
 }
 
-.venix-theme-lab__swatch {
+.jade-theme-lab__swatch {
   flex-shrink: 0;
   width: 3.25rem;
   height: 2.25rem;
@@ -589,26 +589,26 @@ onMounted(() => panelRef.value?.focus({ preventScroll: true }))
   cursor: pointer;
 }
 
-.venix-theme-lab__swatch::-webkit-color-swatch-wrapper {
+.jade-theme-lab__swatch::-webkit-color-swatch-wrapper {
   padding: 0;
 }
 
-.venix-theme-lab__swatch::-webkit-color-swatch {
+.jade-theme-lab__swatch::-webkit-color-swatch {
   border: none;
   border-radius: 0.3125rem;
 }
 
-.venix-theme-lab__swatch::-moz-color-swatch {
+.jade-theme-lab__swatch::-moz-color-swatch {
   border: none;
   border-radius: 0.3125rem;
 }
 
-.venix-theme-lab__swatch:focus-visible {
+.jade-theme-lab__swatch:focus-visible {
   outline: 2px solid var(--venix-switcher-text);
   outline-offset: 2px;
 }
 
-.venix-theme-lab__color-text {
+.jade-theme-lab__color-text {
   display: flex;
   flex: 1;
   align-items: baseline;
@@ -617,23 +617,23 @@ onMounted(() => panelRef.value?.focus({ preventScroll: true }))
   min-width: 0;
 }
 
-.venix-theme-lab__color-value {
+.jade-theme-lab__color-value {
   color: var(--venix-switcher-text-soft);
   font-family: ui-monospace, Consolas, monospace;
   font-size: 0.75rem;
 }
 
-.venix-theme-lab__status {
+.jade-theme-lab__status {
   margin: 0 0 0.5rem;
   font-size: 0.8125rem;
   text-align: center;
 }
 
-.venix-theme-lab__status:empty {
+.jade-theme-lab__status:empty {
   margin: 0;
 }
 
-.venix-theme-lab__consent {
+.jade-theme-lab__consent {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -642,13 +642,13 @@ onMounted(() => panelRef.value?.focus({ preventScroll: true }))
   font-size: 0.8125rem;
 }
 
-.venix-theme-lab__actions {
+.jade-theme-lab__actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.375rem;
 }
 
-.venix-theme-lab__button {
+.jade-theme-lab__button {
   padding: 0.5rem;
   border: 1px solid var(--venix-switcher-border);
   border-radius: 0.5rem;
@@ -659,52 +659,52 @@ onMounted(() => panelRef.value?.focus({ preventScroll: true }))
   cursor: pointer;
 }
 
-.venix-theme-lab__button--wide {
+.jade-theme-lab__button--wide {
   grid-column: 1 / -1;
 }
 
-.venix-theme-lab__button--main {
+.jade-theme-lab__button--main {
   flex-shrink: 0;
   background: var(--venix-switcher-text);
   color: var(--venix-switcher-bg);
   font-weight: 600;
 }
 
-.venix-theme-lab__button:focus-visible,
-.venix-theme-lab__close:focus-visible {
+.jade-theme-lab__button:focus-visible,
+.jade-theme-lab__close:focus-visible {
   outline: 2px solid var(--venix-switcher-text);
   outline-offset: 2px;
 }
 
-.venix-theme-lab__button[aria-disabled="true"] {
+.jade-theme-lab__button[aria-disabled="true"] {
   border-style: dashed;
   color: var(--venix-switcher-text-soft);
   cursor: default;
 }
 
 @media (hover: hover) {
-  .venix-theme-lab__segment:hover .venix-theme-lab__segment-text,
-  .venix-theme-lab__color:hover,
-  .venix-theme-lab__close:hover,
-  .venix-theme-lab__button:not(.venix-theme-lab__button--main):not([aria-disabled="true"]):hover {
+  .jade-theme-lab__segment:hover .jade-theme-lab__segment-text,
+  .jade-theme-lab__color:hover,
+  .jade-theme-lab__close:hover,
+  .jade-theme-lab__button:not(.jade-theme-lab__button--main):not([aria-disabled="true"]):hover {
     background: var(--venix-switcher-hover);
     color: var(--venix-switcher-text);
   }
 
-  .venix-theme-lab__segment:hover .venix-theme-lab__radio:checked + .venix-theme-lab__segment-text {
+  .jade-theme-lab__segment:hover .jade-theme-lab__radio:checked + .jade-theme-lab__segment-text {
     background: var(--venix-switcher-active);
   }
 }
 
 /* Touch screens: bigger targets for a finger */
 @media (pointer: coarse) {
-  .venix-theme-lab__segment-text,
-  .venix-theme-lab__button {
+  .jade-theme-lab__segment-text,
+  .jade-theme-lab__button {
     padding-block: 0.625rem;
   }
 }
 
-.venix-theme-lab__snippet {
+.jade-theme-lab__snippet {
   display: block;
   width: 100%;
   margin-top: 1rem;

@@ -55,7 +55,7 @@ export const useThemeCookies = (options: UseThemeCookiesOptions = {}) => {
         console.warn(
           '[jade] Theme change not saved: no cookie consent recorded, so it will be lost on reload. '
           + 'Call `persistence.grant()`, record consent from your cookie banner, '
-          + 'or set `venixTheme.color.requireConsent: false` if this app has no consent banner.',
+          + 'or set `venixJade.color.requireConsent: false` if this app has no consent banner.',
         )
       }
       return

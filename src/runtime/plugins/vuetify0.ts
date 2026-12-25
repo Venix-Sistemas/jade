@@ -8,7 +8,7 @@ import { watch } from 'vue'
 import { defineNuxtPlugin, useCookie, useRuntimeConfig } from '#app'
 import { createThemePlugin, useTheme } from '@vuetify/v0'
 import { V0UnheadThemeAdapter } from '@vuetify/v0/theme/adapters/unhead'
-import { useJade } from '../composables/useVenixTheme'
+import { useJade } from '../composables/useJade'
 import { THEME_APPLIED_EVENT, THEME_COOKIE_OPTIONS, THEME_MODE_COOKIE, THEME_PREFERENCE_COOKIE, THEME_RESOLVED_COOKIE } from '../../shared/constants'
 import { vuetify0Colors } from '../../shared/css/vuetify0'
 import { buildResolvedTheme } from '../../shared/utils/theme-config'
@@ -17,7 +17,7 @@ import { findVariantOwner, isColorTheme, resolveServerTheme } from '../../shared
 export default defineNuxtPlugin({
   name: 'jade-vuetify0',
   setup(nuxtApp) {
-    const theme = buildResolvedTheme(useRuntimeConfig().public.venixTheme)
+    const theme = buildResolvedTheme(useRuntimeConfig().public.venixJade)
 
     const themes = Object.fromEntries(
       Object.entries(theme.colors.themes)
@@ -27,7 +27,7 @@ export default defineNuxtPlugin({
 
     // The theme the page shows: the pre-hydration script's on the client, the
     // same guess as the SSR plugin on the server
-    const initial = (import.meta.client && window.__VENIX_INITIAL_THEME__)
+    const initial = (import.meta.client && window.__JADE_INITIAL_THEME__)
       || resolveServerTheme(
         useCookie<string>(THEME_PREFERENCE_COOKIE, THEME_COOKIE_OPTIONS).value,
         useCookie<string>(THEME_MODE_COOKIE, THEME_COOKIE_OPTIONS).value,

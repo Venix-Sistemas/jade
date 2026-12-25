@@ -3,12 +3,12 @@ import type { ThemeStyles } from './color-options'
 import type { ThemeEntry } from './colors'
 
 /**
- * What the module puts in `runtimeConfig.public.venixTheme`. Its own
+ * What the module puts in `runtimeConfig.public.venixJade`. Its own
  * interface (and not only the augmentation below) so `module.ts` can check
  * what it assigns against this shape, not against the type Nuxt infers from
  * the app's config, which names every theme of that app.
  */
-export interface VenixRuntimeConfig {
+export interface JadeRuntimeConfig {
   defaultTheme: string
   colorThemes: Record<string, Partial<ThemeEntry>>
   applyColors: boolean
@@ -19,8 +19,6 @@ export interface VenixRuntimeConfig {
   requireConsent: boolean
   seasonal: boolean
   accessibility: boolean
-  /** `legacyNames`: whether the names up to 1.5 are written too. */
-  legacyNames: boolean
   /** The color of each variant that drives `<meta name="theme-color">` (`color.themeColorMeta`); absent when it is off. */
   themeColorMeta?: string
   /**
@@ -65,13 +63,13 @@ export interface VenixRuntimeConfig {
 
 declare module '@nuxt/schema' {
   interface PublicRuntimeConfig {
-    venixTheme?: VenixRuntimeConfig
+    venixJade?: JadeRuntimeConfig
   }
 }
 
 declare global {
   interface Window {
-    __VENIX_INITIAL_THEME__?: string
+    __JADE_INITIAL_THEME__?: string
   }
 }
 

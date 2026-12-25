@@ -10,7 +10,6 @@ import { normalizeFixedColors } from '../shared/utils/fixed-colors'
 
 export function customizeTheme(baseTheme: ThemeConfig, options: ModuleOptions): ThemeConfig {
   const customized = structuredClone(baseTheme)
-  customized.legacyNames = options.legacyNames !== false
   customized.vuetify0 = options.vuetify0 === true
 
   // ===== TYPOGRAPHY / SCROLLBAR / CURSOR =====

@@ -8,7 +8,7 @@ export default defineNuxtConfig({
   modules: [
     MyModule,
   ],
-  venixTheme: {
+  venixJade: {
     color: {
       themeColorMeta: true,
       highContrast: true,

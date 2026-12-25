@@ -15,7 +15,7 @@ function clientFiles(dir: string): string[] {
   })
 }
 
-const SCRIPT_MARKER = 'window.__VENIX_INITIAL_THEME__='
+const SCRIPT_MARKER = 'window.__JADE_INITIAL_THEME__='
 
 describe('jade module', () => {
   // Teste E2E
@@ -29,19 +29,17 @@ describe('jade module', () => {
       expect(html).toContain('<div>basic</div>')
     })
 
-    it('aplica o tema no SSR, com os nomes novos e os antigos', async () => {
+    it('aplica o tema no SSR, só com os nomes novos', async () => {
       const html = await $fetch<string>('/')
       const tag = html.match(/<html[^>]*>/)![0]
       const id = tag.match(/data-jade-theme="([^"]+)"/)![1]!
-      expect(tag).toContain(`data-theme="${id}"`)
-      expect(tag).toMatch(new RegExp(`class="jade-theme-${id} ${id}"`))
+      expect(tag).not.toContain('data-theme=')
+      expect(tag).toContain(`class="jade-theme-${id}"`)
     })
 
-    it('serve as fontes sob /_jade/ e, com `legacyNames`, também na raiz', async () => {
-      for (const base of ['/_jade', '']) {
-        const font = await $fetch<Blob>(`${base}/fonts/Iceberg/Iceberg-Regular.woff2`, { responseType: 'blob' })
-        expect(font.size).toBeGreaterThan(1000)
-      }
+    it('serve as fontes sob /_jade/', async () => {
+      const font = await $fetch<Blob>('/_jade/fonts/Iceberg/Iceberg-Regular.woff2', { responseType: 'blob' })
+      expect(font.size).toBeGreaterThan(1000)
     })
 
     it('injeta o script anti-FOUC inline no <head>, antes do bundle do Vue', async () => {

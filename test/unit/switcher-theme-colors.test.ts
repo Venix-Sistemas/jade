@@ -7,7 +7,7 @@ import { SWITCHER_BACKGROUNDS, SWITCHER_THEME_MIN, switcherThemeColor } from '..
 // Exceção à regra do seletor neutro: no menu, o nome e o ícone de cada tema
 // usam a cor `primary` dele, ajustada para continuar em AA. Nada mais muda.
 
-const source = readFileSync(new URL('../../src/runtime/components/VenixThemeSwitcher.vue', import.meta.url), 'utf-8')
+const source = readFileSync(new URL('../../src/runtime/components/JadeThemeSwitcher.vue', import.meta.url), 'utf-8')
 const style = source.slice(source.lastIndexOf('<style>') + '<style>'.length, source.lastIndexOf('</style>')).replace(/\/\*[\s\S]*?\*\//g, '')
 const rules = [...style.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector!.trim(), body: body! }))
 
@@ -40,18 +40,18 @@ describe.each(MODES)('switcherThemeColor no modo %s', (_mode, dark) => {
   })
 
   it('usa os mesmos fundos do CSS do seletor', () => {
-    const selector = dark ? '.venix-theme-switcher--dark' : '.venix-theme-switcher'
+    const selector = dark ? '.jade-theme-switcher--dark' : '.jade-theme-switcher'
     const block = rules.find(rule => rule.selector === selector)!.body
     for (const [i, name] of ['bg', 'hover', 'active'].entries()) expect(block).toContain(`--venix-switcher-${name}: ${backgrounds[i]};`)
   })
 })
 
-describe('VenixThemeSwitcher: cor de cada tema', () => {
+describe('JadeThemeSwitcher: cor de cada tema', () => {
   it('só o nome, o ícone e o fundo fraco do botão sazonal leem a cor do tema', () => {
     const readers = rules.filter(rule => rule.body.includes('var(--venix-switcher-theme)'))
     expect(readers.map(rule => rule.selector.split(',').map(part => part.trim()))).toEqual([
-      ['.venix-theme-switcher__item-name', '.venix-theme-switcher__item--theme .venix-theme-switcher__item-icon', '.venix-theme-switcher__season-icon'],
-      ['.venix-theme-switcher__season'],
+      ['.jade-theme-switcher__item-name', '.jade-theme-switcher__item--theme .jade-theme-switcher__item-icon', '.jade-theme-switcher__season-icon'],
+      ['.jade-theme-switcher__season'],
     ])
     expect(readers[0]!.body.trim()).toBe('color: var(--venix-switcher-theme);')
     expect(readers[1]!.body).toContain('--venix-switcher-theme-tint: color-mix(in srgb, var(--venix-switcher-theme) var(--venix-switcher-tint-strength), var(--venix-switcher-bg));')

@@ -55,13 +55,13 @@ export function registerThemeVuetify(nuxt: Nuxt, resolver: Resolver, theme: Them
 
   addPlugin(resolver.resolve('./runtime/plugins/vuetify-theme'))
 
-  const styles = addTemplate({ filename: 'venix-vuetify-emphasis.css', getContents: generateVuetifyEmphasisCss, write: true })
+  const styles = addTemplate({ filename: 'jade-vuetify-emphasis.css', getContents: generateVuetifyEmphasisCss, write: true })
   nuxt.options.css.push(styles.dst)
 
   // The areas of `data-jade-surface`, with the Vuetify theme of their own surface
   const surfaces = generateVuetifySurfacesCss(theme.colors, themes)
   if (surfaces) {
-    const template = addTemplate({ filename: 'venix-vuetify-surfaces.css', getContents: () => surfaces, write: true })
+    const template = addTemplate({ filename: 'jade-vuetify-surfaces.css', getContents: () => surfaces, write: true })
     nuxt.options.css.push(template.dst)
   }
 }

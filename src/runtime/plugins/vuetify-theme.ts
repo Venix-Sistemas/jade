@@ -50,7 +50,7 @@ interface HeadHooks {
 
 /** Id of the `<style>` Vuetify's theme pushes through unhead (`lib/composables/theme.js`). */
 const VUETIFY_THEME_STYLESHEET_ID = 'vuetify-theme-stylesheet'
-const EARLY_THEME_STYLESHEET_ID = 'venix-vuetify-theme-early'
+const EARLY_THEME_STYLESHEET_ID = 'jade-vuetify-theme-early'
 
 /**
  * Applies the theme on the Vuetify instance, preferring `theme.change()`
@@ -100,11 +100,11 @@ function writeEarlyThemeStylesheet(nuxtApp: NuxtApp, vuetify: VuetifyInstance): 
 }
 
 export default defineNuxtPlugin({
-  name: 'venix-theme-vuetify-sync',
+  name: 'jade-theme-vuetify-sync',
   enforce: 'pre',
   setup(nuxtApp) {
     const config = useRuntimeConfig()
-    const themeConfig = config.public.venixTheme
+    const themeConfig = config.public.venixJade
 
     const resolvedCookie = useCookie<string>(THEME_RESOLVED_COOKIE, THEME_COOKIE_OPTIONS)
     const preferenceCookie = useCookie<string>(THEME_PREFERENCE_COOKIE, THEME_COOKIE_OPTIONS)
@@ -124,7 +124,7 @@ export default defineNuxtPlugin({
       // So Vuetify's first render matches `data-jade-theme`: on the client, the
       // theme the pre-hydration script already applied; on the server, the
       // same guess as the SSR plugin (`theme-init.server.ts`).
-      const resolved = (import.meta.client && window.__VENIX_INITIAL_THEME__)
+      const resolved = (import.meta.client && window.__JADE_INITIAL_THEME__)
         || resolveServerTheme(preferenceCookie.value, modeCookie.value, resolvedCookie.value, theme.colors)
 
       // Vuetify throws (taking the whole render down) on a theme name it
@@ -142,7 +142,7 @@ export default defineNuxtPlugin({
     //
     // We listen for THEME_APPLIED_EVENT instead of watching `theme.preference`
     // with our own `watch()`: a separate `watch()` runs asynchronously,
-    // decoupled from the View Transition that `useVenixTheme.ts` uses to
+    // decoupled from the View Transition that `useJade.ts` uses to
     // animate the switch, so the Vuetify update (which recomputes CSS vars
     // for the whole component tree) ended up competing with the
     // transition's snapshot capture for the same frame — causing a real,

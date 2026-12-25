@@ -2,17 +2,17 @@
 
 /**
  * The names of the project's own themes, filled in by the module's generated
- * `types/venix-theme.d.ts` (see `setup/register-types.ts`): `themes` are the
+ * `types/jade-theme.d.ts` (see `setup/register-types.ts`): `themes` are the
  * theme names a visitor can pick (`'venix'`, `'natal'`…) and `variants` the
  * variant ids (`'dark'`, `'light'`, `'natal-dark'`…). Empty until that file
  * exists, which is when the names below fall back to plain strings.
  */
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-  interface VenixThemeRegistry {}
+  interface JadeThemeRegistry {}
 }
 
-type Registered<K extends string> = VenixThemeRegistry extends Record<K, infer Names extends string> ? Names : never
+type Registered<K extends string> = JadeThemeRegistry extends Record<K, infer Names extends string> ? Names : never
 
 /**
  * A string that still offers its known values to autocomplete: a name built

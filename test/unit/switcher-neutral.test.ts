@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import { contrastRatio } from '../../src/shared/utils/contrast'
 
-// REGRA DO PROJETO: o `<VenixThemeSwitcher>` não tem cor. É por ele que o
+// REGRA DO PROJETO: o `<JadeThemeSwitcher>` não tem cor. É por ele que o
 // visitante sai de um tema ilegível, então só segue o modo claro/escuro, em
 // preto, branco e cinzas, com texto em AA. Se um destes testes falhar, o
 // estilo novo está errado, não o teste.
 
-const source = readFileSync(new URL('../../src/runtime/components/VenixThemeSwitcher.vue', import.meta.url), 'utf-8')
+const source = readFileSync(new URL('../../src/runtime/components/JadeThemeSwitcher.vue', import.meta.url), 'utf-8')
 const style = source.slice(source.indexOf('<style'), source.lastIndexOf('</style>')).replace(/\/\*[\s\S]*?\*\//g, '')
 
 const declarations = [...style.matchAll(/(?<=[{;]\s*)([\w-]+)\s*:\s*([^\s;{}][^;{}]*);/g)]
@@ -17,10 +17,10 @@ const palette = (selector: string): Record<string, string> => {
   const block = style.match(new RegExp(`(?:^|\\n)${selector.replaceAll('.', '\\.')} \\{([^}]*)\\}`))?.[1] ?? ''
   return Object.fromEntries([...block.matchAll(/--venix-switcher-([\w-]+):\s*(#[\da-f]{6});/gi)].map(([, name, hex]) => [name!, hex!]))
 }
-const light = palette('.venix-theme-switcher')
-const MODES = [['claro', light], ['escuro', { ...light, ...palette('.venix-theme-switcher--dark') }]] as const
+const light = palette('.jade-theme-switcher')
+const MODES = [['claro', light], ['escuro', { ...light, ...palette('.jade-theme-switcher--dark') }]] as const
 
-describe('VenixThemeSwitcher: sem cores do tema', () => {
+describe('JadeThemeSwitcher: sem cores do tema', () => {
   it('não deve ler nenhuma variável de cor da página (tema, tokens, Vuetify)', () => {
     const variables = [...style.matchAll(/var\(\s*(--[\w-]+)/g)].map(match => match[1]!)
     expect(variables.filter(name => !name.startsWith('--venix-switcher-'))).toEqual([])
@@ -56,11 +56,11 @@ describe('VenixThemeSwitcher: sem cores do tema', () => {
 
   it('deve seguir só o modo claro/escuro, não o color-scheme de onde está', () => {
     expect(style).not.toContain('light-dark(')
-    expect(source).toContain('\'venix-theme-switcher--dark\': darkMode')
+    expect(source).toContain('\'jade-theme-switcher--dark\': darkMode')
   })
 })
 
-describe.each(MODES)('VenixThemeSwitcher: contraste no modo %s', (_mode, colors) => {
+describe.each(MODES)('JadeThemeSwitcher: contraste no modo %s', (_mode, colors) => {
   it('deve ter o texto em AA (4.5:1) sobre todo fundo', () => {
     for (const text of ['text', 'text-soft']) {
       for (const background of ['bg', 'hover', 'active']) {
@@ -75,7 +75,7 @@ describe.each(MODES)('VenixThemeSwitcher: contraste no modo %s', (_mode, colors)
     expect(outline).toBeGreaterThan(1.2)
     expect(outline).toBeLessThan(2)
     expect(style).toContain('--venix-switcher-button-border: var(--venix-switcher-button-outline);')
-    expect(style).toMatch(/@media \(prefers-contrast: more\) \{\s*\.venix-theme-switcher__trigger \{\s*--venix-switcher-button-border: var\(--venix-switcher-border\);/)
+    expect(style).toMatch(/@media \(prefers-contrast: more\) \{\s*\.jade-theme-switcher__trigger \{\s*--venix-switcher-button-border: var\(--venix-switcher-border\);/)
   })
 
   it('deve ter bordas e chaves em 3:1', () => {

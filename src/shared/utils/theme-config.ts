@@ -6,7 +6,7 @@ import { mergeColorThemes, normalizeColorThemes } from './merge-themes'
 import { findVariantOwner, isSelectableGroup } from './theme-resolve'
 import type { ColorModel } from './theme-resolve'
 
-export interface VenixRuntimeThemeConfig {
+export interface JadeRuntimeThemeConfig {
   defaultTheme?: string
   colorThemes?: Record<string, Partial<ThemeEntry>>
   /** `false` drops every seasonal theme (built-in and custom). Default: `true`. */
@@ -46,22 +46,22 @@ export function findInvalidDefaultColor(colors: ColorModel): string | null {
   return `\`color.defaultColor\` is \`'${defaultColor}'\`, which matches no available theme, so new visitors get \`'system'\` instead. Use a theme name (${available.map(name => `\`'${name}'\``).join(', ')}), one of its variant ids or \`'system'\`.`
 }
 
-const resolvedThemeCache = new WeakMap<VenixRuntimeThemeConfig, ResolvedTheme>()
+const resolvedThemeCache = new WeakMap<JadeRuntimeThemeConfig, ResolvedTheme>()
 
 /**
  * Rebuilds the color themes at runtime, layering `theme.json`
  * (bundled with the module, with the "base" themes) with the customizations
- * from `runtimeConfig.public.venixTheme` (resolved at build time from the
+ * from `runtimeConfig.public.venixJade` (resolved at build time from the
  * module options in `nuxt.config`, see `module.ts`). Single implementation —
- * used by the composable (`useVenixTheme`), the SSR/Vuetify plugins and, at
+ * used by the composable (`useJade`), the SSR/Vuetify plugins and, at
  * build time, `customizeTheme`.
  *
- * Memoized per config object: every `useVenixTheme()` call and plugin asks
- * for it with the same `runtimeConfig.public.venixTheme`, and rebuilding it
+ * Memoized per config object: every `useJade()` call and plugin asks
+ * for it with the same `runtimeConfig.public.venixJade`, and rebuilding it
  * (merge + normalization of every theme) each time was wasted work. The
  * result is shared, so callers must treat it as read-only.
  */
-export function buildResolvedTheme(runtimeThemeConfig?: VenixRuntimeThemeConfig): ResolvedTheme {
+export function buildResolvedTheme(runtimeThemeConfig?: JadeRuntimeThemeConfig): ResolvedTheme {
   if (!runtimeThemeConfig) return resolveTheme()
 
   let resolved = resolvedThemeCache.get(runtimeThemeConfig)
@@ -72,7 +72,7 @@ export function buildResolvedTheme(runtimeThemeConfig?: VenixRuntimeThemeConfig)
   return resolved
 }
 
-function resolveTheme(runtimeThemeConfig?: VenixRuntimeThemeConfig): ResolvedTheme {
+function resolveTheme(runtimeThemeConfig?: JadeRuntimeThemeConfig): ResolvedTheme {
   const rawColors = (themeData.colors as RawColors | undefined) ?? {}
 
   // `colorThemes` holds the raw overrides from `nuxt.config` (only the keys

@@ -100,7 +100,7 @@ async function colorsOf(mode: typeof MODES[number], { emphasis = true, uno = 'af
   const sheets = [vuetifyCss, vuetify === 3 ? asVuetify3(themeCss[mode]!) : themeCss[mode], ...unoSheets]
   const page = await browser.newPage()
   try {
-    await page.setContent(`<!doctype html><html data-theme="${mode}" data-jade-theme="${mode}" class="${mode}"><head>${sheets.map(css => `<style>${css}</style>`).join('')}<style>*{transition:none!important}</style></head><body>${markup[mode]}</body></html>`)
+    await page.setContent(`<!doctype html><html data-jade-theme="${mode}" class="${mode}"><head>${sheets.map(css => `<style>${css}</style>`).join('')}<style>*{transition:none!important}</style></head><body>${markup[mode]}</body></html>`)
     return await page.evaluate(() => {
       const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
       return Object.fromEntries([...document.querySelectorAll('[data-id]')].map((element) => {

@@ -105,9 +105,9 @@ export const useThemeLocale = (
   // `useJade()` — e.g. the page and `<JadeThemeSwitcher>`, or after a
   // client-side navigation) share the same reactive instance instead of each
   // getting its own disconnected copy — same reason and pattern as
-  // `theme.preference` in `useVenixTheme.ts`. Without this, `setLocale()`
+  // `theme.preference` in `useJade.ts`. Without this, `setLocale()`
   // called on one instance wouldn't reflect on others already mounted.
-  const currentLocale = useState<string>('venix-theme-locale', () => detectLocale())
+  const currentLocale = useState<string>('jade-theme-locale', () => detectLocale())
 
   // `currentLocale` can hydrate from a stale payload: on a page that was
   // prerendered/cached (e.g. a static host serving the same HTML to every

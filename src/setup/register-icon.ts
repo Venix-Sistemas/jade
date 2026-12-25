@@ -100,15 +100,9 @@ export function iconModuleOptions(nuxt: Nuxt, options: IconOptions, colors: Colo
 }
 
 /** `<JadeIcon>` and `useJadeIcon`. `@nuxt/icon` itself is a module dependency (`icon-dependency.ts`). */
-export function registerThemeIcon(resolver: Resolver, options: IconOptions, legacyNames = true) {
+export function registerThemeIcon(resolver: Resolver, options: IconOptions) {
   if (!options.enabled) return
 
-  // The `Venix` names are the ones up to 1.5, removed in 2.0
-  for (const name of legacyNames ? ['useJadeIcon', 'useVenixIcon'] : ['useJadeIcon']) {
-    addImports({ name, from: resolver.resolve('./runtime/composables/useVenixIcon') })
-  }
-
-  for (const name of legacyNames ? ['JadeIcon', 'VenixIcon'] : ['JadeIcon']) {
-    addComponent({ name, filePath: resolver.resolve('./runtime/components/VenixIcon') })
-  }
+  addImports({ name: 'useJadeIcon', from: resolver.resolve('./runtime/composables/useJadeIcon') })
+  addComponent({ name: 'JadeIcon', filePath: resolver.resolve('./runtime/components/JadeIcon') })
 }

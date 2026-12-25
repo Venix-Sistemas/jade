@@ -16,7 +16,6 @@ import type { LabChoice, LabChoices, LabColor } from './choice'
 export interface LabBuildOptions {
   contrast: ContrastLevel
   highContrast: boolean
-  legacyNames: boolean
   vuetify0: boolean
   /** Also Vuetify's `--v-theme-*` (the `vuetify` option). */
   vuetify?: boolean
@@ -122,7 +121,6 @@ export function choicesCss(themes: Record<string, ThemeColors>, choices: LabChoi
     .map(([id, choice]) => {
       const colors = applyChoice(themes[id]!, choice)
       const css = generateThemeVars(id, colors, options.contrast, options.highContrast, {
-        legacyNames: options.legacyNames,
         vuetify0: options.vuetify0,
         lab: 'preview',
         fixed: options.fixed,

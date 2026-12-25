@@ -1,7 +1,7 @@
-// runtime/composables/useVenixTheme.ts
+// runtime/composables/useJade.ts
 import { computed, effectScope, watch } from 'vue'
 import { onNuxtReady, useNuxtApp, useRuntimeConfig, useState } from '#app'
-import { DEFAULT_LOCALE, COOKIE_PREFERENCES_UPDATED_EVENT, COOKIE_CONSENT_STORAGE_KEY, THEME_APPLIED_EVENT, SYSTEM_THEME, SCROLLBAR_ATTRIBUTE, CURSOR_ATTRIBUTE, FONT_ATTRIBUTE, LEGACY_SCROLLBAR_ATTRIBUTE, LEGACY_CURSOR_ATTRIBUTE, LEGACY_FONT_ATTRIBUTE, THEME_ATTRIBUTE, LEGACY_THEME_ATTRIBUTE, themeClasses, THEME_PREFERENCE_COOKIE, THEME_MODE_COOKIE, SCROLLBAR_COOKIE, CURSOR_COOKIE, FONT_COOKIE } from '../../shared/constants'
+import { DEFAULT_LOCALE, COOKIE_PREFERENCES_UPDATED_EVENT, COOKIE_CONSENT_STORAGE_KEY, THEME_APPLIED_EVENT, SYSTEM_THEME, SCROLLBAR_ATTRIBUTE, CURSOR_ATTRIBUTE, FONT_ATTRIBUTE, THEME_ATTRIBUTE, themeClass, THEME_PREFERENCE_COOKIE, THEME_MODE_COOKIE, SCROLLBAR_COOKIE, CURSOR_COOKIE, FONT_COOKIE } from '../../shared/constants'
 import { useThemeCookies } from './useThemeCookies'
 import { useThemeLocale } from './useThemeLocale'
 import { useThemeSeasonal } from './useThemeSeasonal'
@@ -24,12 +24,11 @@ import type { FixedColors, FixedTokenName, ThemeMode, ThemeModePreference, Theme
  */
 function createThemeCore() {
   const config = useRuntimeConfig()
-  const themeConfig = config.public.venixTheme
+  const themeConfig = config.public.venixJade
 
   const theme = buildResolvedTheme(themeConfig)
 
   const shouldApplyColors = themeConfig?.applyColors !== false && theme.colors.defaults !== false
-  const legacyNames = themeConfig?.legacyNames !== false
 
   // Cookies — the locale cookie is the same one used by routing i18n
   // solutions (e.g. @nuxtjs/i18n defaults to 'i18n_redirected', same as
@@ -71,7 +70,7 @@ function createThemeCore() {
   const preference = useState<string>('venix-theme-preference', () => initialSelection.theme)
   // Whether the visitor picked the theme. Until then it is the default, or the
   // contrast theme their system asks for, and it isn't saved.
-  const themeChosen = useState<boolean>('venix-theme-chosen', () => !!cookies.preferenceCookie.value)
+  const themeChosen = useState<boolean>('jade-theme-chosen', () => !!cookies.preferenceCookie.value)
   const chosenPreference = (name: string = preference.value): string | null => themeChosen.value ? name : null
   const modePreference = useState<ThemeModePreference>('venix-theme-mode', () => initialSelection.mode)
 
@@ -94,16 +93,14 @@ function createThemeCore() {
   const applyToggles = () => {
     if (typeof document === 'undefined') return
     const html = document.documentElement
-    const flags: Array<[string, string, boolean]> = [
-      [SCROLLBAR_ATTRIBUTE, LEGACY_SCROLLBAR_ATTRIBUTE, scrollbarEnabled.value],
-      [CURSOR_ATTRIBUTE, LEGACY_CURSOR_ATTRIBUTE, cursorEnabled.value],
-      [FONT_ATTRIBUTE, LEGACY_FONT_ATTRIBUTE, fontEnabled.value],
+    const flags: Array<[string, boolean]> = [
+      [SCROLLBAR_ATTRIBUTE, scrollbarEnabled.value],
+      [CURSOR_ATTRIBUTE, cursorEnabled.value],
+      [FONT_ATTRIBUTE, fontEnabled.value],
     ]
-    for (const [attribute, legacy, enabled] of flags) {
-      for (const name of legacyNames ? [attribute, legacy] : [attribute]) {
-        if (enabled) html.removeAttribute(name)
-        else html.setAttribute(name, 'off')
-      }
+    for (const [attribute, enabled] of flags) {
+      if (enabled) html.removeAttribute(attribute)
+      else html.setAttribute(attribute, 'off')
     }
   }
 
@@ -117,7 +114,7 @@ function createThemeCore() {
   // Vue's reactivity (OS color scheme, the date rolling over to a new day),
   // so the computeds below don't stay stuck on a stale result. Shared, since
   // only the effects installed once per app bump it.
-  const environmentVersion = useState<number>('venix-theme-environment', () => 0)
+  const environmentVersion = useState<number>('jade-theme-environment', () => 0)
 
   const getPrefersDark = (): boolean => typeof window !== 'undefined'
     ? window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -167,11 +164,10 @@ function createThemeCore() {
       }
 
       const html = document.documentElement
-      html.classList.remove(...colors.themeValues.value.flatMap(id => themeClasses(id, legacyNames)))
-      html.classList.add(...themeClasses(resolved, legacyNames))
+      html.classList.remove(...colors.themeValues.value.map(themeClass))
+      html.classList.add(themeClass(resolved))
       html.setAttribute(THEME_ATTRIBUTE, resolved)
-      if (legacyNames) html.setAttribute(LEGACY_THEME_ATTRIBUTE, resolved)
-      window.__VENIX_INITIAL_THEME__ = resolved
+      window.__JADE_INITIAL_THEME__ = resolved
       applyThemeColorMeta(resolved)
 
       // Synchronous, on purpose — see the THEME_APPLIED_EVENT comment in
@@ -632,9 +628,9 @@ export const useJade = () => {
   // to call this first: a detached scope keeps them running after it
   // unmounts. Client only — on the server nothing changes after render.
   if (import.meta.client) {
-    const nuxtApp = useNuxtApp() as ReturnType<typeof useNuxtApp> & { _venixThemeEffects?: boolean }
-    if (!nuxtApp._venixThemeEffects) {
-      nuxtApp._venixThemeEffects = true
+    const nuxtApp = useNuxtApp() as ReturnType<typeof useNuxtApp> & { _jadeThemeEffects?: boolean }
+    if (!nuxtApp._jadeThemeEffects) {
+      nuxtApp._jadeThemeEffects = true
       effectScope(true).run(() => installThemeEffects(createThemeCore()))
     }
   }
@@ -722,6 +718,3 @@ export const useJade = () => {
     },
   }
 }
-
-/** @deprecated Renamed to `useJade`; removed in 2.0. */
-export const useVenixTheme = useJade

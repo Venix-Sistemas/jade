@@ -9,7 +9,7 @@ export function registerThemeCSS(nuxt: Nuxt, theme: ThemeConfig, include?: (id: 
 
   if (css) {
     const template = addTemplate({
-      filename: 'venix-theme.css',
+      filename: 'jade-theme.css',
       getContents: () => css,
       write: true,
     })

@@ -61,11 +61,9 @@ export function generateRootVars(theme: ThemeConfig): string {
   vars += '/* ============================================ */\n\n'
   vars += ':root {\n'
 
-  const legacyNames = theme.legacyNames !== false
   const fontFamily = buildFontFamily(theme)
   if (fontFamily) {
     vars += `  --jade-font-family: ${fontFamily};\n`
-    if (legacyNames) vars += '  --font-family-base: var(--jade-font-family);\n'
 
     // Vuetify's own component styles (buttons, list items, app bar, ...)
     // read `--v-font-body`/`--v-font-heading` directly — they don't inherit
@@ -81,7 +79,6 @@ export function generateRootVars(theme: ThemeConfig): string {
 
   if (theme.typography?.fontSize) {
     vars += `  --jade-font-size: ${theme.typography.fontSize};\n`
-    if (legacyNames) vars += '  --font-size-base: var(--jade-font-size);\n'
   }
 
   vars += '}\n'

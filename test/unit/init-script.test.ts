@@ -11,7 +11,7 @@ import { extractLocales } from '../../src/shared/utils/load'
 // deixasse fora das funções.
 
 const theme = buildResolvedTheme({ colorThemes: { semData: { dark: { primary: '#123456' } } } })
-const options = createInitThemeOptions(false, 'primary', true, {
+const options = createInitThemeOptions(false, 'primary', {
   forced: '', enabled: true, fallback: 'en-US', cookie: 'i18n_redirected', available: extractLocales(theme), base: '/',
 })
 const minified = await minifyInitScript()
@@ -42,7 +42,7 @@ function run(cookie: string, prefersDark: boolean, sources?: InitScriptSources) 
   new Function('window', 'document', 'localStorage', 'location', 'navigator', renderInitThemeScript(theme, options, sources))(
     window, document, undefined, { pathname: '/' }, { language: 'pt-BR' },
   )
-  return { attributes, classes, written, metas, initial: window.__VENIX_INITIAL_THEME__ }
+  return { attributes, classes, written, metas, initial: window.__JADE_INITIAL_THEME__ }
 }
 
 afterEach(() => {

@@ -26,6 +26,6 @@ export type { ColorOptions, FixedColorsOption, ThemeColorName, ThemeStyles } fro
 export type { VuetifyOptions } from './vuetify'
 export type { IconOptions } from './icon'
 export type { ExperimentalConfig } from './experimental'
-export type { VenixRuntimeConfig } from './runtime-config'
+export type { JadeRuntimeConfig } from './runtime-config'
 export type { FixedColorName, FixedColors, FixedTokenName, ThemeName, ThemeOrVariantName } from './theme-names'
 export type { LayerTokenName, TokenName } from '../token-names'

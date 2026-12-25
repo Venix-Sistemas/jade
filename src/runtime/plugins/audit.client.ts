@@ -1,6 +1,6 @@
 // runtime/plugins/audit.client.ts
 import { defineNuxtPlugin } from '#app'
-import { useJade } from '../composables/useVenixTheme'
+import { useJade } from '../composables/useJade'
 import { AUDIT_SELECT_EVENT } from '../../shared/constants'
 
 // Development only: lets `venix-jade audit` switch themes the way the app does,

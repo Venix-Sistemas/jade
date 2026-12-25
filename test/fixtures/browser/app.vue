@@ -1,6 +1,6 @@
 <template>
   <div>
-    <VenixThemeSwitcher />
+    <JadeThemeSwitcher />
     <p id="state">
       {{ theme.value.value }}|{{ mode.value.value }}
     </p>
@@ -8,5 +8,5 @@
 </template>
 
 <script setup>
-const { theme, mode } = useVenixTheme()
+const { theme, mode } = useJade()
 </script>

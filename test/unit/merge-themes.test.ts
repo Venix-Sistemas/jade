@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { mergeColorThemes, normalizeColorThemes, overridesBrandColors } from '../../src/shared/utils/merge-themes'
 import { buildResolvedTheme, findInvalidDefaultColor, getBaseThemeEntries } from '../../src/shared/utils/theme-config'
-import type { VenixRuntimeThemeConfig } from '../../src/shared/utils/theme-config'
+import type { JadeRuntimeThemeConfig } from '../../src/shared/utils/theme-config'
 import { customizeTheme } from '../../src/setup/customize-theme'
 import { loadTheme } from '../../src/shared/utils/load'
 import { useThemeColors } from '../../src/runtime/composables/useThemeColors'
@@ -18,7 +18,7 @@ vi.mock('vue', () => ({
 }))
 
 // Overriding only the main colors of the built-in theme, as a consumer
-// project would in `nuxt.config.ts` (`venixTheme.color.themes`).
+// project would in `nuxt.config.ts` (`venixJade.color.themes`).
 const overrides: Record<string, Partial<ThemeEntry>> = {
   venix: {
     dark: { primary: '#7CC544', secondary: '#4FB3A9' },
@@ -93,7 +93,7 @@ describe('overridesBrandColors', () => {
 })
 
 describe('findInvalidDefaultColor', () => {
-  const colorsFor = (defaultTheme: string, extra: Partial<VenixRuntimeThemeConfig> = {}) =>
+  const colorsFor = (defaultTheme: string, extra: Partial<JadeRuntimeThemeConfig> = {}) =>
     buildResolvedTheme({ defaultTheme, ...extra }).colors
 
   it('accepts a theme name, a variant id and system', () => {
@@ -181,7 +181,7 @@ describe('color.seasonal: false', () => {
   })
 })
 
-describe('useVenixTheme().themes / modes', () => {
+describe('useJade().themes / modes', () => {
   const translate = (translations?: Record<string, string>, fallback = '') => translations?.['pt-BR'] ?? fallback
 
   it('lists the themes, "Automático" first, without separate light/dark entries', () => {

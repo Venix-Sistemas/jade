@@ -1,7 +1,7 @@
 // runtime/composables/useStillIcons.ts
 import { onMounted } from 'vue'
 
-const ICONS = 'svg.venix-icon, .venix-icon svg'
+const ICONS = 'svg.jade-icon, .jade-icon svg'
 
 /** Seconds into an icon's animation by which it is fully drawn: where it stops. */
 const DRAWN = 3

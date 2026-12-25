@@ -32,10 +32,15 @@ export function didYouMean(name: string, known: readonly string[]): string {
   return closest ? ` Did you mean \`${closest}\`?` : ''
 }
 
-/** One message per key of an options object that the module doesn't have, and so ignores. */
-export function findUnknownKeys(path: string, option: unknown, known: readonly string[]): string[] {
+/**
+ * One message per key of an options object that the module doesn't have, and
+ * so ignores. `removed`: the ones it had up to 1.x, with what to do instead.
+ */
+export function findUnknownKeys(path: string, option: unknown, known: readonly string[], removed: Record<string, string> = {}): string[] {
   if (typeof option !== 'object' || option === null) return []
   return Object.keys(option)
     .filter(key => !known.includes(key))
-    .map(key => `\`${path}.${key}\` is not an option, so it is ignored.${didYouMean(key, known)}`)
+    .map(key => removed[key]
+      ? `\`${path}.${key}\` was removed in 2.0, so it is ignored. ${removed[key]}`
+      : `\`${path}.${key}\` is not an option, so it is ignored.${didYouMean(key, known)}`)
 }

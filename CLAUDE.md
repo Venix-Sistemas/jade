@@ -2,7 +2,7 @@
 
 ## O seletor de tema não tem cor
 
-`<VenixThemeSwitcher>` (`src/runtime/components/VenixThemeSwitcher.vue`) é por onde o visitante sai de um tema difícil de ler. Ele precisa ser o mais visível possível, quaisquer que sejam as cores do projeto.
+`<JadeThemeSwitcher>` (`src/runtime/components/JadeThemeSwitcher.vue`) é por onde o visitante sai de um tema difícil de ler. Ele precisa ser o mais visível possível, quaisquer que sejam as cores do projeto.
 
 - Só preto, branco e cinzas. Nunca cores do tema: nada de `--color-*`, `--jade-*` (tokens e escopo `bold`), `--v-theme-*` nem cor herdada da página, nem em temas com tokens.
 - A única coisa que ele segue é o modo claro/escuro em vigor.

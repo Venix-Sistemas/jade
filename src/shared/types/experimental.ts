@@ -8,7 +8,7 @@ export interface ExperimentalConfig {
    * ones included, so a project can try them without rewriting its themes:
    * `--jade-text-primary`, `--jade-fill-primary`, `--jade-bg-subtle`… next
    * to the usual `--color-*` variables, which stay unchanged, plus the
-   * UnoCSS token classes and `useVenixTheme().tokens`. A theme with
+   * UnoCSS token classes and `useJade().tokens`. A theme with
    * `tokens: false` still opts out.
    *
    * A build-time choice: there is no switch for the visitor. It is the same

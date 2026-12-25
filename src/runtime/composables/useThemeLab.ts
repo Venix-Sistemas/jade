@@ -3,14 +3,14 @@
 // auto-imported: only the editor and its plugin use it.
 import { computed } from 'vue'
 import { useCookie, useRuntimeConfig, useState } from '#app'
-import { useJade } from './useVenixTheme'
+import { useJade } from './useJade'
 import { applyChoice, choiceOf, decodeChoices, encodeChoices } from '../../shared/lab/choice'
 import type { LabChoice, LabChoices, LabColor } from '../../shared/lab/choice'
 import { LAB_ATTRIBUTE, LAB_COOKIE, LAB_STYLE_ID, THEME_COOKIE_OPTIONS } from '../../shared/constants'
 import { hasCookieConsent } from '../../shared/utils/consent'
 
 export const useThemeLab = () => {
-  const config = useRuntimeConfig().public.venixTheme
+  const config = useRuntimeConfig().public.venixJade
   const { theme } = useJade()
   const cookie = useCookie<string | null>(LAB_COOKIE, THEME_COOKIE_OPTIONS)
   const choices = useState<LabChoices>('jade-theme-lab', () => ({}))
@@ -48,7 +48,6 @@ export const useThemeLab = () => {
     highContrast: config?.lab?.highContrast === true,
     vuetify0: config?.lab?.vuetify0 === true,
     vuetify: config?.enabled?.vuetify === true,
-    legacyNames: config?.legacyNames !== false,
     fixed: config?.fixed,
   })
 

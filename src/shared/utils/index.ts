@@ -21,4 +21,4 @@ export {
 export type { ColorModel, ThemeSelection } from './theme-resolve'
 export { mergeColorThemes, normalizeColorThemes, overridesBrandColors, BRAND_THEME } from './merge-themes'
 export { buildResolvedTheme, findInvalidDefaultColor, getBaseThemeEntries } from './theme-config'
-export type { VenixRuntimeThemeConfig } from './theme-config'
+export type { JadeRuntimeThemeConfig } from './theme-config'

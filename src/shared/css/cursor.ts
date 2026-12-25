@@ -225,9 +225,7 @@ export function generateCustomCursorCSS(theme: ThemeConfig, include: (id: string
   // The rules below read `--jade-cursor-<type>`, so switching `data-jade-theme` swaps
   // the cursor with no script, the same way it swaps the colors.
   css += '\n/* 0. Cursor values: the default cursors, then each theme\'s own (drawn in its color, its images or the system\'s) */\n'
-  // The names up to 1.5, aliases of the new ones on the same element, so they follow every block below
-  const aliases = theme.legacyNames !== false ? types.map(type => `  --cursor-${type}: var(--jade-cursor-${type});`) : []
-  css += `:root {\n${[...types.map(type => `  --jade-cursor-${type}: ${root[type]};`), ...aliases].join('\n')}\n}\n`
+  css += `:root {\n${types.map(type => `  --jade-cursor-${type}: ${root[type]};`).join('\n')}\n}\n`
   css += variantBlocks(variants, include)
   // The visitor turned the custom cursor off (see `cursor.set()`): the
   // system's cursors, as with `'none'`, whatever the theme. Same specificity

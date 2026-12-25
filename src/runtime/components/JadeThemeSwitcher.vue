@@ -1,12 +1,12 @@
 <template>
   <div
     ref="rootRef"
-    class="venix-theme-switcher"
-    :class="{ 'venix-theme-switcher--dark': darkMode }"
+    class="jade-theme-switcher"
+    :class="{ 'jade-theme-switcher--dark': darkMode }"
     @focusout="handleFocusOut"
   >
     <span
-      class="venix-theme-switcher__sr-only"
+      class="jade-theme-switcher__sr-only"
       role="status"
       aria-live="polite"
     >{{ announcement }}</span>
@@ -14,8 +14,8 @@
     <button
       ref="triggerRef"
       type="button"
-      class="venix-theme-switcher__trigger"
-      :class="{ 'venix-theme-switcher__trigger--visible': visible }"
+      class="jade-theme-switcher__trigger"
+      :class="{ 'jade-theme-switcher__trigger--visible': visible }"
       :aria-label="resolvedLabel"
       :aria-expanded="open"
       aria-haspopup="menu"
@@ -26,7 +26,7 @@
         <span
           v-if="activeIcon.format === 'emote'"
           :key="activeIconKey"
-          class="venix-icon venix-icon--emoji"
+          class="jade-icon jade-icon--emoji"
           aria-hidden="true"
         >{{ activeIcon.value }}</span>
         <JadeIcon
@@ -39,16 +39,16 @@
       </template>
       <span
         v-if="showLabel"
-        class="venix-theme-switcher__trigger-label"
+        class="jade-theme-switcher__trigger-label"
       >{{ triggerLabel }}</span>
     </button>
 
-    <Transition name="venix-theme-switcher-menu">
+    <Transition name="jade-theme-switcher-menu">
       <div
         v-show="open"
         ref="menuRef"
-        class="venix-theme-switcher__menu"
-        :class="{ 'venix-theme-switcher__menu--above': placeAbove }"
+        class="jade-theme-switcher__menu"
+        :class="{ 'jade-theme-switcher__menu--above': placeAbove }"
         :style="menuStyle"
         role="menu"
         tabindex="-1"
@@ -58,20 +58,20 @@
         <div
           v-if="view === 'settings'"
           key="settings"
-          class="venix-theme-switcher__view venix-theme-switcher__view--settings"
+          class="jade-theme-switcher__view jade-theme-switcher__view--settings"
         >
-          <div class="venix-theme-switcher__header">
+          <div class="jade-theme-switcher__header">
             <button
               type="button"
               role="menuitem"
-              class="venix-theme-switcher__icon-button"
+              class="jade-theme-switcher__icon-button"
               :aria-label="backLabel"
               :title="backLabel"
               @click="showView('main')"
             >
               <span
                 v-if="icons.back?.format === 'emote'"
-                class="venix-icon venix-icon--emoji"
+                class="jade-icon jade-icon--emoji"
                 aria-hidden="true"
               >{{ icons.back.value }}</span>
               <JadeIcon
@@ -82,7 +82,7 @@
               />
             </button>
             <div
-              class="venix-theme-switcher__heading"
+              class="jade-theme-switcher__heading"
               aria-hidden="true"
             >
               {{ settingsHeading }}
@@ -90,12 +90,12 @@
           </div>
 
           <div
-            class="venix-theme-switcher__separator"
+            class="jade-theme-switcher__separator"
             role="separator"
           />
 
           <div
-            class="venix-theme-switcher__group"
+            class="jade-theme-switcher__group"
             role="group"
             :aria-label="settingsHeading"
           >
@@ -104,39 +104,39 @@
               :key="option.key"
               type="button"
               role="menuitemcheckbox"
-              class="venix-theme-switcher__item venix-theme-switcher__item--toggle"
-              :class="{ 'venix-theme-switcher__item--on': option.enabled }"
+              class="jade-theme-switcher__item jade-theme-switcher__item--toggle"
+              :class="{ 'jade-theme-switcher__item--on': option.enabled }"
               :aria-checked="option.enabled"
               @click="toggleOption(option)"
             >
               <span
                 v-if="option.icon?.format === 'emote'"
-                class="venix-icon venix-icon--emoji venix-theme-switcher__item-icon"
+                class="jade-icon jade-icon--emoji jade-theme-switcher__item-icon"
                 aria-hidden="true"
               >{{ option.icon.value }}</span>
               <JadeIcon
                 v-else-if="option.icon"
-                class="venix-theme-switcher__item-icon"
+                class="jade-theme-switcher__item-icon"
                 :icon="option.icon.value"
                 :mode="option.icon.format"
                 aria-hidden="true"
               />
-              <span class="venix-theme-switcher__item-text">
-                <span class="venix-theme-switcher__item-title">{{ option.title }}</span>
+              <span class="jade-theme-switcher__item-text">
+                <span class="jade-theme-switcher__item-title">{{ option.title }}</span>
                 <span
                   v-if="option.description"
-                  class="venix-theme-switcher__item-description"
+                  class="jade-theme-switcher__item-description"
                 >{{ option.description }}</span>
               </span>
               <span
-                class="venix-theme-switcher__switch"
+                class="jade-theme-switcher__switch"
                 aria-hidden="true"
               />
             </button>
           </div>
 
           <a
-            class="venix-theme-switcher__credit"
+            class="jade-theme-switcher__credit"
             role="menuitem"
             :href="SWITCHER_CREDIT.url"
             target="_blank"
@@ -147,22 +147,22 @@
         <div
           v-else
           :key="view"
-          class="venix-theme-switcher__view"
-          :class="view === 'main' ? undefined : `venix-theme-switcher__view--${view}`"
+          class="jade-theme-switcher__view"
+          :class="view === 'main' ? undefined : `jade-theme-switcher__view--${view}`"
         >
-          <div class="venix-theme-switcher__header">
+          <div class="jade-theme-switcher__header">
             <button
               v-if="view !== 'main'"
               type="button"
               role="menuitem"
-              class="venix-theme-switcher__icon-button"
+              class="jade-theme-switcher__icon-button"
               :aria-label="backLabel"
               :title="backLabel"
               @click="showView('main')"
             >
               <span
                 v-if="icons.back?.format === 'emote'"
-                class="venix-icon venix-icon--emoji"
+                class="jade-icon jade-icon--emoji"
                 aria-hidden="true"
               >{{ icons.back.value }}</span>
               <JadeIcon
@@ -176,7 +176,7 @@
               v-else-if="labAvailable"
               type="button"
               role="menuitem"
-              class="venix-theme-switcher__icon-button venix-theme-switcher__lab-button"
+              class="jade-theme-switcher__icon-button jade-theme-switcher__lab-button"
               :aria-label="labLabel"
               :title="labLabel"
               aria-haspopup="dialog"
@@ -184,7 +184,7 @@
             >
               <span
                 v-if="icons.customize?.format === 'emote'"
-                class="venix-icon venix-icon--emoji"
+                class="jade-icon jade-icon--emoji"
                 aria-hidden="true"
               >{{ icons.customize.value }}</span>
               <JadeIcon
@@ -195,7 +195,7 @@
               />
             </button>
             <div
-              class="venix-theme-switcher__heading"
+              class="jade-theme-switcher__heading"
               aria-hidden="true"
             >
               {{ viewHeading }}
@@ -204,14 +204,14 @@
               v-if="view === 'main' && settingsOptions.length > 0"
               type="button"
               role="menuitem"
-              class="venix-theme-switcher__icon-button"
+              class="jade-theme-switcher__icon-button"
               :aria-label="settingsHeading"
               :title="settingsHeading"
               @click="showView('settings')"
             >
               <span
                 v-if="icons.settings?.format === 'emote'"
-                class="venix-icon venix-icon--emoji"
+                class="jade-icon jade-icon--emoji"
                 aria-hidden="true"
               >{{ icons.settings.value }}</span>
               <JadeIcon
@@ -225,41 +225,41 @@
 
           <div
             v-if="view === 'main'"
-            class="venix-theme-switcher__separator"
+            class="jade-theme-switcher__separator"
             role="separator"
           />
 
           <div
             v-if="view === 'main'"
-            class="venix-theme-switcher__group"
+            class="jade-theme-switcher__group"
             role="group"
             :aria-label="modeHeading"
           >
             <div
-              class="venix-theme-switcher__subheading"
+              class="jade-theme-switcher__subheading"
               aria-hidden="true"
             >
               {{ modeHeading }}
             </div>
-            <div class="venix-theme-switcher__modes">
+            <div class="jade-theme-switcher__modes">
               <button
                 v-for="item in modes"
                 :key="item.value"
                 type="button"
                 role="menuitemradio"
-                class="venix-theme-switcher__item venix-theme-switcher__item--mode"
-                :class="{ 'venix-theme-switcher__item--active': item.value === mode.preference.value }"
+                class="jade-theme-switcher__item jade-theme-switcher__item--mode"
+                :class="{ 'jade-theme-switcher__item--active': item.value === mode.preference.value }"
                 :aria-checked="item.value === mode.preference.value"
                 @click="selectMode(item.value)"
               >
                 <span
                   v-if="item.icon?.format === 'emote'"
-                  class="venix-icon venix-icon--emoji venix-theme-switcher__item-icon"
+                  class="jade-icon jade-icon--emoji jade-theme-switcher__item-icon"
                   aria-hidden="true"
                 >{{ item.icon.value }}</span>
                 <JadeIcon
                   v-else-if="item.icon"
-                  class="venix-theme-switcher__item-icon"
+                  class="jade-theme-switcher__item-icon"
                   :icon="item.icon.value"
                   :mode="item.icon.format"
                   aria-hidden="true"
@@ -274,18 +274,18 @@
             :key="section.key"
           >
             <div
-              class="venix-theme-switcher__separator"
+              class="jade-theme-switcher__separator"
               role="separator"
             />
 
             <div
-              class="venix-theme-switcher__group"
+              class="jade-theme-switcher__group"
               role="group"
               :aria-label="section.heading"
             >
               <div
                 v-if="view === 'main'"
-                class="venix-theme-switcher__subheading"
+                class="jade-theme-switcher__subheading"
                 aria-hidden="true"
               >
                 {{ section.heading }}
@@ -295,25 +295,25 @@
                 :key="item.value"
                 type="button"
                 role="menuitemradio"
-                class="venix-theme-switcher__item venix-theme-switcher__item--theme"
-                :class="{ 'venix-theme-switcher__item--active': item.value === theme.preference.value }"
+                class="jade-theme-switcher__item jade-theme-switcher__item--theme"
+                :class="{ 'jade-theme-switcher__item--active': item.value === theme.preference.value }"
                 :aria-checked="item.value === theme.preference.value"
                 :style="themeColors[item.value]"
                 @click="selectTheme(item.value)"
               >
                 <span
                   v-if="item.icon?.format === 'emote'"
-                  class="venix-icon venix-icon--emoji venix-theme-switcher__item-icon"
+                  class="jade-icon jade-icon--emoji jade-theme-switcher__item-icon"
                   aria-hidden="true"
                 >{{ item.icon.value }}</span>
                 <JadeIcon
                   v-else-if="item.icon"
-                  class="venix-theme-switcher__item-icon"
+                  class="jade-theme-switcher__item-icon"
                   :icon="item.icon.value"
                   :mode="item.icon.format"
                   aria-hidden="true"
                 />
-                <span class="venix-theme-switcher__item-name">{{ item.name }}</span>
+                <span class="jade-theme-switcher__item-name">{{ item.name }}</span>
               </button>
             </div>
           </template>
@@ -321,28 +321,28 @@
           <!-- Every seasonal theme, one button each, picked right here -->
           <template v-if="view === 'main' && seasonalThemes.length > 0">
             <div
-              class="venix-theme-switcher__separator"
+              class="jade-theme-switcher__separator"
               role="separator"
             />
             <div
-              class="venix-theme-switcher__group"
+              class="jade-theme-switcher__group"
               role="group"
               :aria-label="seasonalLabel"
             >
               <div
-                class="venix-theme-switcher__subheading"
+                class="jade-theme-switcher__subheading"
                 aria-hidden="true"
               >
                 {{ seasonalLabel }}
               </div>
-              <div class="venix-theme-switcher__seasons">
+              <div class="jade-theme-switcher__seasons">
                 <button
                   v-for="item in seasonalThemes"
                   :key="item.value"
                   type="button"
                   role="menuitemradio"
-                  class="venix-theme-switcher__season"
-                  :class="{ 'venix-theme-switcher__season--active': item.value === theme.preference.value }"
+                  class="jade-theme-switcher__season"
+                  :class="{ 'jade-theme-switcher__season--active': item.value === theme.preference.value }"
                   :aria-checked="item.value === theme.preference.value"
                   :aria-label="describeSeason(item)"
                   :title="describeSeason(item)"
@@ -351,19 +351,19 @@
                 >
                   <span
                     v-if="item.icon?.format === 'emote'"
-                    class="venix-icon venix-icon--emoji venix-theme-switcher__season-icon"
+                    class="jade-icon jade-icon--emoji jade-theme-switcher__season-icon"
                     aria-hidden="true"
                   >{{ item.icon.value }}</span>
                   <JadeIcon
                     v-else-if="item.icon"
-                    class="venix-theme-switcher__season-icon"
+                    class="jade-theme-switcher__season-icon"
                     :icon="item.icon.value"
                     :mode="item.icon.format"
                     aria-hidden="true"
                   />
                   <span
                     v-else
-                    class="venix-theme-switcher__season-icon"
+                    class="jade-theme-switcher__season-icon"
                     aria-hidden="true"
                   >{{ Array.from(item.name)[0] }}</span>
                 </button>
@@ -372,16 +372,16 @@
                    alone don't name it on a touch screen -->
               <div
                 v-if="shownSeason"
-                class="venix-theme-switcher__season-caption"
+                class="jade-theme-switcher__season-caption"
                 aria-hidden="true"
               >
                 <span
-                  class="venix-theme-switcher__item-name venix-theme-switcher__season-name"
+                  class="jade-theme-switcher__item-name jade-theme-switcher__season-name"
                   :style="themeColors[shownSeason.value]"
                 >{{ shownSeason.name }}</span>
                 <span
                   v-if="seasons[shownSeason.value]"
-                  class="venix-theme-switcher__item-season"
+                  class="jade-theme-switcher__item-season"
                 >{{ seasons[shownSeason.value]!.label }}</span>
               </div>
             </div>
@@ -390,47 +390,47 @@
           <!-- The accessibility themes have a screen of their own -->
           <template v-if="view === 'main' && accessibilityThemes.length > 0">
             <div
-              class="venix-theme-switcher__separator"
+              class="jade-theme-switcher__separator"
               role="separator"
             />
             <button
               type="button"
               role="menuitem"
-              class="venix-theme-switcher__item venix-theme-switcher__item--theme venix-theme-switcher__item--section venix-theme-switcher__item--accessibility"
-              :class="{ 'venix-theme-switcher__item--active': accessibilityInUse }"
+              class="jade-theme-switcher__item jade-theme-switcher__item--theme jade-theme-switcher__item--section jade-theme-switcher__item--accessibility"
+              :class="{ 'jade-theme-switcher__item--active': accessibilityInUse }"
               aria-haspopup="true"
               @click="showView('accessibility')"
             >
               <span
                 v-if="icons.accessibility?.format === 'emote'"
-                class="venix-icon venix-icon--emoji venix-theme-switcher__item-icon"
+                class="jade-icon jade-icon--emoji jade-theme-switcher__item-icon"
                 aria-hidden="true"
               >{{ icons.accessibility.value }}</span>
               <JadeIcon
                 v-else-if="icons.accessibility"
-                class="venix-theme-switcher__item-icon"
+                class="jade-theme-switcher__item-icon"
                 :icon="icons.accessibility.value"
                 :mode="icons.accessibility.format"
                 aria-hidden="true"
               />
-              <span class="venix-theme-switcher__item-text">
-                <span class="venix-theme-switcher__item-name">{{ accessibilityEntryLabel }}</span>
+              <span class="jade-theme-switcher__item-text">
+                <span class="jade-theme-switcher__item-name">{{ accessibilityEntryLabel }}</span>
                 <!-- Which one is on, without opening the screen -->
                 <span
                   v-if="accessibilityInUse"
-                  class="venix-theme-switcher__item-detail"
+                  class="jade-theme-switcher__item-detail"
                 >
-                  <span class="venix-theme-switcher__item-name venix-theme-switcher__item-current">{{ accessibilityInUse.name }}</span>
+                  <span class="jade-theme-switcher__item-name jade-theme-switcher__item-current">{{ accessibilityInUse.name }}</span>
                 </span>
               </span>
               <span
                 v-if="icons.forward?.format === 'emote'"
-                class="venix-icon venix-icon--emoji venix-theme-switcher__item-forward"
+                class="jade-icon jade-icon--emoji jade-theme-switcher__item-forward"
                 aria-hidden="true"
               >{{ icons.forward.value }}</span>
               <JadeIcon
                 v-else-if="icons.forward"
-                class="venix-theme-switcher__item-forward"
+                class="jade-theme-switcher__item-forward"
                 :icon="icons.forward.value"
                 :mode="icons.forward.format"
                 aria-hidden="true"
@@ -442,41 +442,41 @@
                reminder at the bottom that saves right here, so the visitor
                doesn't have to find "Save changes" in the settings. -->
           <Transition
-            name="venix-theme-switcher-prompt"
+            name="jade-theme-switcher-prompt"
             @after-enter="revealPrompt"
             @after-leave="updatePlacement"
           >
             <div
               v-if="showSavePrompt || justSaved"
-              class="venix-theme-switcher__prompt"
+              class="jade-theme-switcher__prompt"
             >
-              <div class="venix-theme-switcher__prompt-inner">
+              <div class="jade-theme-switcher__prompt-inner">
                 <div
-                  class="venix-theme-switcher__separator"
+                  class="jade-theme-switcher__separator"
                   role="separator"
                 />
                 <div
                   v-if="justSaved"
-                  class="venix-theme-switcher__prompt-row venix-theme-switcher__prompt-row--saved"
+                  class="jade-theme-switcher__prompt-row jade-theme-switcher__prompt-row--saved"
                 >
                   <span aria-hidden="true">✓</span>
                   <span>{{ promptSavedLabel }}</span>
                 </div>
                 <div
                   v-else
-                  class="venix-theme-switcher__prompt-row"
+                  class="jade-theme-switcher__prompt-row"
                 >
                   <span
                     :id="promptTextId"
-                    class="venix-theme-switcher__item-text"
+                    class="jade-theme-switcher__item-text"
                   >
-                    <span class="venix-theme-switcher__prompt-title">{{ promptTitle }}</span>
-                    <span class="venix-theme-switcher__item-description">{{ promptDescription }}</span>
+                    <span class="jade-theme-switcher__prompt-title">{{ promptTitle }}</span>
+                    <span class="jade-theme-switcher__item-description">{{ promptDescription }}</span>
                   </span>
                   <button
                     type="button"
                     role="menuitem"
-                    class="venix-theme-switcher__prompt-button venix-theme-switcher__prompt-button--save"
+                    class="jade-theme-switcher__prompt-button jade-theme-switcher__prompt-button--save"
                     :aria-describedby="promptTextId"
                     @click="saveFromPrompt"
                   >
@@ -485,7 +485,7 @@
                   <button
                     type="button"
                     role="menuitem"
-                    class="venix-theme-switcher__prompt-button venix-theme-switcher__prompt-button--dismiss"
+                    class="jade-theme-switcher__prompt-button jade-theme-switcher__prompt-button--dismiss"
                     :aria-label="promptDismissLabel"
                     :title="promptDismissLabel"
                     @click="dismissPrompt"
@@ -508,11 +508,11 @@
     >
       <div
         ref="labRef"
-        class="venix-theme-switcher venix-theme-switcher--drawer"
-        :class="{ 'venix-theme-switcher--dark': darkMode }"
+        class="jade-theme-switcher jade-theme-switcher--drawer"
+        :class="{ 'jade-theme-switcher--dark': darkMode }"
       >
         <Transition
-          name="venix-theme-switcher-lab"
+          name="jade-theme-switcher-lab"
           appear
         >
           <ThemeLabPanel
@@ -528,7 +528,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted, nextTick, useId, defineAsyncComponent } from 'vue'
 import { useRuntimeConfig } from '#app'
-import { useJade } from '../composables/useVenixTheme'
+import { useJade } from '../composables/useJade'
 import { getDefaultSelection, getSeasonDates } from '../../shared/utils/theme-resolve'
 import { resolveThemeIcon } from '../../shared/utils/icon'
 import type { ResolvedThemeIcon, ThemeIconFormat } from '../../shared/utils/icon'
@@ -538,7 +538,7 @@ import type { ThemeModePreference } from '../../shared/types'
 // Imported directly (not auto-imported) so the switcher still works with
 // `icon: false`: <JadeIcon> isn't registered then, and theme icons all
 // resolve to emoji, which render as plain text above without needing it.
-import JadeIcon from './VenixIcon.vue'
+import JadeIcon from './JadeIcon.vue'
 
 // `color.lab`: the color editor, downloaded the first time it is opened
 const ThemeLabPanel = defineAsyncComponent(() => import('./ThemeLabPanel.vue'))
@@ -681,7 +681,7 @@ const CUSTOMIZE_TRANSLATIONS: Record<string, string> = {
 }
 
 // The settings' titles are kept short: they never wrap (see
-// `.venix-theme-switcher__item-title`).
+// `.jade-theme-switcher__item-title`).
 const SAVE_TITLE_TRANSLATIONS: Record<string, string> = {
   'pt-BR': 'Salvar alterações',
   'en-US': 'Save changes',
@@ -959,7 +959,7 @@ const settingsHeading = computed(() => locale.translate(SETTINGS_HEADING_TRANSLA
 const backLabel = computed(() => locale.translate(BACK_TRANSLATIONS, 'Back'))
 
 // The controls' own icons, in the format the themes' use.
-const iconFormat = (useRuntimeConfig().public.venixTheme?.iconFormat ?? 'svg') as ThemeIconFormat
+const iconFormat = (useRuntimeConfig().public.venixJade?.iconFormat ?? 'svg') as ThemeIconFormat
 const icons = {
   settings: resolveThemeIcon(SWITCHER_ICONS.settings, iconFormat),
   back: resolveThemeIcon(SWITCHER_ICONS.back, iconFormat),
@@ -969,7 +969,7 @@ const icons = {
 }
 
 // The pencil is there only with `color.lab` on
-const labAvailable = !!useRuntimeConfig().public.venixTheme?.lab
+const labAvailable = !!useRuntimeConfig().public.venixJade?.lab
 const labLabel = computed(() => locale.translate(CUSTOMIZE_TRANSLATIONS, 'Customize colors'))
 const labOpen = ref(false)
 const labRef = ref<HTMLElement | null>(null)
@@ -1191,7 +1191,7 @@ const activeIconKey = computed(() => `${theme.value.value}:${activeIcon.value?.f
 
 // In document order: the header's button (settings/back) first.
 const getMenuItems = (): HTMLElement[] => {
-  return Array.from(rootRef.value?.querySelectorAll<HTMLElement>('.venix-theme-switcher__icon-button, .venix-theme-switcher__item, .venix-theme-switcher__season, .venix-theme-switcher__prompt-button, .venix-theme-switcher__credit') ?? [])
+  return Array.from(rootRef.value?.querySelectorAll<HTMLElement>('.jade-theme-switcher__icon-button, .jade-theme-switcher__item, .jade-theme-switcher__season, .jade-theme-switcher__prompt-button, .jade-theme-switcher__credit') ?? [])
 }
 
 const focusItemAt = (index: number) => {
@@ -1225,9 +1225,9 @@ const showView = async (next: View) => {
   const items = getMenuItems()
   if (next === 'settings') items[1]?.focus()
   else if (next !== 'main') (items.find(el => el.getAttribute('aria-checked') === 'true') ?? items[1])?.focus()
-  else if (previous !== 'settings') rootRef.value?.querySelector<HTMLButtonElement>(`.venix-theme-switcher__item--${previous}`)?.focus()
+  else if (previous !== 'settings') rootRef.value?.querySelector<HTMLButtonElement>(`.jade-theme-switcher__item--${previous}`)?.focus()
   // Back to the button that led there, next to the title
-  else rootRef.value?.querySelector<HTMLButtonElement>('.venix-theme-switcher__heading + .venix-theme-switcher__icon-button')?.focus()
+  else rootRef.value?.querySelector<HTMLButtonElement>('.jade-theme-switcher__heading + .jade-theme-switcher__icon-button')?.focus()
 }
 
 const close = (options: { restoreFocus?: boolean } = {}) => {
@@ -1403,7 +1403,7 @@ onUnmounted(() => {
 
    `test/unit/switcher-neutral.test.ts` fails when any of this is broken.
    =========================================================================== */
-.venix-theme-switcher {
+.jade-theme-switcher {
   position: relative;
   display: inline-block;
   color-scheme: light;
@@ -1420,7 +1420,7 @@ onUnmounted(() => {
   --venix-switcher-shadow: rgba(0, 0, 0, 0.12);
 }
 
-.venix-theme-switcher--dark {
+.jade-theme-switcher--dark {
   color-scheme: dark;
   --venix-switcher-bg: #1f1f1f;
   --venix-switcher-text: #ededed;
@@ -1437,14 +1437,14 @@ onUnmounted(() => {
 /* Not left to the site: with `content-box`, the menu's padding and border
    would go past the height it's given to fit the screen, and the full-width
    options would overflow it. */
-.venix-theme-switcher,
-.venix-theme-switcher *,
-.venix-theme-switcher *::before,
-.venix-theme-switcher *::after {
+.jade-theme-switcher,
+.jade-theme-switcher *,
+.jade-theme-switcher *::before,
+.jade-theme-switcher *::after {
   box-sizing: border-box;
 }
 
-.venix-theme-switcher__sr-only {
+.jade-theme-switcher__sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1456,7 +1456,7 @@ onUnmounted(() => {
   border: 0;
 }
 
-.venix-theme-switcher__trigger {
+.jade-theme-switcher__trigger {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -1478,17 +1478,17 @@ onUnmounted(() => {
   transition: opacity 0.3s ease, background-color 0.2s ease;
 }
 
-.venix-theme-switcher__trigger--visible {
+.jade-theme-switcher__trigger--visible {
   opacity: 1;
 }
 
 @media (prefers-contrast: more) {
-  .venix-theme-switcher__trigger {
+  .jade-theme-switcher__trigger {
     --venix-switcher-button-border: var(--venix-switcher-border);
   }
 }
 
-.venix-theme-switcher__trigger:focus-visible {
+.jade-theme-switcher__trigger:focus-visible {
   background: var(--venix-switcher-button-hover);
   outline: 2px solid var(--venix-switcher-text);
   outline-offset: 2px;
@@ -1497,16 +1497,16 @@ onUnmounted(() => {
 /* Hover only where there is one: on a touch screen, `:hover` sticks to the
    last thing tapped and would look selected. Same for the menu below. */
 @media (hover: hover) {
-  .venix-theme-switcher__trigger:hover {
+  .jade-theme-switcher__trigger:hover {
     background: var(--venix-switcher-button-hover);
   }
 }
 
-.venix-theme-switcher__trigger-label {
+.jade-theme-switcher__trigger-label {
   font-size: 0.875rem;
 }
 
-.venix-theme-switcher__menu {
+.jade-theme-switcher__menu {
   position: absolute;
   top: calc(100% + 0.5rem);
   right: 0;
@@ -1537,75 +1537,75 @@ onUnmounted(() => {
 
 /* The color editor (`color.lab`), teleported to <body>: only its colors come
    from here, so the wrapper takes no box */
-.venix-theme-switcher--drawer {
+.jade-theme-switcher--drawer {
   display: contents;
 }
 
-.venix-theme-switcher-lab-enter-active {
+.jade-theme-switcher-lab-enter-active {
   transition: transform 0.22s cubic-bezier(0, 0, 0.2, 1);
 }
 
-.venix-theme-switcher-lab-enter-from {
+.jade-theme-switcher-lab-enter-from {
   transform: translateX(100%);
 }
 
 /* Opening upward, when there's more room above the button. */
-.venix-theme-switcher__menu--above {
+.jade-theme-switcher__menu--above {
   top: auto;
   bottom: calc(100% + 0.5rem);
 }
 
 /* Touch: no gray flash on tap, and no wait for a possible double-tap zoom. */
-.venix-theme-switcher__trigger,
-.venix-theme-switcher__icon-button,
-.venix-theme-switcher__item,
-.venix-theme-switcher__season,
-.venix-theme-switcher__prompt-button {
+.jade-theme-switcher__trigger,
+.jade-theme-switcher__icon-button,
+.jade-theme-switcher__item,
+.jade-theme-switcher__season,
+.jade-theme-switcher__prompt-button {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 
 /* Focusable (tabindex="-1") only so a click on a heading, separator or the
    padding keeps focus inside and doesn't close the menu; never shown. */
-.venix-theme-switcher__menu:focus {
+.jade-theme-switcher__menu:focus {
   outline: none;
 }
 
 /* Opening: grows from ~30% of its size, anchored at the button's corner (top
    right), fast at first and settling at the end — like Vuetify's menus.
    Closing: just fades out. */
-.venix-theme-switcher-menu-enter-active {
+.jade-theme-switcher-menu-enter-active {
   transition:
     transform 0.22s cubic-bezier(0, 0, 0.2, 1),
     opacity 0.12s ease-out;
 }
 
-.venix-theme-switcher-menu-leave-active {
+.jade-theme-switcher-menu-leave-active {
   transition: opacity 0.2s ease-in;
 }
 
-.venix-theme-switcher-menu-enter-from {
+.jade-theme-switcher-menu-enter-from {
   transform: scale(0.3);
   opacity: 0;
 }
 
-.venix-theme-switcher-menu-leave-to {
+.jade-theme-switcher-menu-leave-to {
   opacity: 0;
 }
 
 /* Switching between the main view and the settings: the new one slides in a
    little from the side it comes from. */
-.venix-theme-switcher__view {
-  animation: venix-theme-switcher-view-in 0.18s cubic-bezier(0, 0, 0.2, 1);
+.jade-theme-switcher__view {
+  animation: jade-theme-switcher-view-in 0.18s cubic-bezier(0, 0, 0.2, 1);
   --venix-switcher-view-from: -0.5rem;
 }
 
-.venix-theme-switcher__view--settings,
-.venix-theme-switcher__view--accessibility {
+.jade-theme-switcher__view--settings,
+.jade-theme-switcher__view--accessibility {
   --venix-switcher-view-from: 0.5rem;
 }
 
-@keyframes venix-theme-switcher-view-in {
+@keyframes jade-theme-switcher-view-in {
   from {
     opacity: 0;
     transform: translateX(var(--venix-switcher-view-from));
@@ -1613,36 +1613,36 @@ onUnmounted(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .venix-theme-switcher-menu-enter-active,
-  .venix-theme-switcher-menu-leave-active,
-  .venix-theme-switcher-lab-enter-active {
+  .jade-theme-switcher-menu-enter-active,
+  .jade-theme-switcher-menu-leave-active,
+  .jade-theme-switcher-lab-enter-active {
     transition: none;
   }
 
-  .venix-theme-switcher__view {
+  .jade-theme-switcher__view {
     animation: none;
   }
 }
 
 /* Title centered between two equal columns: the back button on the left, the
    settings button on the right. */
-.venix-theme-switcher__header {
+.jade-theme-switcher__header {
   display: grid;
   grid-template-columns: var(--venix-switcher-icon-button) 1fr var(--venix-switcher-icon-button);
   align-items: center;
   gap: 0.25rem;
 }
 
-.venix-theme-switcher__header .venix-theme-switcher__heading {
+.jade-theme-switcher__header .jade-theme-switcher__heading {
   grid-column: 2;
   grid-row: 1;
 }
 
-.venix-theme-switcher__heading + .venix-theme-switcher__icon-button {
+.jade-theme-switcher__heading + .jade-theme-switcher__icon-button {
   grid-column: 3;
 }
 
-.venix-theme-switcher__icon-button {
+.jade-theme-switcher__icon-button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1660,19 +1660,19 @@ onUnmounted(() => {
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.venix-theme-switcher__icon-button:focus-visible {
+.jade-theme-switcher__icon-button:focus-visible {
   background: var(--venix-switcher-hover);
   outline: 2px solid var(--venix-switcher-text);
   outline-offset: -2px;
 }
 
 @media (hover: hover) {
-  .venix-theme-switcher__icon-button:hover {
+  .jade-theme-switcher__icon-button:hover {
     background: var(--venix-switcher-active);
   }
 }
 
-.venix-theme-switcher__heading {
+.jade-theme-switcher__heading {
   padding: 0.375rem 0.625rem;
   font-size: 0.75rem;
   font-weight: 600;
@@ -1682,7 +1682,7 @@ onUnmounted(() => {
   text-align: center;
 }
 
-.venix-theme-switcher__subheading {
+.jade-theme-switcher__subheading {
   padding: 0.25rem 0.625rem;
   font-size: 0.6875rem;
   font-weight: 600;
@@ -1692,19 +1692,19 @@ onUnmounted(() => {
   text-align: center;
 }
 
-.venix-theme-switcher__modes {
+.jade-theme-switcher__modes {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0.25rem;
 }
 
-.venix-theme-switcher__separator {
+.jade-theme-switcher__separator {
   height: 1px;
   margin: 0.375rem 0.25rem;
   background: var(--venix-switcher-separator);
 }
 
-.venix-theme-switcher__item {
+.jade-theme-switcher__item {
   display: flex;
   align-items: center;
   gap: 0.625rem;
@@ -1720,7 +1720,7 @@ onUnmounted(() => {
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.venix-theme-switcher__item--mode {
+.jade-theme-switcher__item--mode {
   flex-direction: column;
   justify-content: center;
   gap: 0.25rem;
@@ -1729,11 +1729,11 @@ onUnmounted(() => {
   text-align: center;
 }
 
-.venix-theme-switcher__item--mode .venix-theme-switcher__item-icon {
+.jade-theme-switcher__item--mode .jade-theme-switcher__item-icon {
   font-size: 1.125rem;
 }
 
-.venix-theme-switcher__item:focus-visible {
+.jade-theme-switcher__item:focus-visible {
   background: var(--venix-switcher-hover);
   color: var(--venix-switcher-text);
   outline: 2px solid var(--venix-switcher-text);
@@ -1741,7 +1741,7 @@ onUnmounted(() => {
 }
 
 @media (hover: hover) {
-  .venix-theme-switcher__item:hover {
+  .jade-theme-switcher__item:hover {
     background: var(--venix-switcher-hover);
     color: var(--venix-switcher-text);
   }
@@ -1750,36 +1750,36 @@ onUnmounted(() => {
 /* The list of themes is what grows with a project: its rows are tighter than
    the other items. Before the touch rule, which still wins on a touch
    screen. */
-.venix-theme-switcher__item--theme {
+.jade-theme-switcher__item--theme {
   padding-block: 0.3125rem;
 }
 
 /* Touch screens: bigger targets for a finger (about 40px tall, from 36px),
    and a header button you can actually hit (40px, from 28px). */
 @media (pointer: coarse) {
-  .venix-theme-switcher__menu {
+  .jade-theme-switcher__menu {
     --venix-switcher-icon-button: 2.5rem;
   }
 
-  .venix-theme-switcher__item {
+  .jade-theme-switcher__item {
     padding-block: 0.625rem;
   }
 }
 
-.venix-theme-switcher__item--theme {
+.jade-theme-switcher__item--theme {
   /* Set inline to the theme's own color; without one, the item's text color */
   --venix-switcher-theme: currentColor;
 }
 
-.venix-theme-switcher__item-name,
-.venix-theme-switcher__item--theme .venix-theme-switcher__item-icon,
-.venix-theme-switcher__season-icon {
+.jade-theme-switcher__item-name,
+.jade-theme-switcher__item--theme .jade-theme-switcher__item-icon,
+.jade-theme-switcher__season-icon {
   color: var(--venix-switcher-theme);
 }
 
 /* The entry to another screen looks like the button it is: a faint gray
    with a soft outline and a title in the full text color. Before the selected rule, which still wins. */
-.venix-theme-switcher__item--section {
+.jade-theme-switcher__item--section {
   background: var(--venix-switcher-hover);
   box-shadow: inset 0 0 0 1px var(--venix-switcher-separator);
   color: var(--venix-switcher-text);
@@ -1788,26 +1788,26 @@ onUnmounted(() => {
 
 /* A step darker (lighter in dark mode) than the resting gray */
 @media (hover: hover) {
-  .venix-theme-switcher__item--section:hover {
+  .jade-theme-switcher__item--section:hover {
     background: var(--venix-switcher-active);
   }
 }
 
 /* Outlined too: the gray alone is too faint to tell what is selected. */
-.venix-theme-switcher__item--active {
+.jade-theme-switcher__item--active {
   background: var(--venix-switcher-active);
   box-shadow: inset 0 0 0 1px var(--venix-switcher-border);
   color: var(--venix-switcher-text);
   font-weight: 600;
 }
 
-.venix-theme-switcher__item-icon {
+.jade-theme-switcher__item-icon {
   flex-shrink: 0;
 }
 
 /* The way to a screen of themes: the arrow at the end of the row, and under
    its title the theme in use */
-.venix-theme-switcher__item-detail {
+.jade-theme-switcher__item-detail {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1817,11 +1817,11 @@ onUnmounted(() => {
 }
 
 /* The entry is centered between the icon and the arrow */
-.venix-theme-switcher__item--section .venix-theme-switcher__item-text {
+.jade-theme-switcher__item--section .jade-theme-switcher__item-text {
   text-align: center;
 }
 
-.venix-theme-switcher__item-forward {
+.jade-theme-switcher__item-forward {
   flex-shrink: 0;
   margin-left: auto;
 }
@@ -1829,14 +1829,14 @@ onUnmounted(() => {
 /* The seasonal themes: one button each, its icon in the theme's color (the
    same AA tone as the names) on a faint tint of it. As many columns as fit, so
    a project's own seasons line up too, on more rows if they have to. */
-.venix-theme-switcher__seasons {
+.jade-theme-switcher__seasons {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(2.25rem, 1fr));
   gap: 0.375rem;
   padding: 0.125rem 0.25rem;
 }
 
-.venix-theme-switcher__season {
+.jade-theme-switcher__season {
   /* Set inline to the theme's own color; without one, the button's text color */
   --venix-switcher-theme: currentColor;
   /* How much of that color goes into the menu's background: a faint fill,
@@ -1859,26 +1859,26 @@ onUnmounted(() => {
   transition: background-color 0.15s ease;
 }
 
-.venix-theme-switcher__season:focus-visible {
+.jade-theme-switcher__season:focus-visible {
   outline: 2px solid var(--venix-switcher-text);
   outline-offset: -2px;
 }
 
 @media (hover: hover) {
-  .venix-theme-switcher__season:hover {
+  .jade-theme-switcher__season:hover {
     --venix-switcher-tint-strength: 20%;
   }
 }
 
 /* Selected: a stronger fill, and the neutral outline of the list of themes.
    Stronger than the hover rule, which it wins. */
-.venix-theme-switcher__season.venix-theme-switcher__season--active {
+.jade-theme-switcher__season.jade-theme-switcher__season--active {
   --venix-switcher-tint-strength: 24%;
   box-shadow: inset 0 0 0 2px var(--venix-switcher-border);
 }
 
 @media (pointer: coarse) {
-  .venix-theme-switcher__season {
+  .jade-theme-switcher__season {
     height: 2.75rem;
   }
 }
@@ -1886,7 +1886,7 @@ onUnmounted(() => {
 /* The name and dates of the one in use or in season, laid out as a row of
    themes: the name on the left, the dates on the right. A long name wraps; the
    dates don't. */
-.venix-theme-switcher__season-caption {
+.jade-theme-switcher__season-caption {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -1897,22 +1897,22 @@ onUnmounted(() => {
   line-height: 1.4;
 }
 
-.venix-theme-switcher__season-name {
+.jade-theme-switcher__season-name {
   font-weight: 600;
 }
 
-.venix-theme-switcher__item-season {
+.jade-theme-switcher__item-season {
   color: var(--venix-switcher-text-soft);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.venix-theme-switcher__item--on {
+.jade-theme-switcher__item--on {
   color: var(--venix-switcher-text);
 }
 
-.venix-theme-switcher__item-text {
+.jade-theme-switcher__item-text {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -1921,12 +1921,12 @@ onUnmounted(() => {
 }
 
 /* One line, always: the menu widens to fit instead. */
-.venix-theme-switcher__item-title {
+.jade-theme-switcher__item-title {
   white-space: nowrap;
 }
 
 /* At most two lines. */
-.venix-theme-switcher__item-description {
+.jade-theme-switcher__item-description {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -1937,7 +1937,7 @@ onUnmounted(() => {
   line-height: 1.3;
 }
 
-.venix-theme-switcher__switch {
+.jade-theme-switcher__switch {
   position: relative;
   flex-shrink: 0;
   width: 1.75rem;
@@ -1947,7 +1947,7 @@ onUnmounted(() => {
   transition: background-color 0.15s ease;
 }
 
-.venix-theme-switcher__switch::after {
+.jade-theme-switcher__switch::after {
   content: "";
   position: absolute;
   top: 0.125rem;
@@ -1959,41 +1959,41 @@ onUnmounted(() => {
   transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
-.venix-theme-switcher__item--on .venix-theme-switcher__switch {
+.jade-theme-switcher__item--on .jade-theme-switcher__switch {
   background: var(--venix-switcher-text);
 }
 
-.venix-theme-switcher__item--on .venix-theme-switcher__switch::after {
+.jade-theme-switcher__item--on .jade-theme-switcher__switch::after {
   background: var(--venix-switcher-bg);
   transform: translateX(0.75rem);
 }
 
 /* The save reminder: opens up from nothing below the themes (the rows of a
    grid going from 0fr to 1fr, so it eases to its real height). */
-.venix-theme-switcher__prompt {
+.jade-theme-switcher__prompt {
   display: grid;
   grid-template-rows: 1fr;
 }
 
-.venix-theme-switcher__prompt-inner {
+.jade-theme-switcher__prompt-inner {
   min-height: 0;
   overflow: hidden;
 }
 
-.venix-theme-switcher-prompt-enter-active,
-.venix-theme-switcher-prompt-leave-active {
+.jade-theme-switcher-prompt-enter-active,
+.jade-theme-switcher-prompt-leave-active {
   transition:
     grid-template-rows 0.22s cubic-bezier(0, 0, 0.2, 1),
     opacity 0.18s ease;
 }
 
-.venix-theme-switcher-prompt-enter-from,
-.venix-theme-switcher-prompt-leave-to {
+.jade-theme-switcher-prompt-enter-from,
+.jade-theme-switcher-prompt-leave-to {
   grid-template-rows: 0fr;
   opacity: 0;
 }
 
-.venix-theme-switcher__prompt-row {
+.jade-theme-switcher__prompt-row {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -2003,20 +2003,20 @@ onUnmounted(() => {
   line-height: 1.25;
 }
 
-.venix-theme-switcher__prompt-row--saved {
+.jade-theme-switcher__prompt-row--saved {
   justify-content: center;
   min-height: 2rem;
   padding-inline: 0.625rem;
-  animation: venix-theme-switcher-view-in 0.18s cubic-bezier(0, 0, 0.2, 1);
+  animation: jade-theme-switcher-view-in 0.18s cubic-bezier(0, 0, 0.2, 1);
   --venix-switcher-view-from: 0;
 }
 
 /* Wraps rather than widen the menu while it's open. */
-.venix-theme-switcher__prompt-title {
+.jade-theme-switcher__prompt-title {
   font-weight: 600;
 }
 
-.venix-theme-switcher__prompt-button {
+.jade-theme-switcher__prompt-button {
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -2034,12 +2034,12 @@ onUnmounted(() => {
 }
 
 /* "Save" in the switches' "on" colors, so it reads as the action. */
-.venix-theme-switcher__prompt-button--save {
+.jade-theme-switcher__prompt-button--save {
   background: var(--venix-switcher-text);
   color: var(--venix-switcher-bg);
 }
 
-.venix-theme-switcher__prompt-button--dismiss {
+.jade-theme-switcher__prompt-button--dismiss {
   width: var(--venix-switcher-icon-button);
   padding: 0;
   background: transparent;
@@ -2048,12 +2048,12 @@ onUnmounted(() => {
   font-weight: 400;
 }
 
-.venix-theme-switcher__prompt-button--save:focus-visible {
+.jade-theme-switcher__prompt-button--save:focus-visible {
   outline: 2px solid var(--venix-switcher-text);
   outline-offset: 2px;
 }
 
-.venix-theme-switcher__prompt-button--dismiss:focus-visible {
+.jade-theme-switcher__prompt-button--dismiss:focus-visible {
   background: var(--venix-switcher-hover);
   color: var(--venix-switcher-text);
   outline: 2px solid var(--venix-switcher-text);
@@ -2061,29 +2061,29 @@ onUnmounted(() => {
 }
 
 @media (hover: hover) {
-  .venix-theme-switcher__prompt-button--save:hover {
+  .jade-theme-switcher__prompt-button--save:hover {
     text-decoration: underline;
   }
 
-  .venix-theme-switcher__prompt-button--dismiss:hover {
+  .jade-theme-switcher__prompt-button--dismiss:hover {
     background: var(--venix-switcher-hover);
     color: var(--venix-switcher-text);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .venix-theme-switcher-prompt-enter-active,
-  .venix-theme-switcher-prompt-leave-active {
+  .jade-theme-switcher-prompt-enter-active,
+  .jade-theme-switcher-prompt-leave-active {
     transition: none;
   }
 
-  .venix-theme-switcher__prompt-row--saved {
+  .jade-theme-switcher__prompt-row--saved {
     animation: none;
   }
 }
 
 /* Credit to the module: tiny and a step softer, only noticeable when looked for. */
-.venix-theme-switcher__credit {
+.jade-theme-switcher__credit {
   display: block;
   margin-top: 0.25rem;
   padding: 0.125rem 0.25rem;
@@ -2094,15 +2094,15 @@ onUnmounted(() => {
   text-decoration: none;
 }
 
-.venix-theme-switcher__credit:hover,
-.venix-theme-switcher__credit:focus-visible {
+.jade-theme-switcher__credit:hover,
+.jade-theme-switcher__credit:focus-visible {
   color: var(--venix-switcher-text);
   text-decoration: underline;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .venix-theme-switcher__switch,
-  .venix-theme-switcher__switch::after {
+  .jade-theme-switcher__switch,
+  .jade-theme-switcher__switch::after {
     transition: none;
   }
 }
@@ -2112,8 +2112,8 @@ onUnmounted(() => {
    paints itself instead, with the system's own two colors: the text's and the
    background's. The color editor takes them from here too. */
 @media (forced-colors: active) {
-  .venix-theme-switcher,
-  .venix-theme-switcher--dark {
+  .jade-theme-switcher,
+  .jade-theme-switcher--dark {
     forced-color-adjust: none;
     --venix-switcher-bg: Canvas;
     --venix-switcher-text: CanvasText;
@@ -2129,7 +2129,7 @@ onUnmounted(() => {
   }
 
   /* Over `buttonColors`, set inline: the system's request comes first */
-  .venix-theme-switcher__trigger {
+  .jade-theme-switcher__trigger {
     --venix-switcher-button-bg: var(--venix-switcher-bg) !important;
     --venix-switcher-button-icon: var(--venix-switcher-text) !important;
     --venix-switcher-button-border: var(--venix-switcher-border) !important;
@@ -2137,31 +2137,31 @@ onUnmounted(() => {
   }
 
   /* Over each theme's own color, also inline */
-  .venix-theme-switcher__item,
-  .venix-theme-switcher__season,
-  .venix-theme-switcher__season-name {
+  .jade-theme-switcher__item,
+  .jade-theme-switcher__season,
+  .jade-theme-switcher__season-name {
     --venix-switcher-theme: currentColor !important;
   }
 
-  .venix-theme-switcher__season {
+  .jade-theme-switcher__season {
     background: var(--venix-switcher-bg);
     box-shadow: inset 0 0 0 1px var(--venix-switcher-border);
   }
 
   /* Selected: the two colors swapped, under the pointer too */
-  .venix-theme-switcher__item.venix-theme-switcher__item--active,
-  .venix-theme-switcher__season.venix-theme-switcher__season--active {
+  .jade-theme-switcher__item.jade-theme-switcher__item--active,
+  .jade-theme-switcher__season.jade-theme-switcher__season--active {
     background: var(--venix-switcher-text);
     color: var(--venix-switcher-bg);
   }
 
-  .venix-theme-switcher__item--active:focus-visible,
-  .venix-theme-switcher__season--active:focus-visible {
+  .jade-theme-switcher__item--active:focus-visible,
+  .jade-theme-switcher__season--active:focus-visible {
     outline-color: var(--venix-switcher-bg);
     outline-offset: -4px;
   }
 
-  .venix-theme-switcher__switch {
+  .jade-theme-switcher__switch {
     box-shadow: inset 0 0 0 1px var(--venix-switcher-border);
   }
 }

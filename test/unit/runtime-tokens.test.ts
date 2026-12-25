@@ -8,7 +8,7 @@ import { needsRuntimeTokens, readsTokens } from '../../src/setup/runtime-tokens'
 describe('readsTokens', () => {
   it.each([
     'const { theme, tokens } = useJade()',
-    'const {\n  tokens: jadeTokens,\n} = useVenixTheme()',
+    'const {\n  tokens: jadeTokens,\n} = useJade()',
     'const { tokens: { current } } = useJade()',
     'const { tokens } = useMyWrapper()',
     'useJade().tokens.current.value',

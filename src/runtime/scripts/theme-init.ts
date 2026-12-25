@@ -18,16 +18,12 @@ import {
   FONT_ATTRIBUTE,
   THEME_ATTRIBUTE,
   THEME_CLASS_PREFIX,
-  LEGACY_THEME_ATTRIBUTE,
-  LEGACY_SCROLLBAR_ATTRIBUTE,
-  LEGACY_CURSOR_ATTRIBUTE,
-  LEGACY_FONT_ATTRIBUTE,
   THEME_STYLES_ATTRIBUTE,
 } from '../../shared/constants.js'
 
 declare global {
   interface Window {
-    __VENIX_INITIAL_THEME__?: string
+    __JADE_INITIAL_THEME__?: string
   }
 }
 
@@ -42,8 +38,6 @@ export interface InitThemeOptions {
   attributes: { theme: string, scrollbar: string, cursor: string, font: string }
   /** Prefix of the theme's class on `<html>`. */
   classPrefix: string
-  /** The names up to 1.5, written too (`legacyNames`); `null` when off. */
-  legacy: { theme: string, scrollbar: string, cursor: string, font: string } | null
   /** The color of each variant that drives `<meta name="theme-color">` (`color.themeColorMeta`), or `null` to leave the tag alone. */
   themeColor: string | null
   /**
@@ -91,7 +85,7 @@ export default function initTheme(
   options: InitThemeOptions,
 ): void {
   const resolver = createThemeResolver()
-  const { requireConsent, cookies, cookieMaxAge, consentStorageKey, attributes, classPrefix, legacy } = options
+  const { requireConsent, cookies, cookieMaxAge, consentStorageKey, attributes, classPrefix } = options
 
   function hasCookieConsent(): boolean {
     if (typeof localStorage === 'undefined') return false
@@ -174,11 +168,7 @@ export default function initTheme(
 
   html.classList.add(classPrefix + theme)
   html.setAttribute(attributes.theme, theme)
-  if (legacy) {
-    html.classList.add(theme)
-    html.setAttribute(legacy.theme, theme)
-  }
-  window.__VENIX_INITIAL_THEME__ = theme
+  window.__JADE_INITIAL_THEME__ = theme
 
   // `color.splitStyles`: a theme with a stylesheet of its own gets its `<link>`
   // written by the parser, which holds the first paint in every browser.
@@ -209,9 +199,7 @@ export default function initTheme(
   // The custom scrollbar/cursor/font the visitor turned off, before the
   // first paint too, so they don't show for a moment and then disappear.
   for (const toggle of ['scrollbar', 'cursor', 'font'] as const) {
-    if (getCookie(cookies[toggle]) !== 'off') continue
-    html.setAttribute(attributes[toggle], 'off')
-    if (legacy) html.setAttribute(legacy[toggle], 'off')
+    if (getCookie(cookies[toggle]) === 'off') html.setAttribute(attributes[toggle], 'off')
   }
 
   if (resolvedCookie !== theme) {
@@ -225,7 +213,7 @@ export default function initTheme(
   }
 }
 
-export function createInitThemeOptions(requireConsent: boolean, themeColor: string | null = null, legacyNames = true, locale: InitLocaleOptions | null = null, styles: { href: string, critical: string[] } | null = null): InitThemeOptions {
+export function createInitThemeOptions(requireConsent: boolean, themeColor: string | null = null, locale: InitLocaleOptions | null = null, styles: { href: string, critical: string[] } | null = null): InitThemeOptions {
   return {
     styles: styles && { ...styles, attribute: THEME_STYLES_ATTRIBUTE },
     requireConsent,
@@ -243,9 +231,6 @@ export function createInitThemeOptions(requireConsent: boolean, themeColor: stri
     consentStorageKey: COOKIE_CONSENT_STORAGE_KEY,
     attributes: { theme: THEME_ATTRIBUTE, scrollbar: SCROLLBAR_ATTRIBUTE, cursor: CURSOR_ATTRIBUTE, font: FONT_ATTRIBUTE },
     classPrefix: THEME_CLASS_PREFIX,
-    legacy: legacyNames
-      ? { theme: LEGACY_THEME_ATTRIBUTE, scrollbar: LEGACY_SCROLLBAR_ATTRIBUTE, cursor: LEGACY_CURSOR_ATTRIBUTE, font: LEGACY_FONT_ATTRIBUTE }
-      : null,
   }
 }
 

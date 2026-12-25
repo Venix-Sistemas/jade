@@ -128,10 +128,3 @@ export function jadeUnoPreset(options: JadeUnoPresetOptions = {}): JadeUnoPreset
     rules,
   }
 }
-
-/** @deprecated Renamed to `jadeUnoPreset`; removed in 2.0. */
-export const venixUnoPreset = jadeUnoPreset
-/** @deprecated Renamed to `JadeUnoPreset`; removed in 2.0. */
-export type VenixUnoPreset = JadeUnoPreset
-/** @deprecated Renamed to `JadeUnoPresetOptions`; removed in 2.0. */
-export type VenixUnoPresetOptions = JadeUnoPresetOptions
