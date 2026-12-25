@@ -87,8 +87,9 @@ custom property that reads a token (`--title: var(--jade-text)`) must be declare
 
 ## Never
 
-- `--jade-primary`, `--jade-secondary` or `--jade-fill-<role>` as a **text** color. They are
-  fills. Text uses `--jade-text-<role>`.
+- `--jade-fill-<role>` as a **text** color: it is a fill. Text uses `--jade-text-<role>`.
+- A name from Jade 1.x: `--jade-primary`, `--jade-background2`, `--color-*`, `useVenixTheme`,
+  `<VenixIcon>`… They no longer exist; the audit says what each one is called now.
 - A fixed color (`#fff`, `black`, `rgb(…)`), in CSS, `:style`, scripts or utility classes.
 - A new color variable of your own. A variable may only point to a token.
 - `opacity` to make text lighter: use `--jade-text-muted`.

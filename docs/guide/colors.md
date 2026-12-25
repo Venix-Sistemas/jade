@@ -8,7 +8,7 @@
   <img alt="third-party: none" src="https://img.shields.io/badge/third--party-none-6E7781?style=for-the-badge">
 </p>
 
-Every theme has a light and a dark palette, exposed as CSS variables (`--jade-primary`, `--jade-background2`…):
+Every theme has a light and a dark palette, exposed as CSS variables, the [semantic tokens](semantic-tokens.md) (`--jade-fill-primary`, `--jade-text-primary`, `--jade-bg-subtle`…):
 
 <p align="center">
   <img src="../images/readme/palettes.png" alt="Color palettes: Venix dark and light, Halloween dark, Christmas light" width="800">
@@ -28,7 +28,7 @@ Every theme has a light and a dark palette, exposed as CSS variables (`--jade-pr
 | `highContrast`   | `boolean`                   | `false`  | Also write the AAA token values (text 7:1) inside `@media (prefers-contrast: more)`, so visitors who ask their system for more contrast get them with no setting on the site — see [Contrast](semantic-tokens.md) |
 | `runtimeTokens`  | `boolean \| 'auto'`      | `'auto'` | Whether the values behind `useJade().tokens` go along in every page's HTML. `'auto'` sends them only when the app or one of its layers reads `tokens` — see [Semantic tokens](semantic-tokens.md) |
 | `splitStyles`    | `boolean`                   | `true`   | In production, keep only the default theme's light and dark in the app's stylesheet; each other theme has a file of its own, loaded only for who is on it. `false` keeps a single stylesheet, for a tool or a test that sets `data-jade-theme` on its own |
-| `themeColorMeta` | `boolean \| string`      | `false`  | Keep `<meta name="theme-color">` in step with the theme, so the browser bar on phones and installed apps follows it: `true` uses the variant's `background`, a color name (`'primary'`, `'background2'`…) uses that one. Written before the first paint and updated on each switch; remove a `theme-color` of your own, or there will be two |
+| `themeColorMeta` | `boolean \| string`      | `false`  | Keep `<meta name="theme-color">` in step with the theme, so the browser bar on phones and installed apps follows it: `true` uses the variant's `background`, a color name (`'primary'`…) uses that one. Written before the first paint and updated on each switch; remove a `theme-color` of your own, or there will be two |
 | `transition`     | `boolean \| 'auto'`      | `'auto'` | Cross-fade on theme switches: `true` always, `false` never (and no transition CSS), `'auto'` only on light pages — see [Theme transition](#theme-transition) |
 | `transitionMaxNodes` | `number`                | `1500`   | With `transition: 'auto'`, the most elements a page may have for the switch to animate |
 | `lab`            | `boolean`                | `false`  | Experimental. A pencil in the switcher, where the visitor changes the style and colors of the theme — see [Theme lab](theme-lab.md) |
@@ -47,7 +47,7 @@ Each theme has a `light` and a `dark` variant, plus a name (`translations`) and 
 color: {
   themes: {
     // Overrides only the name of a built-in seasonal theme
-    natal: {
+    christmas: {
       translations: { 'en-US': 'Holidays', 'pt-BR': 'Festas' },
     },
 
@@ -62,9 +62,9 @@ color: {
 }
 ```
 
-Available colors: `primary`, `secondary`, `accent`, `error`, `info`, `success`, `warning`, `background`, `background2`, `background3`. Each becomes a `--jade-<name>` CSS variable, plus `--jade-inverse` (white on dark variants, black on light ones). For colors that meet WCAG contrast by construction, the built-in themes also ship [semantic tokens](semantic-tokens.md), and your own themes can opt in.
+Available colors: `primary`, `secondary`, `accent`, `error`, `info`, `success`, `warning`, `background`. `primary` and `background` are enough: a role you leave out is derived from `primary`. The [semantic tokens](semantic-tokens.md) are generated from them, so text meets WCAG contrast by construction: `--jade-fill-primary` is `primary` as you wrote it, `--jade-bg` is `background`, and the cards, borders and texts come out around them. There are also `--jade-inverse` (white on dark variants, black on light ones) and `--jade-scheme` (the opposite).
 
-Each variant is applied as `<html data-jade-theme="<id>">`, and the id is also its Vuetify theme name. It defaults to `<theme>-<mode>` (`summerSale-light`); set `id` on a variant to choose it. The built-in themes keep the ids they had before light/dark became separate: `dark` and `light` for Venix, `carnaval`, `natal` and `halloween` for the dark seasonal variants (their light ones are `carnaval-light` and so on). Easter and Valentine's Day, added later, use the default ids (`pascoa-light`, `namorados-dark`…).
+Each variant is applied as `<html data-jade-theme="<id>">`, and the id is also its Vuetify theme name. It defaults to `<theme>-<mode>` (`summerSale-light`); set `id` on a variant to choose it. The one exception is Venix, whose variants are `light` and `dark`.
 
 ## Fixed colors
 
@@ -108,11 +108,11 @@ A group's colors are named `<group>-<name>` (`rarity-rare`); a color on its own 
 .glow { box-shadow: 0 0 12px var(--jade-fixed-rarity-legendary); }
 ```
 
-The tokens are written for the page of every theme variant (with or without `tokens: true`; without, over the backgrounds the theme writes), and again inside its [bold panel](semantic-tokens.md#brand-areas) and [side menu](semantic-tokens.md#side-menu), so a rarity name reads in a colored header too. On a dark theme where the colors already read, `text-fixed-*` and `border-fixed-*` are the colors as given: nothing about the art changes. With [`contrast: 'AAA'`](semantic-tokens.md) (or `highContrast`, for visitors who ask their system for more contrast) `text-fixed-*` reaches 7:1 like the other text tokens; `on-fixed-*` stays the better of black and white, which may fall short of 7:1 on a mid-tone color.
+The tokens are written for the page of every theme variant, and again inside its [bold panel](semantic-tokens.md#brand-areas) and [side menu](semantic-tokens.md#side-menu), so a rarity name reads in a colored header too. On a dark theme where the colors already read, `text-fixed-*` and `border-fixed-*` are the colors as given: nothing about the art changes. With [`contrast: 'AAA'`](semantic-tokens.md) (or `highContrast`, for visitors who ask their system for more contrast) `text-fixed-*` reaches 7:1 like the other text tokens; `on-fixed-*` stays the better of black and white, which may fall short of 7:1 on a mid-tone color.
 
 To keep a group in order (rarities by rank), keep the keys in that order: the CSS, the types and `useJade().fixed` follow it. What the color means (that epic is above rare) stays with your app.
 
-**In JavaScript.** `useJade().fixed` has each color as given (`fixed['rarity-rare']` is `'#60CDFF'`), for what CSS can't paint, such as a canvas; the names are typed from your config. The tokens placed for the theme in effect are in `useJade().tokens.current` (`'text-fixed-rarity-rare'`…), on every variant, also one without `tokens: true`.
+**In JavaScript.** `useJade().fixed` has each color as given (`fixed['rarity-rare']` is `'#60CDFF'`), for what CSS can't paint, such as a canvas; the names are typed from your config. The tokens placed for the theme in effect are in `useJade().tokens.current` (`'text-fixed-rarity-rare'`…).
 
 **With UnoCSS**, pass the same object to the preset (keep it in a file both configs import): `jadeUnoPreset({ fixed })` adds `jade-fixed-rarity-rare`, `jade-text-fixed-rarity-rare` and the other classes. See [UnoCSS preset](unocss.md).
 
@@ -140,10 +140,6 @@ venixJade: {
 ```
 
 With or without the animation, the switch is the same: `data-jade-theme` changes at once, integrations (such as [Vuetify](vuetify.md)) follow it in the same step, and the custom cursor is only pinned while an animation runs.
-
-## Flat format (deprecated)
-
-Before themes had two variants, each one was a single flat set of colors with a `dark` flag (`summerSale: { dark: false, primary: '#FF8A00' }`), and built-in themes were overridden by variant name (`dark: { primary: '#FF6B6B' }`). Both still work: a flat theme becomes a theme with only that variant (same `data-jade-theme` id as before), and an override by variant name lands on that variant. Each one logs a `[jade]` warning at build time pointing at the new format; the flat format will be removed in 2.0.
 
 ## Related
 

@@ -102,7 +102,7 @@ See [Modules](#modules) for what each one does.
 That's it: visitors can now pick a theme and a mode, and turn the custom scrollbar, cursor and font off. See [Theme switcher](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/theme-switcher.md) for its props, settings and styling, or [`useJade()`](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/use-jade.md) to build your own controls.
 
 > [!NOTE]
-> Coming from 1.5 or earlier? `venixTheme`, `useVenixTheme()`, `<VenixThemeSwitcher>` and the other old names still work while `legacyNames` is on (the default), until 2.0.0. **On a new project, turn them off** with `venixJade: { legacyNames: false }`. See [Names and compatibility](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/compatibility.md).
+> Coming from 1.x? See [Migrating to 2.0](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/migration-v2.md): the build and the audit point out what to change, and visitors keep their saved theme.
 
 ## Documentation
 
@@ -110,7 +110,7 @@ Each module and component has its own guide in [`docs/guide/`](https://github.co
 
 ### Modules
 
-Jade is a set of independent modules, each configured under its own key in `venixJade`. Every key accepts `false` (disable), `true` (enable with defaults) or an object (enable and customize); `vuetify0` and `legacyNames` are only `true` or `false`:
+Jade is a set of independent modules, each configured under its own key in `venixJade`. Every key accepts `false` (disable), `true` (enable with defaults) or an object (enable and customize); `vuetify0` is only `true` or `false`:
 
 | Module | Key | Default | What it does |
 | ------ | --- | ------- | ------------ |
@@ -122,8 +122,6 @@ Jade is a set of independent modules, each configured under its own key in `veni
 | [Icons](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/icons.md) | `icon` | `true` | `<JadeIcon>`: emoji, Iconify (bundled offline) or inline SVG through one component |
 | [Vuetify](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/vuetify.md) | `vuetify` | `false` | Registers the color themes with Vuetify and keeps it in sync |
 | [Vuetify0](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/vuetify0.md) | `vuetify0` | `false` | Paints Vuetify0 with the theme and keeps its theme state in step |
-| [Tokens on every theme](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/semantic-tokens.md#built-in-themes-and-experimental) | `experimental` | `false` | The [semantic color tokens](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/semantic-tokens.md) on your own themes too, and on Vuetify |
-| [Old names](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/compatibility.md) | `legacyNames` | `true` | Also writes the names used up to 1.5; turn it off on a new project |
 
 ### Themes, components and tools
 
@@ -131,7 +129,7 @@ Jade is a set of independent modules, each configured under its own key in `veni
 | ----- | ------------ |
 | [Seasonal themes](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/seasonal-themes.md) | Dates, movable holidays, dates by language, your own seasons |
 | [Accessibility themes](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/accessibility-themes.md) | High contrast, color blindness, photophobia, dyslexia |
-| [Semantic tokens](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/semantic-tokens.md) | Token names, brand areas, side menu, contrast, `experimental` |
+| [Semantic tokens](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/semantic-tokens.md) | Token names, brand areas, side menu, contrast |
 | [Theme switcher](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/theme-switcher.md) | `<JadeThemeSwitcher>`: props, events, settings, styling |
 | [Theme lab](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/theme-lab.md) (experimental) | Letting the visitor edit the theme's colors |
 | [`useJade()`](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/use-jade.md) | The composable behind your own controls, typed theme names |
@@ -146,13 +144,13 @@ The [Vuetify](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/vuet
 | ----- | ------------ |
 | [UnoCSS preset](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/unocss.md) | Theme colors and tokens as utility classes |
 | [Content-Security-Policy](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/content-security-policy.md) | The inline theme script under a strict CSP |
-| [Names and compatibility](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/compatibility.md) | The names used up to 1.5 and `legacyNames` |
+| [Migrating to 2.0](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/migration-v2.md) | What changed from 1.x, and what to write instead |
 | [Third-party packages](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/third-party-packages.md) | What comes from others, and the licenses |
 | [Brand](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/brand.md) | The Jade logo |
 
 ## Development
 
-Working on Jade itself? See [development](https://github.com/Venix-Sistemas/jade/blob/master/docs/development/setup.md): the commands, the [playground](https://github.com/Venix-Sistemas/jade/tree/master/playground) and the plan for 2.0.0.
+Working on Jade itself? See [development](https://github.com/Venix-Sistemas/jade/blob/master/docs/development/setup.md): the commands, the [playground](https://github.com/Venix-Sistemas/jade/tree/master/playground) and the notes on 2.0.0.
 
 ## License
 

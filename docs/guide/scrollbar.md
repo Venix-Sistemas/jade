@@ -22,8 +22,8 @@ venixJade: {
     width: 'auto', // 10px for the overlay scrollbar
     borderRadius: '8px',
     borderWidth: '3px', // native scrollbar only
-    // A theme color name (follows the active theme) or any CSS color; `border` is native only
-    colors: { thumb: 'primary', thumbHover: 'secondary', track: 'background2', border: 'background3' },
+    // A theme color or a semantic token (both follow the active theme), or any CSS color; `border` is native only
+    colors: { thumb: 'primary', thumbHover: 'secondary', track: 'bg-subtle', border: 'bg-muted' },
   },
 }
 ```

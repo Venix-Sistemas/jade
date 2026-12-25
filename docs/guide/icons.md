@@ -88,7 +88,7 @@ If a referenced collection can't be found, `@nuxt/icon` fetches it from the Icon
 A theme's `icon` (shown by pickers such as `<JadeThemeSwitcher>`) is either a plain emoji, like `"icon": "🌙"`, or an object with up to three variants:
 
 ```json
-"natal": {
+"christmas": {
   "icon": {
     "emote": "🎄",
     "css": "mdi:pine-tree-variant",

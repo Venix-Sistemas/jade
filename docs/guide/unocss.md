@@ -7,7 +7,7 @@
   <a href="https://unocss.dev"><img alt="requires: UnoCSS" src="https://img.shields.io/badge/requires-UnoCSS-1F6FEB?style=for-the-badge"></a>
 </p>
 
-Add the preset to your `uno.config.ts` to use the theme colors as utilities (`text-primary`, `bg-background2`, `border-accent`, …):
+Add the preset to your `uno.config.ts` to use the theme colors as utilities (`bg-primary`, `bg-background`, `border-accent`, …):
 
 ```typescript
 // uno.config.ts
@@ -22,11 +22,11 @@ export default defineConfig({
 })
 ```
 
-It maps every [theme color](colors.md#themes), plus `inverse`, to its CSS variable (`primary: 'var(--jade-primary)'`, …), so utilities follow the active theme. Colors you define yourself in `uno.config.ts` take precedence.
+It maps every [theme color](colors.md#themes), plus `inverse`, to the token of that color as the theme sets it (`primary: 'var(--jade-fill-primary)'`, `background: 'var(--jade-bg)'`, …), so utilities follow the active theme. Colors you define yourself in `uno.config.ts` take precedence.
 
 Vuetify has classes of the same name for the brand and status colors (`text-primary`, `text-success`…). With [`vuetify: true`](vuetify.md), the components that use one as their text color still get the readable shade; on your own elements, `text-success` is the theme color as it is.
 
-The [semantic tokens](semantic-tokens.md) are classes named after their CSS variable, with the `jade-` prefix: `--jade-bg-subtle` → `jade-bg-subtle`, `jade-text-muted`, `jade-border-strong`, `jade-fill-primary`, `jade-on-primary`, `hover:jade-bg-hover`. Each sets the property the token is for (`bg-*` and `fill-*` the background, `text-*` and `on-*` the text color, `border-*` the border color). The prefix keeps them apart from other color systems' classes (Vuetify's `text-primary`, or the `text-muted` and `bg-muted` of Bootstrap and shadcn), and from the plain `bg-primary` / `text-primary` above. They are rules, not theme colors, so there is no `/50` opacity (it doesn't apply to a `var()` anyway) and no ring, divider or gradient version. They only have a value on themes with `tokens: true`. Pass `jadeUnoPreset({ tokens: false })` to leave them out.
+The [semantic tokens](semantic-tokens.md) are classes named after their CSS variable, with the `jade-` prefix: `--jade-bg-subtle` → `jade-bg-subtle`, `jade-text-muted`, `jade-border-strong`, `jade-fill-primary`, `jade-on-primary`, `hover:jade-bg-hover`. Each sets the property the token is for (`bg-*` and `fill-*` the background, `text-*` and `on-*` the text color, `border-*` the border color). The prefix keeps them apart from other color systems' classes (Vuetify's `text-primary`, or the `text-muted` and `bg-muted` of Bootstrap and shadcn), and from the plain `bg-primary` / `text-primary` above. They are rules, not theme colors, so there is no `/50` opacity (it doesn't apply to a `var()` anyway) and no ring, divider or gradient version. Pass `jadeUnoPreset({ tokens: false })` to leave them out.
 
 The [fixed colors](colors.md#fixed-colors) (`color.fixed`) have classes too, once the preset knows their names: pass it the same object as the module option, from a file both configs import.
 

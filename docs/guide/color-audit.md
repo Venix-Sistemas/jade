@@ -16,12 +16,13 @@ Pass folders to check only them (`npx venix-jade audit app components`; the defa
 
 | Code finding | What it catches |
 | --- | --- |
-| `brand-text` | A theme color as it is (`--jade-primary`, `--jade-fill-*`) used as text, also through your own variables (a warning for `rgb(var(--v-theme-primary))`; classes such as `text-primary` are left to the screen check) |
+| `brand-text` | A theme color as it is (`--jade-fill-*`) used as text, also through your own variables (a warning for `rgb(var(--v-theme-primary))`; classes such as `text-primary` are left to the screen check) |
 | `on-mismatch` | Text over a fill that isn't its `--jade-on-*`, or an `on-*` color off its fill |
 | `fixed-color` | A literal color in text or backgrounds, also in `:style`, scripts and props such as `color="red"` (a warning on outlines, colored shadows and plain `.ts`/`.js` files) |
 | `new-color` | A variable of the project holding a literal color (`--brand: #f0a`, `$brand`, `@brand`) |
 | `palette-class` | A utility class with its own color: `text-red-500`, `text-red-darken-2`, `bg-white`, `bg-[#123456]` |
 | `unknown-var` | A `--jade-*` variable or `jade-*` class that doesn't exist, with the closest one |
+| `old-name` | A name from 1.x that no longer exists (`--jade-primary`, `--color-*`, `useVenixTheme`, `<VenixIcon>`, `bg-background2`…), with the new one. A `--color-*` or `--font-*` your own CSS sets is left alone. See [Migrating to 2.0](migration-v2.md) |
 | `faded`, `mixed-color` | Warnings: text faded with `opacity`, colors mixed with `color-mix()` or made from a token (`rgb(from var(--jade-fill-warning) r g b / 0.5)`, fine for a glow, not for text) |
 | `surface-shadow` | A warning: a shadow made of a background token (`--jade-bg`…), which is white on a light theme; use `--jade-shadow-*` |
 | `system-cursor` | A warning: `cursor: pointer`, `default`, `text`, `grab` or `grabbing` written as the system's keyword, which shows the system's cursor over the theme's; use `var(--jade-cursor-grab, grab)`. Quiet when the project turns the [cursor](cursor.md) off |

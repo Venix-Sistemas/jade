@@ -14,18 +14,18 @@ Replaces the default, pointer and text cursors, and the open and closed hands fo
   <img src="../images/readme/cursor.png" alt="The default, pointer and text cursors, and the open hand for dragging" width="800">
 </p>
 
-- **`defaultCursors`**: the default cursors, the module's fire images unless you set your own. They show on themes set to `'base'` (Venix), with `themed: false` and for themes without a `primary`. They are not the fallback of the drawn cursors: when the browser can't show a drawn one (Chromium may refuse it near the edges of the window), the system's cursor shows.
+- **`defaultCursors`**: your own images, for the themes set to `'base'`, with `themed: false` and for themes without a `primary`. The module has none of its own: a cursor without an image is the system's. They are not the fallback of the drawn cursors: when the browser can't show a drawn one (Chromium may refuse it near the edges of the window), the system's cursor shows.
 - **`themed`** (on by default): draws each cursor as an SVG in the active color theme's `primary`, so it changes along with the theme. Custom themes get one too, with nothing to draw. The fill is a very light tint of that color, close to the system's white arrow, so the cursor is easy to find in both modes; the black outline keeps it visible on a light page.
-- **The hands** show over elements marked `draggable="true"` (closed while held), Vuetify's draggable components and the `cursor-grab`/`cursor-grabbing` classes. The module's fire images have no hands, so on a theme set to `'base'` (Venix) they are drawn in its color, unless you add `grab` and `grabbing` images to `defaultCursors` (or set `themed: false`, for the system's). During a native drag and drop the browser picks the cursor.
-- **`themeCursors`**: the cursor of a single color theme, by theme name (both modes) or variant id (just that one, which wins over the theme name). It is merged with the module's own entry, `venix: 'base'`, which keeps the Venix theme on the default cursors.
+- **The hands** show over elements marked `draggable="true"` (closed while held), Vuetify's draggable components and the `cursor-grab`/`cursor-grabbing` classes. On a theme set to `'base'` they are drawn in its color, unless you add `grab` and `grabbing` images to `defaultCursors` (or set `themed: false`, for the system's). During a native drag and drop the browser picks the cursor.
+- **`themeCursors`**: the cursor of a single color theme, by theme name (both modes) or variant id (just that one, which wins over the theme name).
 
 <p align="center">
-  <img src="../images/readme/cursor-themes.png" alt="The cursors of each built-in theme, dark and light: Venix on the fire images ('base'), Carnival, Easter, Christmas and Halloween drawn in their own color ('themed')" width="800">
+  <img src="../images/readme/cursor-themes.png" alt="The cursors of each built-in theme, dark and light: each one drawn in its own color" width="800">
 </p>
 
 | `themeCursors` value | Cursor shown |
 | --- | --- |
-| `'base'` | the `defaultCursors` (the module's fire cursors, unless you set your own); a hand without an image is drawn |
+| `'base'` | your `defaultCursors`, or the system's cursor for one without an image; a hand without one is drawn |
 | `'themed'` | drawn in a light tint of the theme's `primary` |
 | `'none'` | no custom cursor: the operating system's own |
 | `{ pointer: { path, hotspot } }` | its own images; the cursors left out show as if the theme had no entry |
@@ -44,11 +44,11 @@ venixJade: {
     themeCursors: {
       // Its own pointer; default and text are still drawn in its color
       'halloween': { pointer: { path: '/cursors/pumpkin.png', hotspot: '8 0' } },
-      'natal': 'none',
-      // Drawn in its color, instead of the default cursors
-      'venix': 'themed',
+      'christmas': 'none',
+      // Your images, instead of the drawn cursors
+      'venix': 'base',
       // Only the light variant of Carnival
-      'carnaval-light': 'base',
+      'carnival-light': 'base',
     },
   },
 }
@@ -75,9 +75,6 @@ The module already gives the variables to what browsers and Vuetify 4 style with
 ```
 
 Or the class `cursor-default` on those rows (`:row-props="row => ({ class: row.item.locked && 'cursor-default' })"`). Links, buttons, `[role="button"]`, text fields and disabled elements keep `!important`, so the pointer shows over everything inside a link or button and the arrow over a disabled one; for these, change the cursor with `!important` too (`!cursor-default` in UnoCSS).
-
-> [!NOTE]
-> `defaultCursors` was called `cursors` up to 1.2. The old name still works, with a warning, until 2.0.
 
 > [!NOTE]
 > Keep cursor images at **32×32 pixels or smaller**. Browsers accept larger cursors (Chromium up to 128×128), but Chromium falls back to the system cursor whenever a cursor larger than 32×32 would overlap the browser UI, so it flickers near the edges of the window.

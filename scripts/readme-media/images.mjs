@@ -234,12 +234,11 @@ async function cursorThemes() {
         document.querySelectorAll('.__cell').forEach(e => e.remove())
         const cs = getComputedStyle(document.documentElement)
         const cursor = name => { const m = /url\\((["']?)(.*?)\\1\\)/.exec(cs.getPropertyValue('--jade-cursor-' + name)); return m && m[2] }
-        const base = ${JSON.stringify(theme)} === 'Venix'
         const cell = document.createElement('div')
         cell.className = '__cell'
         cell.style.cssText = 'position:fixed;left:24px;top:24px;width:288px;padding:14px;border-radius:12px;background:var(--pg-surface);border:1px solid var(--pg-border);z-index:99999;box-sizing:content-box;font-family:inherit'
         const tiles = ['default', 'pointer', 'text'].map(n => '<div style="flex:1;border-radius:10px;background:var(--pg-surface-muted);padding:10px 0 8px;text-align:center"><img src="' + cursor(n) + '" style="height:44px;display:block;margin:0 auto 6px"><span style="font-size:0.85rem;color:var(--pg-label)">' + n + '</span></div>').join('')
-        cell.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><strong style="font-size:1.1rem;color:var(--pg-label);font-weight:600">' + ${JSON.stringify(theme + ' · ' + mode)} + '</strong><span style="font-size:0.7rem;padding:0.15rem 0.5rem;border-radius:6px;background:var(--pg-surface-muted);color:var(--pg-accent)">' + (base ? 'base' : 'themed') + '</span></div><div style="display:flex;gap:10px">' + tiles + '</div>'
+        cell.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><strong style="font-size:1.1rem;color:var(--pg-label);font-weight:600">' + ${JSON.stringify(theme + ' · ' + mode)} + '</strong><span style="font-size:0.7rem;padding:0.15rem 0.5rem;border-radius:6px;background:var(--pg-surface-muted);color:var(--pg-accent)">themed</span></div><div style="display:flex;gap:10px">' + tiles + '</div>'
         document.body.appendChild(cell)
       })()`)
       await wait(500)

@@ -13,7 +13,7 @@ These cookies remember the visitor's choices between visits, for a year:
 | ------------------------ | ------------------------------------------------------------------------------------------------------- |
 | `venix-theme-preference` | The theme the visitor picked (`'system'`, `'venix'`, a custom theme…); not written until they pick one |
 | `venix-theme-mode`       | The chosen mode (`'system'`, `'light'`, `'dark'`)                                                        |
-| `venix-theme-resolved`   | The variant last applied (e.g. `'natal-light'`) — lets SSR guess light or dark when the mode is `'system'` |
+| `venix-theme-resolved`   | The variant last applied (e.g. `'christmas-light'`) — lets SSR guess light or dark when the mode is `'system'` |
 | `venix-scrollbar`, `venix-cursor`, `venix-font` | `'off'` when the visitor turned the custom scrollbar, cursor or font off, `'on'` otherwise |
 | `jade-theme-custom` | The visitor's choices in the [theme lab](theme-lab.md), with `color.lab` |
 
