@@ -36,6 +36,4 @@ export interface CursorConfig {
    * the theme name. Merged with the module's own (`venix: 'base'`).
    */
   themeCursors?: Record<string, ThemeCursor>
-  /** @deprecated Renamed to `defaultCursors`; removed in 2.0. */
-  cursors?: Record<string, CursorImage>
 }

@@ -32,8 +32,8 @@ const theme: ResolvedTheme = buildResolvedTheme({
       dateRange: { start: '12', end: '01-03' },
       light: { primary: '#000000' },
     },
-    // Formato plano (obsoleto)
-    legado: { dark: false, primary: '#123456' },
+    // Só uma variante, com o id do tema
+    legado: { light: { id: 'legado', primary: '#123456' } },
   },
 })
 

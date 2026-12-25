@@ -28,17 +28,16 @@ describe('findThemeConfigIssues', () => {
     expect(messages.join('\n')).toContain('`color.themes.promo.light.secondary`')
   })
 
-  it('checks the flat format too, and an override of a built-in theme', () => {
-    expect(issues({ old: { dark: true, primary: 'blue' } })[0]).toContain('`color.themes.old.primary`')
+  it('checks an override of a built-in theme too', () => {
     expect(issues({ venix: { dark: { primary: 'tomato' } } })[0]).toContain('`color.themes.venix.dark.primary`')
   })
 
   it('warns about a name that does not exist, with the closest one', () => {
-    const messages = issues({ promo: { surface: 'bold', light: { primry: '#ff0000', zzzzzz: 1 } } as never })
+    const messages = issues({ promo: { bordres: 'soft', light: { primry: '#ff0000', zzzzzz: 1 } } as never })
 
     expect(messages).toHaveLength(3)
-    expect(messages[0]).toContain('`color.themes.promo.surface` is not a theme option')
-    expect(messages[0]).toContain('Did you mean `surfaces`?')
+    expect(messages[0]).toContain('`color.themes.promo.bordres` is not a theme option')
+    expect(messages[0]).toContain('Did you mean `borders`?')
     expect(messages[1]).toContain('Did you mean `primary`?')
     expect(messages[2]).not.toContain('Did you mean')
   })
@@ -52,23 +51,34 @@ describe('findThemeConfigIssues', () => {
   })
 
   it('warns about a choice with a value that does not exist', () => {
-    const messages = issues({ promo: { brandAreas: 'bold', light: { neutralTint: 'strong', menu: 'faint' }, dark: { neutralBackgrounds: 'yes' } } as never })
+    const messages = issues({ promo: { brandAreas: 'bold', light: { neutralTint: 'strong', menu: 'faint' }, dark: { backgroundTone: 'yes' } } as never })
 
     expect(messages).toHaveLength(3)
     expect(messages[0]).toContain('`color.themes.promo.brandAreas` is `"bold"`')
     expect(messages[0]).toContain('(`true`, `false`)')
     expect(messages[1]).toContain('(`true`, `false`, `\'vivid\'`, `\'gray\'`)')
-    expect(messages[2]).toContain('`color.themes.promo.dark.neutralBackgrounds`')
+    expect(messages[2]).toContain('`color.themes.promo.dark.backgroundTone`')
   })
 
-  it('accepts every documented option, in both formats', () => {
+  it('says what replaces what 2.0 removed', () => {
+    const messages = issues({ promo: { surfaces: 'bold', dark: true, primary: '#ff0000' }, other: { light: { primary: '#ff0000', neutralBackgrounds: true } } } as never)
+
+    expect(messages).toHaveLength(4)
+    expect(messages[0]).toContain('`color.themes.promo.surfaces` was removed in 2.0')
+    expect(messages[0]).toContain('`brandAreas: true`')
+    expect(messages[1]).toContain('`color.themes.promo.dark` is `true`, from the format of 1.x')
+    expect(messages[2]).toContain('`color.themes.promo.primary` is ignored there: it goes inside `light` or `dark`')
+    expect(messages[3]).toContain('`color.themes.other.light.neutralBackgrounds` was removed in 2.0')
+    expect(messages[3]).toContain('`neutralTint: \'gray\'`')
+  })
+
+  it('accepts every documented option', () => {
     expect(issues({
       full: {
         accessibility: true, prefersContrast: true, contrast: 'AAA', translations: { 'en-US': 'Full' }, icon: '🎨', tokens: { 'bg-subtle': 'neutral-3' },
-        neutralTint: 'gray', brandAreas: true, surfaces: 'bold', borders: 'soft', menu: 'plain', backgroundTone: 'brand', neutralBackgrounds: true,
-        light: { id: 'full', primary: '#ff0000', background: '#fff', background2: '#eee', background3: '#ddd', neutralTint: false, brandAreas: false, surfaces: 'soft', borders: 'default', menu: 'faint', backgroundTone: 'theme', neutralBackgrounds: false },
+        neutralTint: 'gray', brandAreas: true, borders: 'soft', menu: 'plain', backgroundTone: 'brand',
+        light: { id: 'full', primary: '#ff0000', background: '#fff', background2: '#eee', background3: '#ddd', neutralTint: false, brandAreas: false, borders: 'default', menu: 'faint', backgroundTone: 'theme' },
       },
-      old: { dark: true, primary: '#ff0000', translations: { 'en-US': 'Old' } },
     })).toEqual([])
   })
 

@@ -45,16 +45,12 @@ export interface ThemeVariant extends ThemePalette {
   neutralTint?: NeutralTint
   /** `ThemeMeta.brandAreas` for this variant only; wins over the theme's. */
   brandAreas?: boolean
-  /** @deprecated Use `brandAreas` or `neutralTint`. See `ThemeMeta.surfaces`. */
-  surfaces?: ThemeSurfaces
   /** `ThemeMeta.borders` for this variant only; wins over the theme's. */
   borders?: ThemeBorders
   /** `ThemeMeta.menu` for this variant only; wins over the theme's. */
   menu?: ThemeMenu
   /** `ThemeMeta.backgroundTone` for this variant only; wins over the theme's. */
   backgroundTone?: BackgroundTone
-  /** @deprecated Use `neutralTint: 'gray'`. See `ThemeMeta.neutralBackgrounds`. */
-  neutralBackgrounds?: boolean
 }
 
 /** What a theme is called, how it's drawn and when it's active — shared by both variants. */
@@ -143,14 +139,6 @@ export interface ThemeMeta {
    */
   brandAreas?: boolean
   /**
-   * The older name of two options: `'bold'` is `brandAreas: true`, `'soft'` is
-   * `neutralTint: true` and `'vivid'` is `neutralTint: 'vivid'`. It wins over
-   * them when they are next to it.
-   *
-   * @deprecated Use `brandAreas` or `neutralTint`. Removed in 2.0.
-   */
-  surfaces?: ThemeSurfaces
-  /**
    * Only with `tokens`. How much the outlines of cards, panels and menus stand
    * out:
    *
@@ -190,13 +178,6 @@ export interface ThemeMeta {
    *   theme's page has. A gray `primary` gives a gray page.
    */
   backgroundTone?: BackgroundTone
-  /**
-   * Turns the backgrounds the theme writes gray. Default: `false`.
-   *
-   * @deprecated Use `neutralTint: 'gray'`, the same as this with
-   * `neutralTint: false`. Removed in 2.0.
-   */
-  neutralBackgrounds?: boolean
 }
 
 /** How much color the neutrals take. See `ThemeMeta.neutralTint`. */
@@ -211,11 +192,8 @@ export type ThemeMenu = 'plain' | 'faint' | 'soft' | 'bold'
 /** How much the card and menu outlines stand out. See `ThemeMeta.borders`. */
 export type ThemeBorders = 'default' | 'soft'
 
-/** @deprecated The values of `ThemeMeta.surfaces`. Removed in 2.0. */
-export type ThemeSurfaces = 'soft' | 'vivid' | 'bold'
-
 /**
- * A theme in the grouped format: shared metadata plus a `light` and/or a
+ * An entry of `color.themes`: shared metadata plus a `light` and/or a
  * `dark` variant. The user picks the theme and the mode independently; the
  * applied colors are the variant matching the mode.
  */
@@ -226,9 +204,7 @@ export interface ThemeDefinition extends ThemeMeta {
 
 /**
  * A single concrete set of colors, flagged light or dark. This is how
- * resolved variants are stored (`ColorsConfig.themes`), and also the legacy
- * flat config format — deprecated in `color.themes` in favor of
- * `ThemeDefinition`.
+ * resolved variants are stored (`ColorsConfig.themes`).
  */
 export interface ThemeColors extends ThemeMeta, ThemePalette {
   dark?: boolean
@@ -240,8 +216,8 @@ export interface ThemeColors extends ThemeMeta, ThemePalette {
   surfaceBase?: string
 }
 
-/** An entry of `color.themes`: the grouped format, or the deprecated flat one. */
-export type ThemeEntry = ThemeDefinition | ThemeColors
+/** An entry of `color.themes`. */
+export type ThemeEntry = ThemeDefinition
 
 /** A selectable theme after resolution: its metadata and the ids of its variants. */
 export interface ResolvedThemeGroup extends ThemeMeta {

@@ -173,11 +173,6 @@ describe('neutralTint: "gray"', () => {
     expect(chromaOf(themes[groups.natal!.variants.dark!]!.background!)).toBeGreaterThan(0.004)
   })
 
-  it.each([undefined, 'theme', 'neutral', 'brand'] as const)('o nome antigo, `neutralBackgrounds` com `neutralTint: false`, dá as mesmas cores (página: %s)', (backgroundTone) => {
-    const resolve = (options: object) => normalizeColorThemes({ t: { tokens: true, ...options, backgroundTone, light: CARNAVAL } }).themes['t-light']
-    expect(resolve({ neutralTint: 'gray' })).toEqual(resolve({ neutralTint: false, neutralBackgrounds: true }))
-  })
-
   it('sem ele, `neutralTint: false` não mexe no fundo que o projeto escreveu', () => {
     const { themes } = normalizeColorThemes({ posto: { tokens: true, neutralTint: false, light: { primary: '#008829', background: '#F5FBF7' } } })
     expect(themes['posto-light']!.background).toBe('#F5FBF7')

@@ -7,7 +7,7 @@ import { COLOR_PROPERTIES, DEFAULT_THEME } from '../shared/constants'
 import { findTokenContrastIssues, findTokenOverrideIssues } from '../shared/css/tokens'
 import { resolveContrast } from '../shared/utils/contrast'
 import { normalizeFixedColors } from '../shared/utils/fixed-colors'
-import { findDeprecatedNeutralBackgrounds, findDeprecatedSurfaces, findDeprecatedThemeEntries, findThemeConfigIssues, overridesBrandColors } from '../shared/utils/merge-themes'
+import { findThemeConfigIssues, overridesBrandColors } from '../shared/utils/merge-themes'
 import { findUnknownKeys } from '../shared/utils/options'
 import { resolveThemeColorName } from '../shared/utils/theme-color'
 import { buildResolvedTheme, findInvalidDefaultColor, getBaseThemeEntries } from '../shared/utils/theme-config'
@@ -59,16 +59,11 @@ export function findColorOptionIssues(option: ModuleOptions['color'], colors: Co
   }
 
   const baseThemes = getBaseThemeEntries()
-  messages.push(
-    ...findDeprecatedThemeEntries(baseThemes, colors.themes),
-    ...findDeprecatedSurfaces(baseThemes, colors.themes),
-    ...findDeprecatedNeutralBackgrounds(baseThemes, colors.themes),
-  )
   if (!colors.enabled) return messages
 
   messages.push(...findThemeConfigIssues(baseThemes, colors.themes))
   messages.push(...normalizeFixedColors(colors.fixed).issues.map(message => `${message} It was left out of \`color.fixed\`.`))
-  if (!colors.allowVenixOverride && overridesBrandColors(baseThemes, colors.themes)) {
+  if (!colors.allowVenixOverride && overridesBrandColors(colors.themes)) {
     messages.push('`color.themes` changes the colors of `venix`, the Venix Sistemas brand theme. For another identity, add a theme of your own (e.g. `color.themes.myBrand`) and set `color.defaultColor` to its name; Venix stays in the switcher next to it. Set `color.allowVenixOverride: true` if changing Venix is intended.')
   }
 

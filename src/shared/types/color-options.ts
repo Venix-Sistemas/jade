@@ -12,9 +12,8 @@ export interface ColorOptions {
    */
   defaultColor: string
   /**
-   * Override or add themes. Use the grouped format
-   * (`{ translations, icon, light: {...}, dark: {...} }`); the flat format
-   * (`{ dark: true, primary, ... }`) still works but is deprecated.
+   * Override or add themes:
+   * `{ translations, icon, light: {...}, dark: {...} }`.
    *
    * `venix` is the brand theme of Venix Sistemas: don't change its colors.
    * For another identity (a client's brand, say), add a new theme here and
@@ -25,8 +24,7 @@ export interface ColorOptions {
   /**
    * Preferred variant for each theme's icon when `icon` is an object
    * (`ThemeIconFormats`). Default: `'svg'`. Falls back to `'emote'` when the
-   * theme doesn't define the chosen format, or when `icon` is just a string
-   * (legacy format).
+   * theme doesn't define the chosen format, or when `icon` is just an emoji.
    */
   iconFormat: 'emote' | 'css' | 'svg'
   /**

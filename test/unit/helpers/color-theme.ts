@@ -25,7 +25,7 @@ export function colorTheme(contrast: ContrastLevel, highContrast: boolean) {
           dark: { primary: '#111111', background: '#2A0033', borders: 'soft', menu: 'bold' },
         },
         // Só um fundo, no meio da escala de luminosidade
-        cinza: { dark: false, primary: '#808080', background: '#9A9A9A', neutralTint: false },
+        cinza: { neutralTint: false, light: { id: 'cinza', primary: '#808080', background: '#9A9A9A' } },
       },
     },
   })

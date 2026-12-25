@@ -123,23 +123,6 @@ describe('brandAreas e neutralTint', () => {
     expect(page(GREEN)).toEqual(page({ ...GREEN, brandAreas: undefined, neutralTint: 'vivid' }))
   })
 
-  it.each([['soft', true], ['vivid', 'vivid']] as const)('deve trocar o nome antigo `surfaces: "%s"` por `neutralTint: %s` sem áreas da marca, que ganha do definido', (surfaces, neutralTint) => {
-    const light = { primary: '#2D900C', background: '#FFFFFF' }
-    const dark = { primary: '#4CAF50', background: '#121212' }
-    const resolve = (options: object) => normalizeColorThemes({ t: { tokens: true, ...options, light, dark } }).themes
-    expect(resolve({ surfaces })).toEqual(resolve({ neutralTint, brandAreas: false }))
-    expect(resolve({ surfaces, neutralTint: false, brandAreas: true })).toEqual(resolve({ neutralTint, brandAreas: false }))
-  })
-
-  it('deve trocar o nome antigo `surfaces: "bold"` por `brandAreas: true`, também numa variante só', () => {
-    const light = { primary: '#2D900C', background: '#FFFFFF' }
-    const dark = { primary: '#4CAF50', background: '#121212' }
-    const resolve = (theme: object, variant: object) => normalizeColorThemes({ t: { tokens: true, ...theme, light, dark: { ...dark, ...variant } } }).themes
-    expect(resolve({ surfaces: 'bold' }, {})).toEqual(resolve({ brandAreas: true }, {}))
-    expect(resolve({}, { surfaces: 'bold' })).toEqual(resolve({}, { brandAreas: true }))
-    expect(resolve({ surfaces: 'bold' }, { surfaces: 'soft' })).toEqual(resolve({ brandAreas: true }, { neutralTint: true, brandAreas: false }))
-  })
-
   it('`brandAreas: false` tira as áreas da marca de uma variante clara, sem escolher os neutros', () => {
     expect(generateBoldSurface({ ...GREEN, brandAreas: false })).toBeNull()
     expect(page({ ...GREEN, brandAreas: false })).toEqual(page({ ...GREEN, brandAreas: undefined, neutralTint: true }))

@@ -163,13 +163,11 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     const issues = [
       ...findUnknownKeys('venixJade', options, Object.keys(DEFAULT_OPTIONS)),
       ...findColorOptionIssues(options.color, colorOptions, theme),
+      ...findUnknownKeys('cursor', options.cursor, ['enabled', 'themed', 'defaultCursors', 'themeCursors']),
     ]
     for (const message of issues) useLogger('jade').warn(message)
     colorOptions.contrast = resolveContrast(colorOptions.contrast)
     const themeColorMeta = resolveThemeColorName(colorOptions.themeColorMeta)
-    if (typeof options.cursor === 'object' && options.cursor?.cursors) {
-      useLogger('jade').warn('`cursor.cursors` is deprecated and stops working in 2.0. Use `cursor.defaultCursors` instead.')
-    }
 
     const shouldApplyColors = colorOptions.enabled && colorOptions.apply && theme.colors?.defaults !== false
 

@@ -418,13 +418,6 @@ describe('customizeTheme (cursor)', () => {
     const theme = customizeTheme(loadTheme(), { cursor: { themeCursors: { venix: 'themed' } } })
     expect(theme.customCursor.themeCursors?.venix).toBe('themed')
   })
-
-  it('deve aceitar o nome antigo `cursors` como defaultCursors', () => {
-    const cursors = { pointer: { path: '/mao.png', hotspot: '8 0' } }
-    const theme = customizeTheme(loadTheme(), { cursor: { cursors } })
-    expect(theme.customCursor.defaultCursors).toEqual(cursors)
-    expect(theme.customCursor.cursors).toBeUndefined()
-  })
 })
 
 describe('generateThemeVars', () => {

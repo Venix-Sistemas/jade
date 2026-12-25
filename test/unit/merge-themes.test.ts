@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { mergeColorThemes, normalizeColorThemes, findDeprecatedNeutralBackgrounds, findDeprecatedSurfaces, findDeprecatedThemeEntries, overridesBrandColors } from '../../src/shared/utils/merge-themes'
+import { mergeColorThemes, normalizeColorThemes, overridesBrandColors } from '../../src/shared/utils/merge-themes'
 import { buildResolvedTheme, findInvalidDefaultColor, getBaseThemeEntries } from '../../src/shared/utils/theme-config'
 import type { VenixRuntimeThemeConfig } from '../../src/shared/utils/theme-config'
 import { customizeTheme } from '../../src/setup/customize-theme'
@@ -37,25 +37,10 @@ describe('mergeColorThemes', () => {
     expect(merged.venix).toEqual({ ...baseVenix, dark: { ...baseVenix.dark, primary: '#7CC544' } })
   })
 
-  it('merges a deprecated flat override named after a variant id into that variant', () => {
-    const merged = mergeColorThemes(baseEntries, { dark: { primary: '#7CC544' } })
-
-    expect((merged.venix as ThemeDefinition).dark).toEqual({ ...baseVenix.dark, primary: '#7CC544' })
-    expect(merged.dark).toBeUndefined()
-  })
-
-  it('merges a deprecated flat override of a seasonal theme into its old (dark) variant', () => {
-    const merged = mergeColorThemes(baseEntries, { carnaval: { primary: '#123456' } })
-    const carnaval = merged.carnaval as ThemeDefinition
-
-    expect(carnaval.dark?.primary).toBe('#123456')
-    expect(carnaval.light).toEqual((baseEntries.carnaval as ThemeDefinition).light)
-  })
-
-  it('adds a flat theme missing from the base as dark by default', () => {
-    const merged = mergeColorThemes(baseEntries, { brand: { primary: '#123456' } })
-
-    expect(merged.brand).toEqual({ dark: true, primary: '#123456' })
+  it('ignores the flat format of 1.x: colors only count inside a variant', () => {
+    const flat = { dark: true, primary: '#7CC544' } as never
+    expect((mergeColorThemes(baseEntries, { venix: flat }).venix as ThemeDefinition).dark).toEqual(baseVenix.dark)
+    expect(normalizeColorThemes(mergeColorThemes({}, { brand: flat }))).toEqual({ themes: {}, groups: { brand: { variants: {} } } })
   })
 
   it('does not mutate the base entries', () => {
@@ -79,13 +64,6 @@ describe('normalizeColorThemes', () => {
     expect(groups.brand).toEqual({ translations: { 'en-US': 'Brand' }, variants: { light: 'brand-light', dark: 'brand' } })
   })
 
-  it('turns a flat theme into a single-variant theme keeping its name as id', () => {
-    const { themes, groups } = normalizeColorThemes({ old: { dark: false, primary: '#eeeeee' } })
-
-    expect(themes.old).toEqual({ dark: false, primary: '#eeeeee' })
-    expect(groups.old?.variants).toEqual({ light: 'old' })
-  })
-
   it('keeps the built-in variant ids from before the theme/mode split', () => {
     expect(Object.keys(base.colors.themes)).toEqual(expect.arrayContaining(['dark', 'light', 'carnaval', 'natal', 'halloween']))
     expect(base.colors.groups.venix?.variants).toEqual({ dark: 'dark', light: 'light' })
@@ -99,85 +77,18 @@ describe('normalizeColorThemes', () => {
   })
 })
 
-describe('findDeprecatedThemeEntries', () => {
-  it('flags flat overrides, pointing at the grouped equivalent', () => {
-    const messages = findDeprecatedThemeEntries(baseEntries, {
-      dark: { primary: '#000000' },
-      brand: { dark: false, primary: '#ffffff' },
-      venix: { light: { primary: '#ffffff' } },
-      system: { translations: { 'en-US': 'Auto' } },
-    })
-
-    expect(messages).toHaveLength(2)
-    expect(messages[0]).toContain('venix: { dark:')
-    expect(messages[1]).toContain('`color.themes.brand`')
-  })
-})
-
-describe('findDeprecatedSurfaces', () => {
-  const light = { primary: '#0B6E8A', background: '#F4FAFC' }
-  const dark = { primary: '#4FC3D9', background: '#08141A' }
-
-  it('names the option that says the same, on the theme and on a variant', () => {
-    expect(findDeprecatedSurfaces({}, {
-      a: { surfaces: 'soft', neutralTint: false, light, dark },
-      b: { light, dark: { ...dark, surfaces: 'bold' } },
-    })).toEqual([
-      '`color.themes.a.surfaces: \'soft\'` is deprecated and goes away in 2.0. Use `neutralTint: true`, in place of the `neutralTint` next to it.',
-      '`color.themes.b.dark.surfaces: \'bold\'` is deprecated and goes away in 2.0. Use `brandAreas: true`.',
-    ])
-  })
-
-  it('says what to write on each variant when renaming the option would change the colors', () => {
-    const base: Record<string, ThemeEntry> = { a: { light, dark: { ...dark, neutralTint: false } } }
-    expect(findDeprecatedSurfaces(base, { a: { surfaces: 'soft' } })).toEqual([
-      '`surfaces` on `color.themes.a` is deprecated and goes away in 2.0. For the same colors without it, add `light: { neutralTint: true, brandAreas: false }` and `dark: { neutralTint: true, brandAreas: false }`.',
-    ])
-  })
-
-  it('leaves the options that only share a value alone', () => {
-    expect(findDeprecatedSurfaces({}, undefined)).toEqual([])
-    expect(findDeprecatedSurfaces({}, { a: { brandAreas: true, neutralTint: 'vivid', borders: 'soft', light: { menu: 'soft' } } })).toEqual([])
-  })
-})
-
-describe('findDeprecatedNeutralBackgrounds', () => {
-  const light = { primary: '#C2186F', background: '#FFF7FB' }
-  const dark = { primary: '#C2186F', background: '#121212' }
-
-  it('names what replaces it on each variant that uses it', () => {
-    const messages = findDeprecatedNeutralBackgrounds({}, {
-      a: { neutralBackgrounds: true, neutralTint: false, light, dark },
-      b: { light: { ...light, neutralBackgrounds: true }, dark },
-    })
-
-    expect(messages).toHaveLength(3)
-    expect(messages[0]).toBe('`neutralBackgrounds` on `color.themes.a.light` is deprecated and goes away in 2.0. Use `neutralTint: \'gray\'` there instead.')
-    expect(messages[1]).toContain('`color.themes.a.dark` is deprecated and goes away in 2.0. Remove it')
-    expect(messages[2]).toMatch(/`color\.themes\.b\.light`.*Write the gray backgrounds there instead: `background: '#[\dA-F]{6}'`\.$/)
-  })
-
-  it('is silent without it, and on a variant that turns it off', () => {
-    expect(findDeprecatedNeutralBackgrounds({}, undefined)).toEqual([])
-    expect(findDeprecatedNeutralBackgrounds({}, { a: { neutralTint: 'gray', light, dark } })).toEqual([])
-    expect(findDeprecatedNeutralBackgrounds({}, { a: { neutralBackgrounds: true, light: { ...light, neutralBackgrounds: false } } })).toEqual([])
-  })
-})
-
 describe('overridesBrandColors', () => {
-  it('flags color changes to venix, by name or by its variant ids', () => {
-    expect(overridesBrandColors(baseEntries, { venix: { dark: { primary: '#000000' } } })).toBe(true)
-    expect(overridesBrandColors(baseEntries, { venix: { primary: '#000000' } as Partial<ThemeEntry> })).toBe(true)
-    expect(overridesBrandColors(baseEntries, { dark: { primary: '#000000' } })).toBe(true)
-    expect(overridesBrandColors(baseEntries, { light: { background: '#ffffff' } })).toBe(true)
+  it('flags color changes to venix, in either variant', () => {
+    expect(overridesBrandColors({ venix: { dark: { primary: '#000000' } } })).toBe(true)
+    expect(overridesBrandColors({ venix: { light: { background: '#ffffff' } } })).toBe(true)
   })
 
   it('ignores names, icons, other themes and new themes', () => {
-    expect(overridesBrandColors(baseEntries, undefined)).toBe(false)
-    expect(overridesBrandColors(baseEntries, { venix: { translations: { 'en-US': 'Brand' }, icon: '⭐' } })).toBe(false)
-    expect(overridesBrandColors(baseEntries, { natal: { dark: { primary: '#000000' } } })).toBe(false)
-    expect(overridesBrandColors(baseEntries, { carnaval: { primary: '#000000' } as Partial<ThemeEntry> })).toBe(false)
-    expect(overridesBrandColors(baseEntries, { acme: { light: { primary: '#000000' }, dark: { primary: '#ffffff' } } })).toBe(false)
+    expect(overridesBrandColors(undefined)).toBe(false)
+    expect(overridesBrandColors({ venix: { translations: { 'en-US': 'Brand' }, icon: '⭐' } })).toBe(false)
+    expect(overridesBrandColors({ natal: { dark: { primary: '#000000' } } })).toBe(false)
+    expect(overridesBrandColors({ venix: { dark: { menu: 'soft' } } })).toBe(false)
+    expect(overridesBrandColors({ acme: { light: { primary: '#000000' }, dark: { primary: '#ffffff' } } })).toBe(false)
   })
 })
 
@@ -228,11 +139,10 @@ describe('buildResolvedTheme with `colorThemes` overrides', () => {
 
   it('flags the project themes as custom, but not overrides of built-in ones', () => {
     const resolved = buildResolvedTheme({
-      colorThemes: { ...overrides, brand: { light: { primary: '#123456' } }, legacy: { dark: false, primary: '#654321' } },
+      colorThemes: { ...overrides, brand: { light: { primary: '#123456' } } },
     })
 
     expect(resolved.colors.groups.brand?.custom).toBe(true)
-    expect(resolved.colors.groups.legacy?.custom).toBe(true)
     expect(resolved.colors.groups.venix?.custom).toBeUndefined()
     expect(resolved.colors.groups.system?.custom).toBeUndefined()
   })
@@ -312,19 +222,13 @@ describe('tokens', () => {
     expect(themes['u-light']).toMatchObject({ tokens: false })
   })
 
-  it('deve levar `tokens` também no formato antigo (flat)', () => {
-    const { themes } = normalizeColorThemes({ legacy: { dark: true, tokens: true, ...dark } })
-    expect(themes.legacy).toMatchObject({ dark: true, tokens: true })
-  })
-
   it('deve ativar `tokens` num tema existente por override, sem mexer nas cores', () => {
     const merged = mergeColorThemes({ t: { light, dark } }, { t: { tokens: true } })
     expect(merged.t).toMatchObject({ tokens: true, light, dark })
   })
 
   it('não deve contar `tokens` como cor do tema', () => {
-    const base = { venix: { light, dark } } as Record<string, ThemeEntry>
-    expect(overridesBrandColors(base, { venix: { tokens: true } })).toBe(false)
+    expect(overridesBrandColors({ venix: { tokens: true } })).toBe(false)
   })
 })
 
