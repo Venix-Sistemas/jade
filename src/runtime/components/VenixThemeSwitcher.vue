@@ -1890,6 +1890,9 @@ onUnmounted(() => {
   justify-content: space-between;
   gap: 0.625rem;
   padding: 0.625rem 0.625rem 0.25rem;
+  /* For a name with no color of its own: never the page's */
+  color: var(--venix-switcher-text);
+  line-height: 1.4;
 }
 
 .venix-theme-switcher__season-name {
