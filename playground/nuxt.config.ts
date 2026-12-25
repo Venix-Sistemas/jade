@@ -45,24 +45,11 @@ export default defineNuxtConfig({
     // Custom cursor
     cursor: {
       enabled: true,
-
-      /*
-      defaultCursors: {
-        default: {
-          path: "/images/ui/cursor/cursor.png",
-          hotspot: "0 0"
-        },
-        pointer: {
-          path: "/images/ui/cursor/cursor-hand2.png",
-          hotspot: "0 0"
-        },
-        text: {
-          path: "/images/ui/cursor/cursor-text.png",
-          hotspot: "12 12"
-        }
-      }
-      */
-
+      // Your own images, for the themes set to 'base'
+      // defaultCursors: {
+      //   default: { path: '/cursors/default.png', hotspot: '0 0' },
+      // },
+      // themeCursors: { venix: 'base' },
     },
 
     // Custom scrollbar

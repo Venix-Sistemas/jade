@@ -45,7 +45,7 @@ const SHAPES: Record<CursorType, CursorShape> = {
   },
 }
 
-// Shown size, in pixels: about the height of the fire cursors (26×26), so
+// Shown size, in pixels: about the height of the fire cursors of 1.x (26×26), so
 // switching between them and the drawn ones changes the look, not the size.
 // Under 32×32, the largest Chromium shows reliably near the window edges
 // (see docs/guide/cursor.md).

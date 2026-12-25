@@ -30,6 +30,7 @@ describe('withBaseURL', () => {
 
 describe('withAppBaseURL', () => {
   const theme = loadTheme()
+  theme.customCursor.defaultCursors = { pointer: { path: '/seta.png', hotspot: '4 0' } }
 
   it('deve devolver o próprio tema sem base', () => {
     expect(withAppBaseURL(theme, '/')).toBe(theme)
@@ -42,7 +43,7 @@ describe('withAppBaseURL', () => {
 
     expect(JSON.stringify(theme)).toBe(before)
     expect(Object.values(based.typography.customFonts![0]!.sources)[0]).toMatch(/^\/jade\/_jade\/fonts\//)
-    expect(based.customCursor!.defaultCursors!.pointer!.path).toMatch(/^\/jade\/_jade\/images\//)
+    expect(based.customCursor!.defaultCursors!.pointer!.path).toBe('/jade/seta.png')
     expect(based.customCursor!.defaultCursors!.pointer!.hotspot).toBe(theme.customCursor!.defaultCursors!.pointer!.hotspot)
   })
 

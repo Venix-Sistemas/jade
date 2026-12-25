@@ -11,9 +11,9 @@ export interface CursorImage {
 /**
  * What a color theme shows as its cursor:
  * - `'themed'`: drawn in a very light tint of the theme's `primary`
- * - `'base'`: the `defaultCursors` images (the module's fire cursors, unless
- *   the project set its own); a hand (`grab`, `grabbing`) without an image is
- *   drawn in the theme's color, unless `themed` is `false`
+ * - `'base'`: the project's `defaultCursors` images; a cursor without one is
+ *   the operating system's, but a hand (`grab`, `grabbing`) is drawn in the
+ *   theme's color, unless `themed` is `false`
  * - `'none'`: no custom cursor, the operating system's own
  * - an object: its own images; a cursor it leaves out is shown as if the
  *   theme had no entry
@@ -28,12 +28,12 @@ export interface CursorConfig {
    * every theme without an entry in `themeCursors`. Default: `true`.
    */
   themed?: boolean
-  /** The cursors of the themes on `'base'`. A drawn cursor falls back to the system's, not to these. */
+  /** The images of the themes on `'base'`. Default: none. A drawn cursor falls back to the system's, not to these. */
   defaultCursors: Record<string, CursorImage>
   /**
    * Cursor per color theme, by theme name (both its variants, e.g. `venix`)
    * or variant id (just that one, e.g. `carnaval-light`), which wins over
-   * the theme name. Merged with the module's own (`venix: 'base'`).
+   * the theme name.
    */
   themeCursors?: Record<string, ThemeCursor>
 }

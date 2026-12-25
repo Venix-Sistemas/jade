@@ -91,8 +91,8 @@ const VUETIFY_GRABBING = [
   '.v-map--dragging .v-map__svg, .v-map--dragging .v-map__region',
 ]
 
-// Drawn even on `'base'` when `defaultCursors` has no image for them: the
-// module's image cursors (Venix) have no hands, and they leave in 2.0.
+// Drawn even on `'base'` when `defaultCursors` has no image for them: a set of
+// image cursors rarely has the hands.
 const HANDS: CursorType[] = ['grab', 'grabbing']
 
 // Vuetify0 is headless, with no cursor of its own: its slider thumbs, with `vuetify0`
@@ -172,8 +172,8 @@ function cursorValues(theme: ThemeConfig): { root: Record<CursorType, string>, v
     }
   }
 
-  // `:root` has an image only when the default theme shows it (Venix, on
-  // `'base'`), or with no color themes at all. Otherwise the themes on `'base'`
+  // `:root` has an image only when the default theme shows it (on `'base'`),
+  // or with no color themes at all. Otherwise the themes on `'base'`
   // carry it themselves, so it stays out of every other theme.
   const chosen = theme.colors?.defaultColor
   const initial = !chosen || chosen === 'system' ? DEFAULT_THEME : chosen

@@ -10,6 +10,8 @@ import type { CursorConfig } from '../../src/shared/types'
 
 /** O bloco de quem usa os cursores do sistema operacional. */
 const SYSTEM_CURSORS = `${['default', 'pointer', 'text', 'grab', 'grabbing'].map(type => `\n  --jade-cursor-${type}: ${type};`).join('')}\n`
+/** As imagens de um projeto que não segue os cursores desenhados. */
+const IMAGES = { default: { path: '/seta.png', hotspot: '4 0' }, pointer: { path: '/mao.png', hotspot: '8 0' }, text: { path: '/texto.png', hotspot: '12 12' } }
 
 describe('processTheme', () => {
   // Sem bold (o padrão das variantes claras): a camada que o escopo põe sobre a scrollbar é testada em `bold.test.ts`
@@ -184,8 +186,8 @@ describe('generateCustomCursorCSS', () => {
   })
 
   it('deve usar as imagens como valor padrão, para quando o tema não tem cursor desenhado', () => {
-    const css = generateCustomCursorCSS(theme)
-    expect(css).toMatch(/:root \{\n {2}--jade-cursor-default: url\('\/_jade\/images\/ui\/cursor\/cursor\.png'\) 4 0, default;/)
+    const css = withCursor({ defaultCursors: IMAGES, themeCursors: { venix: 'base' } })
+    expect(css).toMatch(/:root \{\n {2}--jade-cursor-default: url\('\/seta\.png'\) 4 0, default;/)
     expect(css).toContain('cursor: var(--jade-cursor-default);')
     expect(css).toContain('cursor: var(--jade-cursor-pointer) !important;')
     expect(css).toContain('cursor: var(--jade-cursor-text) !important;')
@@ -277,30 +279,37 @@ describe('generateCustomCursorCSS', () => {
     expect(css.indexOf('/* 5.')).toBeGreaterThan(css.indexOf('/* 3.'))
   })
 
-  it('deve manter as imagens no tema Venix, nas duas variantes, desenhando só as mãos que não têm imagem', () => {
-    const css = generateCustomCursorCSS(theme)
+  it('deve mostrar as imagens do projeto num tema em `base`, desenhando só as mãos que não têm imagem', () => {
+    const css = withCursor({ defaultCursors: IMAGES, themeCursors: { venix: 'base' } })
+    expect(css).toContain('--jade-cursor-default: url(\'/seta.png\') 4 0, default;')
     for (const id of ['dark', 'light']) {
       expect([...block(css, id)!.matchAll(/--jade-cursor-(\w+):/g)].map(match => match[1])).toEqual(['grab', 'grabbing'])
       expect(block(css, id)).toMatch(/--jade-cursor-grab: url\("data:image\/svg\+xml,/)
     }
   })
 
+  it('deve desenhar os cursores do Venix na cor dele, sem nenhuma imagem do módulo', () => {
+    const css = generateCustomCursorCSS(theme)
+    expect(css).not.toContain('/_jade/')
+    for (const id of ['dark', 'light']) expect(block(css, id)).toMatch(/--jade-cursor-default: url\("data:image\/svg\+xml,/)
+  })
+
   it('não deve desenhar as mãos quando há imagem para elas, nem com themed: false', () => {
-    const own = withCursor({ defaultCursors: { ...theme.customCursor.defaultCursors, grab: { path: '/mao.png' }, grabbing: { path: '/punho.png' } } })
+    const own = withCursor({ defaultCursors: { ...IMAGES, grab: { path: '/mao.png' }, grabbing: { path: '/punho.png' } }, themeCursors: { venix: 'base' } })
     expect(block(own, 'dark')).toBeUndefined()
     expect(own).toContain('--jade-cursor-grab: url(\'/mao.png\'), grab;')
     expect(withCursor({ themed: false })).not.toContain('data:image/svg+xml')
   })
 
-  it('não deve referir as imagens do módulo fora dos blocos do Venix num projeto com tema próprio', () => {
-    const own = customizeTheme(loadTheme(), { cursor: true, color: { defaultColor: 'so', themes: { so: { light: { primary: '#0B3D91' } } } } })
+  it('não deve referir as imagens de um tema em `base` fora dos blocos dele, se o tema inicial for outro', () => {
+    const own = customizeTheme(loadTheme(), { cursor: { defaultCursors: IMAGES, themeCursors: { venix: 'base' } }, color: { defaultColor: 'so', themes: { so: { light: { primary: '#0B3D91' } } } } })
     expect(own.customCursor.themed).toBe(true)
     const venix = ['dark', 'light']
     // A folha do app com `color.splitStyles`: sem os blocos do Venix, nenhuma referência
-    expect(generateCustomCursorCSS(own, id => !venix.includes(id))).not.toContain('/_jade/images/ui/cursor/')
+    expect(generateCustomCursorCSS(own, id => !venix.includes(id))).not.toContain('/seta.png')
     const css = generateCustomCursorCSS(own)
     for (const id of venix) {
-      expect(block(css, id)).toContain('--jade-cursor-default: url(\'/_jade/images/ui/cursor/cursor.png\') 4 0, default;')
+      expect(block(css, id)).toContain('--jade-cursor-default: url(\'/seta.png\') 4 0, default;')
     }
   })
 
@@ -313,9 +322,9 @@ describe('generateCustomCursorCSS', () => {
   })
 
   it('não deve desenhar cursores com themed: false', () => {
-    const css = withCursor({ themed: false })
+    const css = withCursor({ themed: false, defaultCursors: IMAGES })
     expect(css).not.toContain('data:image/svg+xml')
-    expect(css).toContain('--jade-cursor-default: url(\'/_jade/images/ui/cursor/cursor.png\') 4 0, default;')
+    expect(css).toContain('--jade-cursor-default: url(\'/seta.png\') 4 0, default;')
   })
 
   it('deve aceitar imagens próprias por tema, desenhando os cursores que ficaram de fora', () => {
@@ -383,9 +392,7 @@ describe('cursores de arrastar e tom claro', () => {
 
   it.each(['dark', 'light', 'natal', 'natal-light', 'halloween', 'halloween-light'])('deve desenhar o cursor de %s num tom bem claro do primary', (id) => {
     const primary = theme.colors.themes[id]!.primary!
-    // O Venix fica nas imagens do módulo: só as mãos são desenhadas
-    const type = id === 'dark' || id === 'light' ? 'grab' : 'default'
-    const drawn = `#${value(id, type)?.match(/fill='%23([\dA-F]{6})'/i)?.[1]}`
+    const drawn = `#${value(id, 'default')?.match(/fill='%23([\dA-F]{6})'/i)?.[1]}`
     expect(hexToOklab(drawn)[0]).toBeCloseTo(0.92, 1)
     expect(chromaOf(drawn)).toBeLessThanOrEqual(0.072)
     expect(hueOf(drawn)).toBeCloseTo(hueOf(primary)!, -1)
@@ -409,11 +416,6 @@ describe('generateCursorSVG', () => {
 })
 
 describe('customizeTheme (cursor)', () => {
-  it('deve juntar os cursores por tema do projeto com os do módulo', () => {
-    const theme = customizeTheme(loadTheme(), { cursor: { themeCursors: { halloween: 'none' } } })
-    expect(theme.customCursor.themeCursors).toEqual({ ...loadTheme().customCursor.themeCursors, halloween: 'none' })
-  })
-
   it('deve deixar o projeto trocar o cursor do tema Venix', () => {
     const theme = customizeTheme(loadTheme(), { cursor: { themeCursors: { venix: 'themed' } } })
     expect(theme.customCursor.themeCursors?.venix).toBe('themed')

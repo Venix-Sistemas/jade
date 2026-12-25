@@ -32,25 +32,8 @@
     "customCursor": {
         "enabled": false,
         "themed": true,
-        "defaultCursors": {
-            "default": {
-                "path": "/_jade/images/ui/cursor/cursor.png",
-                "hotspot": "4 0"
-            },
-            "pointer": {
-                "path": "/_jade/images/ui/cursor/cursor-hand.png",
-                "hotspot": "8 0"
-            },
-            "text": {
-                "path": "/_jade/images/ui/cursor/cursor-text.png",
-                "hotspot": "12 12"
-            }
-        },
-        "themeCursors": {
-            "venix": "base"
-        },
-        "_comment": "defaultCursors: default | pointer | text --- themeCursors: <themename>: themed | base | none | { default, pointer, text }",
-        "_deprecated": "DEPRECATED: the fire images in defaultCursors (src/runtime/public/images/ui/cursor) are removed in 2.0.0, with no warning to users. See docs/development/v2.0.0.md."
+        "defaultCursors": {},
+        "_comment": "defaultCursors: default | pointer | text | grab | grabbing --- themeCursors: <themename>: themed | base | none | { default, pointer, text, grab, grabbing }"
     },
     "colors": {
         "enabled": true,
