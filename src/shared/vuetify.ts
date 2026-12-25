@@ -115,7 +115,7 @@ export function buildVuetifyThemes(colors: ColorsConfig): Record<string, Vuetify
     themes[name] = themeDefinition(isDark, vuetifyColors, level)
 
     // `surfaces: 'bold'`: a second Vuetify theme for the areas in the brand
-    // color (`<v-navigation-drawer theme="natal-light-bold">`). Its `primary`
+    // color (`<v-navigation-drawer theme="christmas-light-bold">`). Its `primary`
     // is the flipped fill (a white button on the panel), so `color="primary"`
     // reads there.
     const bold = tokensEnabled(themeColors) ? generateBoldSurface(themeColors, colors.contrast || 'AA') : null

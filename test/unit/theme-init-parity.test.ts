@@ -94,10 +94,10 @@ describe('initTheme com cookie resolvido desatualizado', () => {
     vi.setSystemTime(new Date('2026-10-17T12:00:00'))
 
     // Salvo numa visita em dezembro; hoje (outubro) o automático é Halloween
-    const cookie = 'venix-theme-preference=system; venix-theme-mode=system; venix-theme-resolved=natal'
+    const cookie = 'venix-theme-preference=system; venix-theme-mode=system; venix-theme-resolved=christmas'
     const expected = resolveThemePreference('system', 'system', theme.colors, true)
 
-    expect(expected).not.toBe('natal')
+    expect(expected).not.toBe('christmas')
     expect(runInitTheme(cookie, true)).toBe(expected)
   })
 

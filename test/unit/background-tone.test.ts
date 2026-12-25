@@ -156,21 +156,21 @@ describe('neutralTint: "gray"', () => {
   })
 
   it('na configuração: num sazonal claro, também chega ao Vuetify', () => {
-    const merged = mergeColorThemes(builtIn.colors.themes as never, { carnaval: { light: { neutralTint: 'gray' } } })
+    const merged = mergeColorThemes(builtIn.colors.themes as never, { carnival: { light: { neutralTint: 'gray' } } })
     const { themes, groups } = normalizeColorThemes(merged)
-    const light = themes[groups.carnaval!.variants.light!]!
+    const light = themes[groups.carnival!.variants.light!]!
     for (const name of ['background', 'background2', 'background3'] as const) expect(chromaOf(light[name]!), name).toBeLessThan(0.002)
     expect(light.neutralTint).toBe(false)
     // o escuro, sem a opção, continua com a cor dele
-    expect(chromaOf(themes[groups.carnaval!.variants.dark!]!.background!)).toBeGreaterThan(0.004)
+    expect(chromaOf(themes[groups.carnival!.variants.dark!]!.background!)).toBeGreaterThan(0.004)
     expect(generateTokens(light).find(([name]) => name === 'bg')![1]).toBe(light.background!.toUpperCase())
   })
 
   it('vale no tema todo, e a variante vence', () => {
-    const merged = mergeColorThemes(builtIn.colors.themes as never, { natal: { neutralTint: 'gray', dark: { neutralTint: true } } })
+    const merged = mergeColorThemes(builtIn.colors.themes as never, { christmas: { neutralTint: 'gray', dark: { neutralTint: true } } })
     const { themes, groups } = normalizeColorThemes(merged)
-    expect(chromaOf(themes[groups.natal!.variants.light!]!.background2!)).toBeLessThan(0.002)
-    expect(chromaOf(themes[groups.natal!.variants.dark!]!.background!)).toBeGreaterThan(0.004)
+    expect(chromaOf(themes[groups.christmas!.variants.light!]!.background2!)).toBeLessThan(0.002)
+    expect(chromaOf(themes[groups.christmas!.variants.dark!]!.background!)).toBeGreaterThan(0.004)
   })
 
   it('sem ele, `neutralTint: false` não mexe no fundo que o projeto escreveu', () => {

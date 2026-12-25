@@ -172,7 +172,7 @@ describe('generateCustomCursorCSS', () => {
 
   it('deve desenhar os cursores na cor primary de cada variante de tema', () => {
     const css = generateCustomCursorCSS(theme)
-    const halloween = block(css, 'halloween') ?? ''
+    const halloween = block(css, 'halloween-dark') ?? ''
     for (const type of ['default', 'pointer', 'text']) {
       expect(halloween).toMatch(new RegExp(`--jade-cursor-${type}: url\\("data:image/svg\\+xml,[^"]+"\\) \\d+ \\d+, ${type}`))
     }
@@ -316,9 +316,9 @@ describe('generateCustomCursorCSS', () => {
   it('deve deixar o cursor do sistema como reserva dos desenhados', () => {
     const css = generateCustomCursorCSS(theme)
     for (const type of ['default', 'pointer', 'text']) {
-      expect(block(css, 'natal')).toMatch(new RegExp(`--jade-cursor-${type}: url\\("data:image/svg\\+xml,[^"]+"\\) \\d+ \\d+, ${type};`))
+      expect(block(css, 'christmas-dark')).toMatch(new RegExp(`--jade-cursor-${type}: url\\("data:image/svg\\+xml,[^"]+"\\) \\d+ \\d+, ${type};`))
     }
-    expect(block(css, 'natal')).not.toContain('.png')
+    expect(block(css, 'christmas-dark')).not.toContain('.png')
   })
 
   it('não deve desenhar cursores com themed: false', () => {
@@ -329,14 +329,14 @@ describe('generateCustomCursorCSS', () => {
 
   it('deve aceitar imagens próprias por tema, desenhando os cursores que ficaram de fora', () => {
     const css = withCursor({ themeCursors: { halloween: { pointer: { path: '/abobora.png', hotspot: '8 0' } } } })
-    expect(block(css, 'halloween')).toContain('--jade-cursor-pointer: url(\'/abobora.png\') 8 0, pointer;')
-    expect(block(css, 'halloween')).toMatch(/--jade-cursor-default: url\("data:image\/svg\+xml,/)
+    expect(block(css, 'halloween-dark')).toContain('--jade-cursor-pointer: url(\'/abobora.png\') 8 0, pointer;')
+    expect(block(css, 'halloween-dark')).toMatch(/--jade-cursor-default: url\("data:image\/svg\+xml,/)
     expect(block(css, 'halloween-light')).toContain('--jade-cursor-pointer: url(\'/abobora.png\') 8 0, pointer;')
   })
 
   it('deve usar os cursores do sistema operacional com \'none\'', () => {
-    const css = withCursor({ themeCursors: { natal: 'none' } })
-    expect(block(css, 'natal')).toBe(SYSTEM_CURSORS)
+    const css = withCursor({ themeCursors: { christmas: 'none' } })
+    expect(block(css, 'christmas-dark')).toBe(SYSTEM_CURSORS)
   })
 
   it('deve voltar aos cursores do sistema quando o visitante desliga o cursor, depois dos blocos de tema', () => {
@@ -348,9 +348,9 @@ describe('generateCustomCursorCSS', () => {
   })
 
   it('deve priorizar o id da variante sobre o nome do tema', () => {
-    const css = withCursor({ themeCursors: { 'carnaval': 'none', 'carnaval-light': 'themed' } })
-    expect(block(css, 'carnaval')).toContain('--jade-cursor-pointer: pointer;')
-    expect(block(css, 'carnaval-light')).toMatch(/--jade-cursor-pointer: url\("data:image\/svg\+xml,/)
+    const css = withCursor({ themeCursors: { 'carnival': 'none', 'carnival-light': 'themed' } })
+    expect(block(css, 'carnival-dark')).toContain('--jade-cursor-pointer: pointer;')
+    expect(block(css, 'carnival-light')).toMatch(/--jade-cursor-pointer: url\("data:image\/svg\+xml,/)
   })
 
   it('deve desenhar cursores mesmo sem imagens, caindo no cursor do sistema', () => {
@@ -377,11 +377,11 @@ describe('cursores de arrastar e tom claro', () => {
 
   it('deve desenhar as mãos aberta e fechada, com o do sistema como reserva', () => {
     for (const type of ['grab', 'grabbing']) {
-      expect(value('natal', type)).toMatch(new RegExp(`^url\\("data:image/svg\\+xml,[^"]+"\\) \\d+ \\d+, ${type}$`))
+      expect(value('christmas-dark', type)).toMatch(new RegExp(`^url\\("data:image/svg\\+xml,[^"]+"\\) \\d+ \\d+, ${type}$`))
       expect(css).toContain(`  --jade-cursor-${type}: ${type};`)
       expect(css).toContain(`html .cursor-${type} {\n  cursor: var(--jade-cursor-${type});\n}`)
     }
-    expect(value('natal', 'grab')).not.toBe(value('natal', 'grabbing'))
+    expect(value('christmas-dark', 'grab')).not.toBe(value('christmas-dark', 'grabbing'))
   })
 
   it('deve mostrar a mão sobre o que se arrasta, e a fechada enquanto segura', () => {
@@ -390,7 +390,7 @@ describe('cursores de arrastar e tom claro', () => {
     expect(css.indexOf('/* 3d.')).toBeGreaterThan(css.indexOf('/* 3c.'))
   })
 
-  it.each(['dark', 'light', 'natal', 'natal-light', 'halloween', 'halloween-light'])('deve desenhar o cursor de %s num tom bem claro do primary', (id) => {
+  it.each(['dark', 'light', 'christmas-dark', 'christmas-light', 'halloween-dark', 'halloween-light'])('deve desenhar o cursor de %s num tom bem claro do primary', (id) => {
     const primary = theme.colors.themes[id]!.primary!
     const drawn = `#${value(id, 'default')?.match(/fill='%23([\dA-F]{6})'/i)?.[1]}`
     expect(hexToOklab(drawn)[0]).toBeCloseTo(0.92, 1)

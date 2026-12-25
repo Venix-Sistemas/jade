@@ -247,7 +247,7 @@ function brandRoleTokens(
   ]
 }
 
-/** The selector of the scope, for a theme variant (`:root[data-jade-theme='natal-light'] [data-jade-surface='bold']`). */
+/** The selector of the scope, for a theme variant (`:root[data-jade-theme='christmas-light'] [data-jade-surface='bold']`). */
 export function boldSelector(mode: string, lab?: LabSelector): string {
   // The built scope steps aside for a variant the visitor customized, which may not be bold at all
   return `${themeSelector(mode, lab, true)} [data-jade-surface='bold']`

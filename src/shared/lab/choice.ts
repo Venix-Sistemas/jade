@@ -6,6 +6,7 @@ import { chromaOf, colorWithHue, hexToOklab, normalizeHex, oklabToHex } from '..
 import { hasBrandAreas, neutralTintOf, tokensEnabled } from '../token-names'
 import { toneColor } from '../utils/background-tone'
 import { COLOR_PROPERTIES } from '../constants'
+import { currentThemeName } from '../utils/theme-resolve'
 
 /** Every color of a theme can be changed. The cookie names them by position: new ones go at the end. */
 export const LAB_COLORS = COLOR_PROPERTIES
@@ -116,6 +117,12 @@ export function encodeChoices(choices: LabChoices): string {
     .join('|')
 }
 
+/** A variant id in a cookie as it is called now: before 2.0 some dark variants had the bare name of the theme. */
+function currentVariant(saved: string, variants: readonly string[]): string | undefined {
+  const name = currentThemeName(saved)
+  return [saved, name, `${name}-dark`].find(id => variants.includes(id))
+}
+
 /**
  * The choices in a cookie. It is the visitor's to edit and ends up in CSS, so
  * every field is checked: an entry with anything unexpected, or of a variant
@@ -128,12 +135,13 @@ export function decodeChoices(value: unknown, variants: readonly string[]): LabC
   for (const entry of value.split('|').slice(0, MAX_VARIANTS)) {
     const parts = entry.split(',')
     if (parts.length < 4 || parts.length > 6 + LAB_COLORS.length) continue
-    const [id, bold, tint, borders, ...rest] = parts as [string, string, string, string, ...string[]]
+    const [saved, bold, tint, borders, ...rest] = parts as [string, string, string, string, ...string[]]
     const menu = Object.hasOwn(MENUS, rest[0] ?? '') ? MENUS[rest[0] as keyof typeof MENUS] : undefined
     const afterMenu = menu ? rest.slice(1) : rest
     const tone = Object.hasOwn(TONES, afterMenu[0] ?? '') ? TONES[afterMenu[0] as keyof typeof TONES] : undefined
     const changed = tone ? afterMenu.slice(1) : afterMenu
-    if (!VARIANT_ID.test(id) || !variants.includes(id)) continue
+    const id = VARIANT_ID.test(saved) ? currentVariant(saved, variants) : undefined
+    if (!id) continue
     if (!['0', '1'].includes(bold) || !Object.hasOwn(TINTS, tint) || !['d', 'q'].includes(borders)) continue
 
     const choice: LabChoice = { bold: bold === '1', tint: TINTS[tint as keyof typeof TINTS], borders: borders === 'q' ? 'soft' : 'default' }

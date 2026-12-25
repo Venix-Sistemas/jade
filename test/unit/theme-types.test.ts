@@ -106,7 +106,7 @@ describe('renderThemeTypes', () => {
   const field = (name: 'themes' | 'variants') => new RegExp(`${name}: (.*)`).exec(output)![1]!.split(' | ').map(part => JSON.parse(part) as string)
 
   it('deve listar os temas que o visitante pode escolher, os embutidos e os do projeto', () => {
-    expect(field('themes')).toEqual(expect.arrayContaining(['venix', 'natal', 'reveillon', 'solo']))
+    expect(field('themes')).toEqual(expect.arrayContaining(['venix', 'christmas', 'reveillon', 'solo']))
     expect(field('themes')).not.toContain('system')
   })
 

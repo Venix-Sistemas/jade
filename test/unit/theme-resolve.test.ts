@@ -15,6 +15,7 @@ import type { ColorModel } from '../../src/shared/utils/theme-resolve'
 import { normalizeColorThemes } from '../../src/shared/utils/merge-themes'
 import { buildResolvedTheme } from '../../src/shared/utils/theme-config'
 import type { ThemeEntry } from '../../src/shared/types'
+import { decodeChoices } from '../../src/shared/lab/choice'
 
 const entries: Record<string, ThemeEntry> = {
   // UI placeholder (see theme.json) — exists as a key but has no color at
@@ -26,10 +27,10 @@ const entries: Record<string, ThemeEntry> = {
   },
 }
 
-const carnaval: ThemeEntry = {
+const carnival: ThemeEntry = {
   seasonal: true,
   dateRange: { start: '02-01', end: '02-10' },
-  dark: { id: 'carnaval', primary: '#ff00ff' },
+  dark: { id: 'carnival', primary: '#ff00ff' },
   light: { primary: '#ffccff' },
 }
 
@@ -38,7 +39,7 @@ function model(extra: Record<string, ThemeEntry> = {}, defaultColor = 'dark'): C
 }
 
 const base = model()
-const seasonal = model({ carnaval })
+const seasonal = model({ carnival })
 const feb5 = new Date(2026, 1, 5)
 const jun1 = new Date(2026, 5, 1)
 
@@ -58,8 +59,8 @@ describe('isColorTheme', () => {
 
 describe('getActiveSeasonalTheme', () => {
   it('deve retornar o tema sazonal ativo dentro do intervalo de datas', () => {
-    expect(getActiveSeasonalTheme(seasonal.groups, 'dark', feb5)).toBe('carnaval')
-    expect(getActiveSeasonalTheme(seasonal.groups, 'light', feb5)).toBe('carnaval')
+    expect(getActiveSeasonalTheme(seasonal.groups, 'dark', feb5)).toBe('carnival')
+    expect(getActiveSeasonalTheme(seasonal.groups, 'light', feb5)).toBe('carnival')
   })
 
   it('não deve retornar o tema sazonal fora do intervalo de datas', () => {
@@ -67,14 +68,14 @@ describe('getActiveSeasonalTheme', () => {
   })
 
   it('não deve retornar um tema sazonal sem variante para o modo', () => {
-    const darkOnly = model({ carnaval: { ...carnaval, light: undefined } })
+    const darkOnly = model({ carnival: { ...carnival, light: undefined } })
     expect(getActiveSeasonalTheme(darkOnly.groups, 'light', feb5)).toBeNull()
-    expect(getActiveSeasonalTheme(darkOnly.groups, 'dark', feb5)).toBe('carnaval')
+    expect(getActiveSeasonalTheme(darkOnly.groups, 'dark', feb5)).toBe('carnival')
   })
 
   it('nunca deve considerar a chave "system"', () => {
     const withSeasonalSystem = model({
-      carnaval,
+      carnival,
       system: { seasonal: true, dateRange: { start: '01-01', end: '12-31' }, translations: {} },
     })
     expect(getActiveSeasonalTheme(withSeasonalSystem.groups, 'dark', feb5)).not.toBe('system')
@@ -91,7 +92,7 @@ describe('getDefaultSelection', () => {
   })
 
   it('`system` deixa tema e modo automáticos, com o primeiro tema não sazonal como base', () => {
-    expect(getDefaultSelection(model({ carnaval }, 'system'))).toEqual({ theme: 'system', mode: 'system', fallbackTheme: 'venix' })
+    expect(getDefaultSelection(model({ carnival }, 'system'))).toEqual({ theme: 'system', mode: 'system', fallbackTheme: 'venix' })
   })
 })
 
@@ -100,7 +101,7 @@ describe('normalizeThemeSelection (cookies, inclusive os de antes da separação
     // [tema salvo, modo salvo, esperado]
     ['dark', undefined, { theme: 'venix', mode: 'dark' }],
     ['light', undefined, { theme: 'venix', mode: 'light' }],
-    ['carnaval', undefined, { theme: 'carnaval', mode: 'dark' }],
+    ['carnival', undefined, { theme: 'carnival', mode: 'dark' }],
     ['system', undefined, { theme: 'system', mode: 'system' }],
     ['system', 'light', { theme: 'system', mode: 'light' }],
     ['venix', 'system', { theme: 'venix', mode: 'system' }],
@@ -112,15 +113,46 @@ describe('normalizeThemeSelection (cookies, inclusive os de antes da separação
     expect(normalizeThemeSelection(themePreference, modePreference, seasonal)).toEqual(expected)
   })
 
-  it('um tema legado de nome igual a um tema novo (`carnaval`) mantém o modo salvo', () => {
-    expect(normalizeThemeSelection('carnaval', 'light', seasonal)).toEqual({ theme: 'carnaval', mode: 'light' })
+  it('um tema legado de nome igual a um tema novo (`carnival`) mantém o modo salvo', () => {
+    expect(normalizeThemeSelection('carnival', 'light', seasonal)).toEqual({ theme: 'carnival', mode: 'light' })
+  })
+})
+
+describe('nomes dos temas embutidos até a 1.x, salvos nos cookies', () => {
+  const { colors } = buildResolvedTheme()
+
+  it.each([
+    ['natal', 'dark', 'christmas-dark'],
+    ['natal-light', undefined, 'christmas-light'],
+    ['carnaval', 'light', 'carnival-light'],
+    ['pascoa', 'dark', 'easter-dark'],
+    ['pascoa-dark', undefined, 'easter-dark'],
+    ['namorados', 'light', 'valentines-light'],
+    ['halloween', 'dark', 'halloween-dark'],
+  ])('%s + %s → %s', (saved, mode, expected) => {
+    expect(resolveThemePreference(saved, mode, colors, mode !== 'dark')).toBe(expected)
+  })
+
+  it('não troca o nome de um tema do projeto', () => {
+    const own = model({ natal: { light: { primary: '#ff0000' }, dark: { primary: '#ff0000' } } })
+    expect(normalizeThemeSelection('natal', 'light', own)).toEqual({ theme: 'natal', mode: 'light' })
+  })
+
+  it('usa a variante antiga como pista de claro ou escuro no servidor', () => {
+    expect(resolveServerTheme('venix', 'system', 'natal-light', colors)).toBe('light')
+    expect(resolveServerTheme('venix', 'system', 'natal', colors)).toBe('dark')
+  })
+
+  it('mantém as cores que o visitante mudou (`color.lab`)', () => {
+    const saved = decodeChoices('natal,0,s,d|natal-light,0,g,q|halloween,1,v,d', Object.keys(colors.themes))
+    expect(Object.keys(saved)).toEqual(['christmas-dark', 'christmas-light', 'halloween-dark'])
   })
 })
 
 describe('normalizeThemeSelection sem temas sazonais', () => {
   it('"system" como tema vira o tema base, que é o que ele aplicaria', () => {
     expect(normalizeThemeSelection('system', undefined, base)).toEqual({ theme: 'venix', mode: 'system' })
-    expect(normalizeThemeSelection('natal', 'dark', base)).toEqual({ theme: 'venix', mode: 'dark' })
+    expect(normalizeThemeSelection('christmas', 'dark', base)).toEqual({ theme: 'venix', mode: 'dark' })
   })
 })
 
@@ -135,8 +167,8 @@ describe('resolveThemeSelection', () => {
   })
 
   it('tema "system" usa o sazonal ativo, na variante do modo', () => {
-    expect(resolveThemeSelection({ theme: 'system', mode: 'dark' }, seasonal, false, feb5)).toBe('carnaval')
-    expect(resolveThemeSelection({ theme: 'system', mode: 'light' }, seasonal, true, feb5)).toBe('carnaval-light')
+    expect(resolveThemeSelection({ theme: 'system', mode: 'dark' }, seasonal, false, feb5)).toBe('carnival')
+    expect(resolveThemeSelection({ theme: 'system', mode: 'light' }, seasonal, true, feb5)).toBe('carnival-light')
   })
 
   it('tema "system" fora de temporada usa o tema padrão', () => {
@@ -144,7 +176,7 @@ describe('resolveThemeSelection', () => {
   })
 
   it('um tema sazonal pode ser escolhido fora da temporada', () => {
-    expect(resolveThemeSelection({ theme: 'carnaval', mode: 'light' }, seasonal, true, jun1)).toBe('carnaval-light')
+    expect(resolveThemeSelection({ theme: 'carnival', mode: 'light' }, seasonal, true, jun1)).toBe('carnival-light')
   })
 
   it('um tema com uma só variante usa a que tem, qualquer que seja o modo', () => {
@@ -191,31 +223,31 @@ describe('getEasterSunday', () => {
 describe('dateRange relativo à Páscoa', () => {
   // Carnaval: ~2 semanas antes até a Quarta-feira de Cinzas (`easter-46`)
   const carnavalGroups = model({
-    carnaval: { ...carnaval, dateRange: { start: 'easter-62', end: 'easter-46' } },
+    carnival: { ...carnival, dateRange: { start: 'easter-62', end: 'easter-46' } },
   }).groups
 
   it.each([
     // 2026: Carnaval 14–17/02, Cinzas 18/02
-    ['2026-02-02', 'carnaval'],
-    ['2026-02-17', 'carnaval'],
-    ['2026-02-18', 'carnaval'],
+    ['2026-02-02', 'carnival'],
+    ['2026-02-17', 'carnival'],
+    ['2026-02-18', 'carnival'],
     ['2026-02-19', null],
     ['2026-02-01', null],
     // 2027: Carnaval 06–09/02 — fora do antigo intervalo fixo 14/02–05/03
-    ['2027-02-09', 'carnaval'],
+    ['2027-02-09', 'carnival'],
     ['2027-02-11', null],
-    ['2027-01-25', 'carnaval'],
+    ['2027-01-25', 'carnival'],
   ])('%s → %s', (date, expected) => {
     expect(getActiveSeasonalTheme(carnavalGroups, 'dark', new Date(`${date}T12:00:00`))).toBe(expected)
   })
 
   it('aceita `easter` e `easter+N` sem deslocamento negativo', () => {
-    const pascoa = model({
-      pascoa: { seasonal: true, dateRange: { start: 'easter', end: 'easter+1' }, light: { primary: '#eeeeee' } },
+    const easter = model({
+      easter: { seasonal: true, dateRange: { start: 'easter', end: 'easter+1' }, light: { primary: '#eeeeee' } },
     }).groups
-    expect(getActiveSeasonalTheme(pascoa, 'light', new Date('2026-04-05T12:00:00'))).toBe('pascoa')
-    expect(getActiveSeasonalTheme(pascoa, 'light', new Date('2026-04-06T12:00:00'))).toBe('pascoa')
-    expect(getActiveSeasonalTheme(pascoa, 'light', new Date('2026-04-07T12:00:00'))).toBeNull()
+    expect(getActiveSeasonalTheme(easter, 'light', new Date('2026-04-05T12:00:00'))).toBe('easter')
+    expect(getActiveSeasonalTheme(easter, 'light', new Date('2026-04-06T12:00:00'))).toBe('easter')
+    expect(getActiveSeasonalTheme(easter, 'light', new Date('2026-04-07T12:00:00'))).toBeNull()
   })
 })
 
@@ -225,12 +257,12 @@ describe('temas sazonais embutidos', () => {
   it.each([
     // 2026: Páscoa em 05/04 — de Domingo de Ramos (29/03) à segunda (06/04)
     ['2026-03-28', null],
-    ['2026-03-29', 'pascoa'],
-    ['2026-04-05', 'pascoa'],
-    ['2026-04-06', 'pascoa'],
+    ['2026-03-29', 'easter'],
+    ['2026-04-05', 'easter'],
+    ['2026-04-06', 'easter'],
     ['2026-04-07', null],
     // Carnaval 2026 continua só com o Carnaval
-    ['2026-02-17', 'carnaval'],
+    ['2026-02-17', 'carnival'],
   ])('%s → %s', (date, expected) => {
     expect(getActiveSeasonalTheme(builtIn.groups, 'light', new Date(`${date}T12:00:00`))).toBe(expected)
   })
@@ -238,21 +270,21 @@ describe('temas sazonais embutidos', () => {
   it.each([
     // Em português do Brasil, de 01/06 ao dia 12
     ['pt-BR', '2026-05-31', null],
-    ['pt-BR', '2026-06-01', 'namorados'],
-    ['pt-BR', '2026-06-12', 'namorados'],
+    ['pt-BR', '2026-06-01', 'valentines'],
+    ['pt-BR', '2026-06-12', 'valentines'],
     ['pt-BR', '2026-06-13', null],
     ['pt-BR', '2027-02-14', null],
     // Nos outros idiomas (e sem idioma), a semana do 14 de fevereiro
-    ['en-US', '2027-02-14', 'namorados'],
-    ['pt-PT', '2027-02-14', 'namorados'],
-    [undefined, '2027-02-14', 'namorados'],
+    ['en-US', '2027-02-14', 'valentines'],
+    ['pt-PT', '2027-02-14', 'valentines'],
+    [undefined, '2027-02-14', 'valentines'],
     ['en-US', '2026-06-12', null],
     // Dentro do Carnaval de 2026 (30/01 a 18/02), a estação mais curta vence
-    ['en-US', '2026-02-06', 'carnaval'],
-    ['en-US', '2026-02-10', 'namorados'],
-    ['en-US', '2026-02-15', 'carnaval'],
-    ['pt-BR', '2026-02-10', 'carnaval'],
-  ])('namorados em %s: %s → %s', (locale, date, expected) => {
+    ['en-US', '2026-02-06', 'carnival'],
+    ['en-US', '2026-02-10', 'valentines'],
+    ['en-US', '2026-02-15', 'carnival'],
+    ['pt-BR', '2026-02-10', 'carnival'],
+  ])('valentines em %s: %s → %s', (locale, date, expected) => {
     expect(getActiveSeasonalTheme(builtIn.groups, 'light', new Date(`${date}T12:00:00`), locale)).toBe(expected)
   })
 
@@ -265,24 +297,24 @@ describe('temas sazonais embutidos', () => {
 
   it('deve trocar as datas por idioma pelas do projeto quando ele define só `dateRange`', () => {
     const dateRange = { start: '09-01', end: '09-20' }
-    const own = buildResolvedTheme({ colorThemes: { namorados: { dateRange } } }).colors.groups.namorados!
+    const own = buildResolvedTheme({ colorThemes: { valentines: { dateRange } } }).colors.groups.valentines!
     expect(getDateRange(own, 'pt-BR')).toEqual(dateRange)
-    const kept = buildResolvedTheme({ colorThemes: { namorados: { translations: { 'en-US': 'Love' } } } }).colors.groups.namorados!
+    const kept = buildResolvedTheme({ colorThemes: { valentines: { translations: { 'en-US': 'Love' } } } }).colors.groups.valentines!
     expect(getDateRange(kept, 'pt-BR')).toEqual({ start: '06-01', end: '06-12' })
   })
 
   it('a Páscoa resolve para a variante do modo escolhido', () => {
     const easter = new Date('2026-04-05T12:00:00')
-    expect(resolveThemeSelection({ theme: 'system', mode: 'light' }, builtIn, true, easter)).toBe('pascoa-light')
-    expect(resolveThemeSelection({ theme: 'system', mode: 'dark' }, builtIn, false, easter)).toBe('pascoa-dark')
+    expect(resolveThemeSelection({ theme: 'system', mode: 'light' }, builtIn, true, easter)).toBe('easter-light')
+    expect(resolveThemeSelection({ theme: 'system', mode: 'dark' }, builtIn, false, easter)).toBe('easter-dark')
   })
 })
 
 describe('resolveServerTheme (SSR, sem matchMedia)', () => {
   it('não devolve um tema sazonal salvo em outra época: recalcula pela data', () => {
-    // Cookie resolvido de fevereiro (carnaval); em junho o automático é o base
-    expect(resolveServerTheme('system', 'system', 'carnaval', seasonal, jun1)).toBe('dark')
-    expect(resolveServerTheme('system', 'system', 'carnaval', seasonal, feb5)).toBe('carnaval')
+    // Cookie resolvido de fevereiro (carnival); em junho o automático é o base
+    expect(resolveServerTheme('system', 'system', 'carnival', seasonal, jun1)).toBe('dark')
+    expect(resolveServerTheme('system', 'system', 'carnival', seasonal, feb5)).toBe('carnival')
   })
 
   it('usa o cookie resolvido só como pista de claro/escuro no modo automático', () => {

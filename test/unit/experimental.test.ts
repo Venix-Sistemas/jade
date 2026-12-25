@@ -15,7 +15,7 @@ const customize = (options: ModuleOptions = {}) => customizeTheme(base, options)
 const tokenIds = (theme: ReturnType<typeof customizeTheme>) =>
   Object.entries(theme.colors.themes).filter(([, colors]) => colors.tokens !== undefined && colors.tokens !== false).map(([id]) => id)
 
-const BUILT_IN = [...['highContrast', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia', 'photophobia', 'dyslexia'].flatMap(name => [`${name}-light`, `${name}-dark`]), 'light', 'dark', 'neutral-light', 'neutral-dark', 'carnaval-light', 'carnaval', 'pascoa-light', 'pascoa-dark', 'namorados-light', 'namorados-dark', 'natal-light', 'natal', 'halloween-light', 'halloween']
+const BUILT_IN = [...['highContrast', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia', 'photophobia', 'dyslexia'].flatMap(name => [`${name}-light`, `${name}-dark`]), 'light', 'dark', 'neutral-light', 'neutral-dark', 'carnival-light', 'carnival-dark', 'easter-light', 'easter-dark', 'valentines-light', 'valentines-dark', 'christmas-light', 'christmas-dark', 'halloween-light', 'halloween-dark']
 const OWN = { light: { primary: '#1D4ED8', background: '#FFFFFF' } }
 
 describe('tokens nos temas embutidos', () => {
@@ -96,17 +96,17 @@ describe('tokens padrão × Vuetify', () => {
   })
 
   it('deve dar ao Vuetify as cores dos tokens de um tema embutido em que o projeto mexeu em `tokens`', () => {
-    const theme = customize({ color: { themes: { natal: { tokens: { 'bg-subtle': 'neutral-3' } } } } })
-    expect(theme.colors.defaultTokens).not.toContain('natal-light')
-    expect(theme.colors.defaultTokens).not.toContain('natal')
-    expect(buildVuetifyThemes(theme.colors).natal?.colors['on-surface']).toBeDefined()
+    const theme = customize({ color: { themes: { christmas: { tokens: { 'bg-subtle': 'neutral-3' } } } } })
+    expect(theme.colors.defaultTokens).not.toContain('christmas-light')
+    expect(theme.colors.defaultTokens).not.toContain('christmas-dark')
+    expect(buildVuetifyThemes(theme.colors)['christmas-dark']?.colors['on-surface']).toBeDefined()
     expect(buildVuetifyThemes(theme.colors)['halloween-light']?.colors['on-surface']).toBeUndefined()
   })
 
   it('deixa de fora um tema embutido com `tokens: false`', () => {
-    const theme = customize({ color: { themes: { natal: { tokens: false } } } })
-    expect(theme.colors.themes.natal?.tokens).toBe(false)
-    expect(processTheme(theme)).not.toMatch(/data-jade-theme='natal'\] \{[^}]*\/\* Semantic tokens/)
+    const theme = customize({ color: { themes: { christmas: { tokens: false } } } })
+    expect(theme.colors.themes['christmas-dark']?.tokens).toBe(false)
+    expect(processTheme(theme)).not.toMatch(/data-jade-theme='christmas-dark'\] \{[^}]*\/\* Semantic tokens/)
   })
 
   it('não marca nada como padrão com as cores desligadas', () => {

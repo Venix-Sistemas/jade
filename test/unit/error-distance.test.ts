@@ -14,7 +14,7 @@ const MIN = 0.1
 /** Abaixo do mínimo por um motivo. O número é o piso: a distância de hoje não pode cair. */
 const EXCEPTIONS: Record<string, number> = {
   // O dono do projeto preferiu o vermelho atual: o que chega a 0,10 aqui é escuro demais
-  'namorados-light': 0.076,
+  'valentines-light': 0.076,
   'halloween-light': 0.049,
   // Paleta de baixa saturação; a distância fica logo abaixo do mínimo
   'photophobia-light': 0.095,

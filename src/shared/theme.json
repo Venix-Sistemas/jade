@@ -211,7 +211,7 @@
                     "background3": "#E6E6E6"
                 }
             },
-            "carnaval": {
+            "carnival": {
                 "tokens": true,
                 "seasonal": true,
                 "dateRange": {
@@ -235,7 +235,6 @@
                     "svg": "line-md:emoji-grin"
                 },
                 "dark": {
-                    "id": "carnaval",
                     "primary": "#FF5CA8",
                     "secondary": "#FFD54A",
                     "accent": "#3DD9B8",
@@ -260,7 +259,7 @@
                     "background3": "#F6D8E8"
                 }
             },
-            "pascoa": {
+            "easter": {
                 "tokens": true,
                 "seasonal": true,
                 "dateRange": {
@@ -308,7 +307,7 @@
                     "background3": "#FDE2ED"
                 }
             },
-            "namorados": {
+            "valentines": {
                 "tokens": true,
                 "seasonal": true,
                 "dateRange": {
@@ -362,7 +361,7 @@
                     "background3": "#F8D5DD"
                 }
             },
-            "natal": {
+            "christmas": {
                 "tokens": true,
                 "seasonal": true,
                 "dateRange": {
@@ -386,7 +385,6 @@
                     "svg": "line-md:star-filled"
                 },
                 "dark": {
-                    "id": "natal",
                     "primary": "#6FCF7F",
                     "secondary": "#FF6B6B",
                     "accent": "#FFD54F",
@@ -435,7 +433,6 @@
                     "svg": "line-md:emoji-frown"
                 },
                 "dark": {
-                    "id": "halloween",
                     "primary": "#FF8A3D",
                     "secondary": "#B98AF0",
                     "accent": "#A5D65A",

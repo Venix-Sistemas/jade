@@ -14,7 +14,7 @@ import { collectFixedTokens } from './shared/css/fixed'
 import { registerAudit } from './setup/register-audit'
 import type { AuditOptions } from './setup/register-audit'
 import { openColorCache } from './setup/color-cache'
-import { defaultColorOptions, findColorOptionIssues } from './setup/color-options'
+import { defaultColorOptions, findColorOptionIssues, findCursorThemeIssues } from './setup/color-options'
 import { customizeTheme } from './setup/customize-theme'
 import { registerPublicAssets } from './setup/register-assets'
 import { registerThemeComponents } from './setup/register-components'
@@ -137,6 +137,7 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       ...findUnknownKeys('venixJade', options, Object.keys(DEFAULT_OPTIONS), REMOVED_OPTIONS),
       ...findColorOptionIssues(options.color, colorOptions, theme),
       ...findUnknownKeys('cursor', options.cursor, ['enabled', 'themed', 'defaultCursors', 'themeCursors'], { cursors: 'Use `defaultCursors`.' }),
+      ...findCursorThemeIssues(theme.customCursor.themeCursors, theme),
     ]
     for (const message of issues) useLogger('jade').warn(message)
     colorOptions.contrast = resolveContrast(colorOptions.contrast)

@@ -9,7 +9,7 @@ const union = (names: string[]) => names.length ? names.map(name => JSON.stringi
  * The `.d.ts` that tells TypeScript which themes the project has: the theme
  * names a visitor can pick, the variant ids and the fixed colors (`color.fixed`), from the resolved config
  * (`theme.json` plus the project's `color.themes`). It fills `JadeThemeRegistry`
- * (`shared/types/theme-names.ts`), so `theme.set('natal')` autocompletes.
+ * (`shared/types/theme-names.ts`), so `theme.set('christmas')` autocompletes.
  */
 export function renderThemeTypes(colors: ThemeConfig['colors']): string {
   const themes = Object.keys(colors.groups ?? {}).filter(name => isSelectableGroup(colors, name))

@@ -141,17 +141,17 @@ describe('theme in a browser', async () => {
     }
 
     it('deve ligar o tema da estação dentro do período e desligá-lo fora dele', async () => {
-      expect(await dataTheme(await open('2026-12-10T12:00:00'))).toMatch(/^natal/)
-      expect(await dataTheme(await open('2026-07-10T12:00:00'))).not.toMatch(/^natal/)
+      expect(await dataTheme(await open('2026-12-10T12:00:00'))).toMatch(/^christmas/)
+      expect(await dataTheme(await open('2026-07-10T12:00:00'))).not.toMatch(/^christmas/)
     })
 
     it('deve rever a data à meia-noite e sair do tema quando o período acaba', async () => {
       const page = await open('2026-12-26T23:59:50')
-      expect(await dataTheme(page)).toMatch(/^natal/)
+      expect(await dataTheme(page)).toMatch(/^christmas/)
 
       await page.waitForLoadState('networkidle')
       await page.clock.runFor(20_000)
-      await page.waitForFunction(() => !document.documentElement.dataset.jadeTheme?.startsWith('natal'))
+      await page.waitForFunction(() => !document.documentElement.dataset.jadeTheme?.startsWith('christmas'))
     })
   })
 
@@ -173,7 +173,7 @@ describe('theme in a browser', async () => {
       const page = await open(locale, time)
       await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false)
 
-      expect(((await dataTheme(page))!).startsWith('namorados')).toBe(on)
+      expect(((await dataTheme(page))!).startsWith('valentines')).toBe(on)
     })
   })
 
@@ -211,7 +211,7 @@ describe('theme in a browser', async () => {
 
       const christmas = row(page).and(page.getByRole('menuitemradio', { name: /Christmas/ }))
       await christmas.click()
-      await page.waitForFunction(() => document.documentElement.dataset.jadeTheme?.startsWith('natal'))
+      await page.waitForFunction(() => document.documentElement.dataset.jadeTheme?.startsWith('christmas'))
 
       expect(await christmas.getAttribute('aria-checked')).toBe('true')
       expect(await caption(page).locator('.jade-theme-switcher__season-name').textContent()).toBe('Christmas')

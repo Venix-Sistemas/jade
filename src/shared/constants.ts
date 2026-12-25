@@ -36,7 +36,7 @@ export const AUDIT_SELECT_EVENT = 'jade:audit-select'
 
 /** The applied theme variant, on `<html>`: what the generated CSS selects. */
 export const THEME_ATTRIBUTE = 'data-jade-theme'
-/** Prefix of the variant's class on `<html>` (`jade-theme-natal`). */
+/** Prefix of the variant's class on `<html>` (`jade-theme-christmas`). */
 export const THEME_CLASS_PREFIX = 'jade-theme-'
 /** `'off'` on `<html>` switches the custom scrollbar off: its CSS only applies without it (see shared/css/scrollbar.ts). */
 export const SCROLLBAR_ATTRIBUTE = 'data-jade-scrollbar'

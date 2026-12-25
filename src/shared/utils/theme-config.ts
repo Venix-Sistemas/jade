@@ -3,7 +3,7 @@ import themeData from '../theme.json' with { type: 'json' }
 import type { ResolvedTheme, ThemeEntry, ThemeModeLabel } from '../types'
 import { DEFAULT_THEME, SYSTEM_THEME } from '../constants'
 import { mergeColorThemes, normalizeColorThemes } from './merge-themes'
-import { findVariantOwner, isSelectableGroup } from './theme-resolve'
+import { currentThemeName, findVariantOwner, isSelectableGroup } from './theme-resolve'
 import type { ColorModel } from './theme-resolve'
 
 export interface JadeRuntimeThemeConfig {
@@ -43,7 +43,9 @@ export function findInvalidDefaultColor(colors: ColorModel): string | null {
   if (owner && isSelectableGroup(colors, owner.theme)) return null
 
   const available = Object.keys(colors.groups).filter(name => isSelectableGroup(colors, name))
-  return `\`color.defaultColor\` is \`'${defaultColor}'\`, which matches no available theme, so new visitors get \`'system'\` instead. Use a theme name (${available.map(name => `\`'${name}'\``).join(', ')}), one of its variant ids or \`'system'\`.`
+  const renamed = currentThemeName(defaultColor)
+  const hint = renamed !== defaultColor ? ` It is called \`'${renamed}'\` since 2.0.` : ''
+  return `\`color.defaultColor\` is \`'${defaultColor}'\`, which matches no available theme, so new visitors get \`'system'\` instead. Use a theme name (${available.map(name => `\`'${name}'\``).join(', ')}), one of its variant ids or \`'system'\`.${hint}`
 }
 
 const resolvedThemeCache = new WeakMap<JadeRuntimeThemeConfig, ResolvedTheme>()

@@ -31,6 +31,9 @@ export function createThemeResolver() {
   const SYSTEM_THEME = 'system'
   const DEFAULT_THEME = 'dark'
 
+  /** The built-in themes renamed in 2.0: visitors still have the old names saved. */
+  const RENAMED_THEMES = new Map([['carnaval', 'carnival'], ['pascoa', 'easter'], ['namorados', 'valentines'], ['natal', 'christmas']])
+
   /** `easter`, `easter-47`, `easter+1` — days relative to Easter Sunday. */
   const EASTER_RELATIVE = /^easter([+-]\d+)?$/
 
@@ -134,6 +137,12 @@ export function createThemeResolver() {
     return null
   }
 
+  /** A saved theme name or variant id as it is called now: `'natal-light'` → `'christmas-light'`. */
+  function currentThemeName(saved: string): string {
+    const name = saved.replace(/-(?:light|dark)$/, '')
+    return (RENAMED_THEMES.get(name) ?? name) + saved.slice(name.length)
+  }
+
   /**
    * Initial selection for a visitor with no saved choice, from `defaultColor`:
    * a theme name (mode follows the OS), a variant id (`'dark'` → that theme in
@@ -160,18 +169,21 @@ export function createThemeResolver() {
   /**
    * Turns the saved preferences (cookies, possibly from before the theme/mode
    * split) into a valid selection. A legacy theme preference holding a variant
-   * id (`'dark'`, `'light'`, `'carnaval'`) maps to its theme and, when no mode
+   * id (`'dark'`, `'light'`, `'carnival'`) maps to its theme and, when no mode
    * was saved, to that variant's mode; a legacy `'system'` meant both automatic.
+   * A name from before 2.0 (`'natal'`) counts as the current one, unless the
+   * project has a theme called that.
    * Without a saved theme, `prefersContrast` (the system asks for more
    * contrast) picks the theme marked for it.
    */
   function normalizeThemeSelection(
-    themePreference: string | null | undefined,
+    savedTheme: string | null | undefined,
     modePreference: string | null | undefined,
     colors: ColorModel,
     prefersContrast: boolean = false,
   ): ThemeSelection {
     const defaults = getDefaultSelection(colors)
+    const themePreference = savedTheme && !isSelectableGroup(colors, savedTheme) ? currentThemeName(savedTheme) : savedTheme
     const contrastTheme = prefersContrast && !themePreference
       ? Object.keys(colors.groups).find(name => colors.groups[name]?.prefersContrast === true && isSelectableGroup(colors, name))
       : undefined
@@ -289,6 +301,7 @@ export function createThemeResolver() {
     isModePreference,
     isSelectableGroup,
     findVariantOwner,
+    currentThemeName,
     getDefaultSelection,
     normalizeThemeSelection,
     getActiveSeasonalTheme,

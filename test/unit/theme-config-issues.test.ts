@@ -72,6 +72,15 @@ describe('findThemeConfigIssues', () => {
     expect(messages[3]).toContain('`neutralTint: \'gray\'`')
   })
 
+  it('avisa quando um nome antigo de tema embutido criaria um tema novo', () => {
+    const [message, ...rest] = issues({ natal: { light: { menu: 'soft' } } })
+    expect(rest).toEqual([])
+    expect(message).toContain('`color.themes.natal` is a new theme')
+    expect(message).toContain('`christmas`')
+    // Um tema do próprio projeto com esse nome
+    expect(issues({ natal: { translations: { 'pt-BR': 'Natal' }, light: { primary: '#ff0000' } } })).toEqual([])
+  })
+
   it('accepts every documented option', () => {
     expect(issues({
       full: {
@@ -119,10 +128,10 @@ describe('findThemeConfigIssues', () => {
   })
 
   it('warns when a project variant takes the id of a built-in one', () => {
-    const messages = issues({ mine: { dark: { primary: '#00ff00', id: 'carnaval' } } })
+    const messages = issues({ mine: { dark: { primary: '#00ff00', id: 'carnival-dark' } } })
 
     expect(messages).toHaveLength(1)
     expect(messages[0]).toContain('`color.themes.mine.dark`')
-    expect(messages[0]).toContain('`color.themes.carnaval.dark`')
+    expect(messages[0]).toContain('`color.themes.carnival.dark`')
   })
 })

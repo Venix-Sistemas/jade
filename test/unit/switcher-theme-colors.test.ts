@@ -92,7 +92,7 @@ describe('JadeThemeSwitcher: cor de cada tema', () => {
   it('a fileira sazonal vem de todos os temas sazonais', () => {
     expect(source).toContain('v-for="item in seasonalThemes"')
     expect(source).toContain('themes.value.filter(item => item.seasonal && !item.accessibility)')
-    expect(source).not.toMatch(/['"](?:carnaval|pascoa|namorados|natal|halloween)['"]/)
+    expect(source).not.toMatch(/['"](?:carnival|easter|valentines|christmas|halloween)['"]/)
     expect(style).toContain('repeat(auto-fit, minmax(2.25rem, 1fr))')
   })
 })

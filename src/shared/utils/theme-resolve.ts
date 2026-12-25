@@ -17,6 +17,7 @@ export const {
   isModePreference,
   isSelectableGroup,
   findVariantOwner,
+  currentThemeName,
   getDefaultSelection,
   normalizeThemeSelection,
   getActiveSeasonalTheme,
@@ -88,7 +89,7 @@ export function resolveServerTheme(
   now: Date = new Date(),
   locale?: string,
 ): string {
-  const hinted = resolvedHint ? colors.themes[resolvedHint] : undefined
+  const hinted = resolvedHint ? colors.themes[resolvedHint] ?? colors.themes[currentThemeName(resolvedHint)] : undefined
   const prefersDark = hinted && isColorTheme(hinted) ? hinted.dark !== false : true
   return resolveThemePreference(themePreference, modePreference, colors, prefersDark, now, locale)
 }

@@ -3,8 +3,8 @@
 /**
  * The names of the project's own themes, filled in by the module's generated
  * `types/jade-theme.d.ts` (see `setup/register-types.ts`): `themes` are the
- * theme names a visitor can pick (`'venix'`, `'natal'`…) and `variants` the
- * variant ids (`'dark'`, `'light'`, `'natal-dark'`…). Empty until that file
+ * theme names a visitor can pick (`'venix'`, `'christmas'`…) and `variants` the
+ * variant ids (`'dark'`, `'light'`, `'christmas-dark'`…). Empty until that file
  * exists, which is when the names below fall back to plain strings.
  */
 declare global {
@@ -24,7 +24,7 @@ type Suggest<Known extends string> = Known | (string & Record<never, never>)
 /** A theme to pick: one of the project's themes or `'system'` (by date). */
 export type ThemeName = Suggest<Registered<'themes'> | 'system'>
 
-/** What `toggle()` takes: a theme, `'system'`, or a variant id (`'dark'`, `'natal-light'`). */
+/** What `toggle()` takes: a theme, `'system'`, or a variant id (`'dark'`, `'christmas-light'`). */
 export type ThemeOrVariantName = Suggest<Registered<'themes'> | Registered<'variants'> | 'system'>
 
 /** A fixed color of the project (`color.fixed`), flattened: `'rarity-rare'`, `'gold'`. */

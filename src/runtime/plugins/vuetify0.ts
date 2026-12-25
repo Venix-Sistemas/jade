@@ -63,7 +63,7 @@ export default defineNuxtPlugin({
       watch(() => v0.selectedId.value, (id) => {
         if (id === undefined || String(id) === applied) return
         applied = String(id)
-        // Theme and mode apart: a variant id such as `natal` is also a theme's name
+        // Theme and mode apart: a variant id such as `christmas` is also a theme's name
         const owner = findVariantOwner(theme.colors, applied)
         if (!owner) return
         jade.theme.set(owner.theme as Parameters<typeof jade.theme.set>[0])

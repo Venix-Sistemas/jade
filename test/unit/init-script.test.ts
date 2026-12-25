@@ -67,7 +67,7 @@ describe('script anti-flash minificado', () => {
     'venix-theme-preference=system; venix-theme-mode=system',
     'venix-theme-preference=venix; venix-theme-mode=light',
     'venix-theme-preference=semData; venix-theme-mode=dark',
-    'venix-theme-preference=natal; venix-theme-mode=system; venix-scrollbar=off; venix-cursor=off; venix-font=off',
+    'venix-theme-preference=christmas; venix-theme-mode=system; venix-scrollbar=off; venix-cursor=off; venix-font=off',
     'venix-theme-preference=dark',
     'venix-theme-preference=inexistente; venix-theme-mode=roxo; i18n_redirected=en',
   ]

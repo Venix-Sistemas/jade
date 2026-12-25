@@ -64,13 +64,15 @@ describe('normalizeColorThemes', () => {
     expect(groups.brand).toEqual({ translations: { 'en-US': 'Brand' }, variants: { light: 'brand-light', dark: 'brand' } })
   })
 
-  it('keeps the built-in variant ids from before the theme/mode split', () => {
-    expect(Object.keys(base.colors.themes)).toEqual(expect.arrayContaining(['dark', 'light', 'carnaval', 'natal', 'halloween']))
-    expect(base.colors.groups.venix?.variants).toEqual({ dark: 'dark', light: 'light' })
+  it('names every built-in variant `<theme>-<mode>`, but for Venix', () => {
+    const { system, venix, ...others } = base.colors.groups
+    expect(system).toBeDefined()
+    expect(Object.values(others).map(group => group.variants)).toEqual(Object.keys(others).map(name => ({ dark: `${name}-dark`, light: `${name}-light` })))
+    expect(venix?.variants).toEqual({ dark: 'dark', light: 'light' })
   })
 
   it('gives every built-in theme both a light and a dark variant', () => {
-    for (const name of ['venix', 'neutral', 'carnaval', 'pascoa', 'namorados', 'natal', 'halloween', 'highContrast', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia', 'photophobia', 'dyslexia']) {
+    for (const name of ['venix', 'neutral', 'carnival', 'easter', 'valentines', 'christmas', 'halloween', 'highContrast', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia', 'photophobia', 'dyslexia']) {
       expect(base.colors.groups[name]?.variants.light, name).toBeTruthy()
       expect(base.colors.groups[name]?.variants.dark, name).toBeTruthy()
     }
@@ -86,7 +88,7 @@ describe('overridesBrandColors', () => {
   it('ignores names, icons, other themes and new themes', () => {
     expect(overridesBrandColors(undefined)).toBe(false)
     expect(overridesBrandColors({ venix: { translations: { 'en-US': 'Brand' }, icon: '⭐' } })).toBe(false)
-    expect(overridesBrandColors({ natal: { dark: { primary: '#000000' } } })).toBe(false)
+    expect(overridesBrandColors({ christmas: { dark: { primary: '#000000' } } })).toBe(false)
     expect(overridesBrandColors({ venix: { dark: { menu: 'soft' } } })).toBe(false)
     expect(overridesBrandColors({ acme: { light: { primary: '#000000' }, dark: { primary: '#ffffff' } } })).toBe(false)
   })
@@ -101,7 +103,7 @@ describe('findInvalidDefaultColor', () => {
     expect(findInvalidDefaultColor(colorsFor('dark'))).toBeNull()
     expect(findInvalidDefaultColor(colorsFor('light'))).toBeNull()
     expect(findInvalidDefaultColor(colorsFor('system'))).toBeNull()
-    expect(findInvalidDefaultColor(colorsFor('natal'))).toBeNull()
+    expect(findInvalidDefaultColor(colorsFor('christmas'))).toBeNull()
   })
 
   it('accepts a project theme', () => {
@@ -118,7 +120,7 @@ describe('findInvalidDefaultColor', () => {
   })
 
   it('flags a seasonal theme removed with `seasonal: false`', () => {
-    expect(findInvalidDefaultColor(colorsFor('natal', { seasonal: false }))).toContain('`\'natal\'`')
+    expect(findInvalidDefaultColor(colorsFor('christmas', { seasonal: false }))).toContain('`\'christmas\'`')
   })
 })
 
@@ -187,7 +189,7 @@ describe('useJade().themes / modes', () => {
   it('lists the themes, "Automático" first, without separate light/dark entries', () => {
     const { themes } = useThemeColors(buildResolvedTheme({ colorThemes: overrides }), translate)
 
-    expect(themes.value.map(t => t.value)).toEqual(['system', 'venix', 'neutral', 'carnaval', 'pascoa', 'namorados', 'natal', 'halloween', 'highContrast', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia', 'photophobia', 'dyslexia'])
+    expect(themes.value.map(t => t.value)).toEqual(['system', 'venix', 'neutral', 'carnival', 'easter', 'valentines', 'christmas', 'halloween', 'highContrast', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia', 'photophobia', 'dyslexia'])
     expect(themes.value.map(t => t.name)).toEqual(['Automático', 'Venix', 'Neutro', 'Carnaval', 'Páscoa', 'Dia dos Namorados', 'Natal', 'Dia das Bruxas', 'Alto contraste', 'Protanopia', 'Deuteranopia', 'Tritanopia', 'Acromatopsia', 'Fotofobia', 'Dislexia'])
     expect(themes.value.every(t => !!t.icon)).toBe(true)
   })

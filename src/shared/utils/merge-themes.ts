@@ -4,6 +4,7 @@ import { COLOR_PROPERTIES, THEME_MODES } from '../constants'
 import { tokensEnabled } from '../token-names'
 import { plainBackgrounds, toneBackground } from './background-tone'
 import { didYouMean } from './options'
+import { currentThemeName } from './theme-resolve'
 
 const META_PROPERTIES = ['seasonal', 'accessibility', 'prefersContrast', 'contrast', 'dateRange', 'localeDateRanges', 'translations', 'icon', 'tokens', 'neutralTint', 'brandAreas', 'borders', 'menu', 'backgroundTone'] as const
 
@@ -245,6 +246,11 @@ export function findThemeConfigIssues(
 
   // As the project wrote them: merging already leaves out what isn't known
   for (const [themeName, override] of Object.entries(overrides ?? {})) {
+    // A theme of the project's own by that name has a name to show
+    const renamed = currentThemeName(themeName)
+    if (renamed !== themeName && !override.translations) {
+      messages.push(`\`color.themes.${themeName}\` is a new theme, not the built-in one, which is called \`${renamed}\` since 2.0. Rename it to change the built-in theme.`)
+    }
     messages.push(...findIgnoredKeys(themeName, override, 'theme'))
     for (const mode of THEME_MODES) {
       const variant = override[mode]

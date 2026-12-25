@@ -38,7 +38,7 @@ export type TokenOverrides = Record<string, string>
 export interface ThemeVariant extends ThemePalette {
   /**
    * The value applied to `<html data-jade-theme>` (and class) and used as the
-   * Vuetify theme name. Default: `<theme>-<mode>` (e.g. `carnaval-light`).
+   * Vuetify theme name. Default: `<theme>-<mode>` (e.g. `carnival-light`).
    */
   id?: string
   /** `ThemeMeta.neutralTint` for this variant only; wins over the theme's. */

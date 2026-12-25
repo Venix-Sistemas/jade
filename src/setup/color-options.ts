@@ -8,8 +8,9 @@ import { findTokenContrastIssues, findTokenOverrideIssues } from '../shared/css/
 import { resolveContrast } from '../shared/utils/contrast'
 import { normalizeFixedColors } from '../shared/utils/fixed-colors'
 import { findThemeConfigIssues, overridesBrandColors } from '../shared/utils/merge-themes'
-import { findUnknownKeys } from '../shared/utils/options'
+import { didYouMean, findUnknownKeys } from '../shared/utils/options'
 import { resolveThemeColorName } from '../shared/utils/theme-color'
+import { currentThemeName } from '../shared/utils/theme-resolve'
 import { buildResolvedTheme, findInvalidDefaultColor, getBaseThemeEntries } from '../shared/utils/theme-config'
 import { DEFAULT_TRANSITION_MAX_NODES, resolveTransitionMaxNodes, resolveTransitionMode } from '../shared/utils/theme-transition'
 
@@ -85,4 +86,15 @@ export function findColorOptionIssues(option: ModuleOptions['color'], colors: Co
     messages.push(...findTokenContrastIssues(projectThemes, level))
   }
   return messages
+}
+
+/** The keys of `cursor.themeCursors` that name no theme or variant, so their cursors never show. */
+export function findCursorThemeIssues(themeCursors: Record<string, unknown> | undefined, { colors }: ThemeConfig): string[] {
+  const known = [...Object.keys(colors.groups), ...Object.keys(colors.themes)]
+  return Object.keys(themeCursors ?? {})
+    .filter(name => !known.includes(name))
+    .map((name) => {
+      const renamed = currentThemeName(name)
+      return `\`cursor.themeCursors.${name}\` matches no theme or variant, so it is ignored.${known.includes(renamed) ? ` It is called \`${renamed}\` since 2.0.` : didYouMean(name, known)}`
+    })
 }

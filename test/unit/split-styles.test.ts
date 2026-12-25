@@ -29,7 +29,7 @@ describe('themeFiles', () => {
 
   it('deve dar um arquivo a cada tema menos o padrão, com os dois modos', () => {
     expect(files.has('venix')).toBe(false)
-    expect(files.get('natal')!.sort()).toEqual(['natal', 'natal-light'])
+    expect(files.get('christmas')!.sort()).toEqual(['christmas-dark', 'christmas-light'])
   })
 
   it('deve manter no principal um tema cujo nome não serve de arquivo', () => {
@@ -47,10 +47,10 @@ describe('themeFiles', () => {
   })
 
   it('deve levar junto o cursor desenhado, sem as regras que são de todos', () => {
-    const natal = generateDeferredCSS(theme, id => files.get('natal')!.includes(id))
-    expect(natal.match(/data:image\/svg\+xml/g)!.length).toBeGreaterThan(0)
-    expect(natal).not.toContain('data-jade-cursor')
-    expect(natal).not.toContain('@font-face')
+    const christmas = generateDeferredCSS(theme, id => files.get('christmas')!.includes(id))
+    expect(christmas.match(/data:image\/svg\+xml/g)!.length).toBeGreaterThan(0)
+    expect(christmas).not.toContain('data-jade-cursor')
+    expect(christmas).not.toContain('@font-face')
     expect(processTheme(theme, id => critical.includes(id))).toContain('data-jade-cursor=\'off\'')
   })
 })
@@ -104,7 +104,7 @@ describe('script do <head> com o CSS dividido', () => {
 
 describe('pendingThemeStyles', () => {
   const styles = { path: '/themes/', critical: ['dark', 'light'] }
-  const groups = { natal: { variants: { dark: 'natal', light: 'natal-light' } } }
+  const groups = { christmas: { variants: { dark: 'christmas', light: 'christmas-light' } } }
   const pending = (id: string) => pendingThemeStyles(styles, '/themes/', id, groups)
 
   /** O mínimo do DOM que a função usa: um `<head>` com no máximo um `<link>`. */
@@ -137,18 +137,18 @@ describe('pendingThemeStyles', () => {
 
   it('deve pedir o arquivo do tema e esperar até ele chegar, para os dois modos', () => {
     const head = dom()
-    expect(pending('natal-light')).toBe(head[0])
-    expect(head[0]!.href).toBe('/themes/natal.css')
+    expect(pending('christmas-light')).toBe(head[0])
+    expect(head[0]!.href).toBe('/themes/christmas.css')
     head[0]!.sheet = {}
-    expect(pending('natal')).toBeNull()
+    expect(pending('christmas')).toBeNull()
     expect(head).toHaveLength(1)
   })
 
   it('deve pedir de novo um arquivo que falhou', () => {
     const head = dom()
-    const first = pending('natal') as unknown as Record<string, (name: string) => void>
+    const first = pending('christmas') as unknown as Record<string, (name: string) => void>
     first.setAttribute!('data-jade-styles-failed')
-    expect(pending('natal')).not.toBe(first)
+    expect(pending('christmas')).not.toBe(first)
     expect(head).toHaveLength(1)
   })
 })

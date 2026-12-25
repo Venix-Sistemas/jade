@@ -59,10 +59,10 @@ describe('withAppBaseURL', () => {
   it('deve prefixar também o cursor de um tema', () => {
     const custom = {
       ...theme,
-      customCursor: { ...theme.customCursor!, enabled: true, themeCursors: { venix: { pointer: { path: '/c/hand.png', hotspot: '1 1' } }, natal: 'themed' } },
+      customCursor: { ...theme.customCursor!, enabled: true, themeCursors: { venix: { pointer: { path: '/c/hand.png', hotspot: '1 1' } }, christmas: 'themed' } },
     } as ThemeConfig
     const based = withAppBaseURL(custom, '/jade/')
     expect(based.customCursor!.themeCursors!.venix).toEqual({ pointer: { path: '/jade/c/hand.png', hotspot: '1 1' } })
-    expect(based.customCursor!.themeCursors!.natal).toBe('themed')
+    expect(based.customCursor!.themeCursors!.christmas).toBe('themed')
   })
 })

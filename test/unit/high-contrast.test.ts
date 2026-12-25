@@ -72,7 +72,7 @@ describe('generateThemeVars com alto contraste', () => {
 describe('processTheme com colors.highContrast', () => {
   // quatro variantes bastam (o Venix e o Natal); gerar as dez dos temas embutidos duas vezes leva segundos
   const loaded = loadTheme()
-  const themes = Object.fromEntries(['dark', 'light', 'natal', 'natal-light'].map(id => [id, loaded.colors.themes[id]!]))
+  const themes = Object.fromEntries(['dark', 'light', 'christmas-dark', 'christmas-light'].map(id => [id, loaded.colors.themes[id]!]))
   const theme = { ...loaded, colors: { ...loaded.colors, themes } }
 
   it('deve escrever um bloco por variante com tokens, só quando ligado', () => {

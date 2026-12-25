@@ -32,7 +32,7 @@ export interface CursorConfig {
   defaultCursors: Record<string, CursorImage>
   /**
    * Cursor per color theme, by theme name (both its variants, e.g. `venix`)
-   * or variant id (just that one, e.g. `carnaval-light`), which wins over
+   * or variant id (just that one, e.g. `carnival-light`), which wins over
    * the theme name.
    */
   themeCursors?: Record<string, ThemeCursor>

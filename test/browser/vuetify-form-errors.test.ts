@@ -168,7 +168,7 @@ describe('estados de erro dos formulários do Vuetify no navegador', () => {
     expect(low).toEqual([])
   })
 
-  it.each(['light', 'dark', 'namorados-dark', 'apagado-dark'])('não deve mudar preenchimentos, contornos e desativados em %s', async (mode) => {
+  it.each(['light', 'dark', 'valentines-dark', 'apagado-dark'])('não deve mudar preenchimentos, contornos e desativados em %s', async (mode) => {
     const [before, after] = [await read(mode, { emphasis: false }), await read(mode)]
     expect(after.paint).toEqual(before.paint)
 
