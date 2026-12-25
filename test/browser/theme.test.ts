@@ -309,6 +309,17 @@ describe('theme in a browser', async () => {
     })
   })
 
+  describe('idioma do navegador', () => {
+    it.each([['fr-FR', 'Couleur du site', 'Noël'], ['de-DE', 'Website-Farbe', 'Weihnachten'], ['ja-JP', 'サイトの色', 'クリスマス']])('deve mostrar o seletor e os temas em %s', async (locale, label, christmas) => {
+      const page = await (await newContext({ locale })).newPage()
+      await page.goto('/')
+      await page.waitForLoadState('networkidle')
+      await page.getByRole('button', { name: label }).click()
+
+      expect(await page.locator('.venix-theme-switcher__season').evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-label')!.split(',')[0]))).toContain(christmas)
+    })
+  })
+
   describe('theme-color', () => {
     const bar = (page: Page) => page.evaluate(() => [...document.head.querySelectorAll('meta[name="theme-color"]')].map(meta => meta.getAttribute('content')))
 

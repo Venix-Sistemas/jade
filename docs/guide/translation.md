@@ -10,6 +10,8 @@
 
 Detects the user's locale to translate the theme names (each theme's `translations`), `<JadeThemeSwitcher>`'s own strings and, optionally, your own strings.
 
+The built-in names and strings come in Brazilian Portuguese, English, Spanish, French, German, Italian, Japanese, Korean and Simplified Chinese. A theme of your own shows its `en-US` name (or `defaultLocale`'s) in a language it has no translation for.
+
 | Option           | Type      | Default             | Description                                              |
 | ---------------- | --------- | ------------------- | -------------------------------------------------------- |
 | `locale`         | `string`  | —                   | Force a locale, skipping detection                       |

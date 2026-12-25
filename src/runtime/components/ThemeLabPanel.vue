@@ -180,6 +180,7 @@ import { computed, onMounted, onUnmounted, reactive, ref, useId, watch } from 'v
 import { useJade } from '../composables/useVenixTheme'
 import { useThemeLab } from '../composables/useThemeLab'
 import { LAB_COLORS, applyChoice, asHex, choiceOf } from '../../shared/lab/choice'
+import { LAB_TEXT } from '../../shared/lab/text'
 import { deriveSeeds } from '../../shared/utils/derive-seeds'
 import { hasBrandAreas } from '../../shared/token-names'
 import type { LabChoice, LabColor } from '../../shared/lab/choice'
@@ -187,24 +188,6 @@ import type { ThemeMode } from '../../shared/types'
 
 /** How long the color picker has to rest on a color before it is applied. */
 const PICK_PAUSE = 350
-
-const TEXT = {
-  'en-US': {
-    title: 'Customize colors', close: 'Close', theme: 'Theme', mode: 'Editing', light: 'Light', dark: 'Dark', surface: 'Brand areas', normal: 'Off', bold: 'On', tint: 'Neutrals', gray: 'Gray', soft: 'Soft', vivid: 'Vivid', borders: 'Card outlines', bordered: 'Standard', quiet: 'Soft', tone: 'Page background', toneTheme: 'Theme', toneNeutral: 'Neutral', toneBrand: 'Brand', menu: 'Side menu', menuPlain: 'Neutral', menuFaint: 'Faint', menuSoft: 'Discreet', menuBold: 'Strong',
-    brand: 'Brand', statusColors: 'Status', backgrounds: 'Backgrounds', primary: 'Primary', secondary: 'Secondary', accent: 'Accent', error: 'Error', info: 'Info', success: 'Success', warning: 'Warning', background: 'Background', background2: 'Background 2', background3: 'Background 3', working: 'Applying…', refused: 'Not applied: some text would be hard to read.', adjusted: 'Adjusted to {color}, the closest readable tone.', noTone: 'No readable tone close to this color was found.',
-    notSaved: 'These colors won\'t be remembered.', save: 'Save', reset: 'Reset theme', resetAll: 'Reset all', copy: 'Copy configuration', copied: 'Configuration copied.',
-  },
-  'pt-BR': {
-    title: 'Personalizar cores', close: 'Fechar', theme: 'Tema', mode: 'Editar o modo', light: 'Claro', dark: 'Escuro', surface: 'Áreas da marca', normal: 'Desligadas', bold: 'Ligadas', tint: 'Neutros', gray: 'Cinza', soft: 'Sutil', vivid: 'Vivid', borders: 'Borda dos cards', bordered: 'Padrão', quiet: 'Suave', tone: 'Fundo da página', toneTheme: 'Do tema', toneNeutral: 'Neutro', toneBrand: 'Da marca', menu: 'Menu lateral', menuPlain: 'Neutro', menuFaint: 'Fraco', menuSoft: 'Discreto', menuBold: 'Forte',
-    brand: 'Cores da marca', statusColors: 'Cores de estado', backgrounds: 'Fundos', primary: 'Principal', secondary: 'Secundária', accent: 'Destaque', error: 'Erro', info: 'Informação', success: 'Sucesso', warning: 'Alerta', background: 'Fundo', background2: 'Fundo 2', background3: 'Fundo 3', working: 'Aplicando…', refused: 'Não aplicado: algum texto ficaria difícil de ler.', adjusted: 'Ajustado para {color}, o tom legível mais próximo.', noTone: 'Não há um tom legível perto dessa cor.',
-    notSaved: 'Estas cores não serão lembradas.', save: 'Salvar', reset: 'Restaurar tema', resetAll: 'Restaurar todos', copy: 'Copiar configuração', copied: 'Configuração copiada.',
-  },
-  'es-ES': {
-    title: 'Personalizar colores', close: 'Cerrar', theme: 'Tema', mode: 'Editar el modo', light: 'Claro', dark: 'Oscuro', surface: 'Áreas de marca', normal: 'Desactivadas', bold: 'Activadas', tint: 'Neutros', gray: 'Gris', soft: 'Sutil', vivid: 'Vivid', borders: 'Borde de las tarjetas', bordered: 'Estándar', quiet: 'Suave', tone: 'Fondo de la página', toneTheme: 'Del tema', toneNeutral: 'Neutro', toneBrand: 'De marca', menu: 'Menú lateral', menuPlain: 'Neutro', menuFaint: 'Tenue', menuSoft: 'Discreto', menuBold: 'Fuerte',
-    brand: 'Colores de marca', statusColors: 'Colores de estado', backgrounds: 'Fondos', primary: 'Principal', secondary: 'Secundario', accent: 'Acento', error: 'Error', info: 'Información', success: 'Éxito', warning: 'Aviso', background: 'Fondo', background2: 'Fondo 2', background3: 'Fondo 3', working: 'Aplicando…', refused: 'No aplicado: algún texto sería difícil de leer.', adjusted: 'Ajustado a {color}, el tono legible más cercano.', noTone: 'No hay un tono legible cerca de ese color.',
-    notSaved: 'Estos colores no se recordarán.', save: 'Guardar', reset: 'Restaurar tema', resetAll: 'Restaurar todos', copy: 'Copiar configuración', copied: 'Configuración copiada.',
-  },
-}
 
 defineProps<{
   /** Offers "Copy configuration", the `color.themes` snippet of the choices: for who builds the site. */
@@ -219,11 +202,11 @@ const panelId = useId()
 const panelRef = ref<HTMLElement | null>(null)
 
 const text = computed(() => Object.fromEntries(
-  Object.entries(TEXT['en-US']).map(([key, fallback]) => [key, locale.translate(
-    Object.fromEntries(Object.entries(TEXT).map(([language, strings]) => [language, strings[key as keyof typeof strings]])),
+  Object.entries(LAB_TEXT['en-US']).map(([key, fallback]) => [key, locale.translate(
+    Object.fromEntries(Object.entries(LAB_TEXT).map(([language, strings]) => [language, strings[key as keyof typeof strings]])),
     fallback,
   )]),
-) as typeof TEXT['en-US'])
+) as typeof LAB_TEXT['en-US'])
 
 const status = ref('')
 const snippet = ref('')

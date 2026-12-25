@@ -60,7 +60,14 @@
             "system": {
                 "translations": {
                     "pt-BR": "Automático",
-                    "en-US": "Automatic"
+                    "en-US": "Automatic",
+                    "es-ES": "Automático",
+                    "fr-FR": "Automatique",
+                    "de-DE": "Automatisch",
+                    "it-IT": "Automatico",
+                    "ja-JP": "自動",
+                    "ko-KR": "자동",
+                    "zh-CN": "自动"
                 },
                 "icon": {
                     "emote": "🌓",
@@ -71,7 +78,14 @@
             "light": {
                 "translations": {
                     "pt-BR": "Claro",
-                    "en-US": "Light"
+                    "en-US": "Light",
+                    "es-ES": "Claro",
+                    "fr-FR": "Clair",
+                    "de-DE": "Hell",
+                    "it-IT": "Chiaro",
+                    "ja-JP": "ライト",
+                    "ko-KR": "라이트",
+                    "zh-CN": "浅色"
                 },
                 "icon": {
                     "emote": "☀️",
@@ -82,7 +96,14 @@
             "dark": {
                 "translations": {
                     "pt-BR": "Escuro",
-                    "en-US": "Dark"
+                    "en-US": "Dark",
+                    "es-ES": "Oscuro",
+                    "fr-FR": "Sombre",
+                    "de-DE": "Dunkel",
+                    "it-IT": "Scuro",
+                    "ja-JP": "ダーク",
+                    "ko-KR": "다크",
+                    "zh-CN": "深色"
                 },
                 "icon": {
                     "emote": "🌙",
@@ -95,7 +116,14 @@
             "system": {
                 "translations": {
                     "pt-BR": "Automático",
-                    "en-US": "Automatic"
+                    "en-US": "Automatic",
+                    "es-ES": "Automático",
+                    "fr-FR": "Automatique",
+                    "de-DE": "Automatisch",
+                    "it-IT": "Automatico",
+                    "ja-JP": "自動",
+                    "ko-KR": "자동",
+                    "zh-CN": "自动"
                 },
                 "icon": {
                     "emote": "📅",
@@ -107,7 +135,14 @@
                 "tokens": true,
                 "translations": {
                     "pt-BR": "Venix",
-                    "en-US": "Venix"
+                    "en-US": "Venix",
+                    "es-ES": "Venix",
+                    "fr-FR": "Venix",
+                    "de-DE": "Venix",
+                    "it-IT": "Venix",
+                    "ja-JP": "Venix",
+                    "ko-KR": "Venix",
+                    "zh-CN": "Venix"
                 },
                 "icon": {
                     "emote": "💎",
@@ -149,7 +184,14 @@
                 "tokens": true,
                 "translations": {
                     "pt-BR": "Neutro",
-                    "en-US": "Neutral"
+                    "en-US": "Neutral",
+                    "es-ES": "Neutro",
+                    "fr-FR": "Neutre",
+                    "de-DE": "Neutral",
+                    "it-IT": "Neutro",
+                    "ja-JP": "ニュートラル",
+                    "ko-KR": "중립",
+                    "zh-CN": "中性"
                 },
                 "icon": {
                     "emote": "🌗",
@@ -195,7 +237,14 @@
                 },
                 "translations": {
                     "pt-BR": "Carnaval",
-                    "en-US": "Carnival"
+                    "en-US": "Carnival",
+                    "es-ES": "Carnaval",
+                    "fr-FR": "Carnaval",
+                    "de-DE": "Karneval",
+                    "it-IT": "Carnevale",
+                    "ja-JP": "カーニバル",
+                    "ko-KR": "카니발",
+                    "zh-CN": "狂欢节"
                 },
                 "icon": {
                     "emote": "🎭",
@@ -237,7 +286,14 @@
                 },
                 "translations": {
                     "pt-BR": "Páscoa",
-                    "en-US": "Easter"
+                    "en-US": "Easter",
+                    "es-ES": "Pascua",
+                    "fr-FR": "Pâques",
+                    "de-DE": "Ostern",
+                    "it-IT": "Pasqua",
+                    "ja-JP": "イースター",
+                    "ko-KR": "부활절",
+                    "zh-CN": "复活节"
                 },
                 "icon": {
                     "emote": "🐰",
@@ -284,7 +340,14 @@
                 },
                 "translations": {
                     "pt-BR": "Dia dos Namorados",
-                    "en-US": "Valentine's Day"
+                    "en-US": "Valentine's Day",
+                    "es-ES": "San Valentín",
+                    "fr-FR": "Saint-Valentin",
+                    "de-DE": "Valentinstag",
+                    "it-IT": "San Valentino",
+                    "ja-JP": "バレンタインデー",
+                    "ko-KR": "밸런타인데이",
+                    "zh-CN": "情人节"
                 },
                 "icon": {
                     "emote": "💘",
@@ -325,7 +388,14 @@
                 },
                 "translations": {
                     "pt-BR": "Natal",
-                    "en-US": "Christmas"
+                    "en-US": "Christmas",
+                    "es-ES": "Navidad",
+                    "fr-FR": "Noël",
+                    "de-DE": "Weihnachten",
+                    "it-IT": "Natale",
+                    "ja-JP": "クリスマス",
+                    "ko-KR": "크리스마스",
+                    "zh-CN": "圣诞节"
                 },
                 "icon": {
                     "emote": "🎄",
@@ -367,7 +437,14 @@
                 },
                 "translations": {
                     "pt-BR": "Dia das Bruxas",
-                    "en-US": "Halloween"
+                    "en-US": "Halloween",
+                    "es-ES": "Halloween",
+                    "fr-FR": "Halloween",
+                    "de-DE": "Halloween",
+                    "it-IT": "Halloween",
+                    "ja-JP": "ハロウィン",
+                    "ko-KR": "핼러윈",
+                    "zh-CN": "万圣节"
                 },
                 "icon": {
                     "emote": "🎃",
@@ -410,7 +487,14 @@
                 "contrast": "AAA",
                 "translations": {
                     "pt-BR": "Alto contraste",
-                    "en-US": "High contrast"
+                    "en-US": "High contrast",
+                    "es-ES": "Alto contraste",
+                    "fr-FR": "Contraste élevé",
+                    "de-DE": "Hoher Kontrast",
+                    "it-IT": "Contrasto elevato",
+                    "ja-JP": "ハイコントラスト",
+                    "ko-KR": "고대비",
+                    "zh-CN": "高对比度"
                 },
                 "icon": {
                     "emote": "🔲",
@@ -450,7 +534,14 @@
                 "accessibility": true,
                 "translations": {
                     "pt-BR": "Protanopia",
-                    "en-US": "Protanopia"
+                    "en-US": "Protanopia",
+                    "es-ES": "Protanopía",
+                    "fr-FR": "Protanopie",
+                    "de-DE": "Protanopie",
+                    "it-IT": "Protanopia",
+                    "ja-JP": "1型2色覚",
+                    "ko-KR": "제1색맹",
+                    "zh-CN": "红色盲"
                 },
                 "icon": {
                     "emote": "👁️",
@@ -490,7 +581,14 @@
                 "accessibility": true,
                 "translations": {
                     "pt-BR": "Deuteranopia",
-                    "en-US": "Deuteranopia"
+                    "en-US": "Deuteranopia",
+                    "es-ES": "Deuteranopía",
+                    "fr-FR": "Deutéranopie",
+                    "de-DE": "Deuteranopie",
+                    "it-IT": "Deuteranopia",
+                    "ja-JP": "2型2色覚",
+                    "ko-KR": "제2색맹",
+                    "zh-CN": "绿色盲"
                 },
                 "icon": {
                     "emote": "👁️",
@@ -530,7 +628,14 @@
                 "accessibility": true,
                 "translations": {
                     "pt-BR": "Tritanopia",
-                    "en-US": "Tritanopia"
+                    "en-US": "Tritanopia",
+                    "es-ES": "Tritanopía",
+                    "fr-FR": "Tritanopie",
+                    "de-DE": "Tritanopie",
+                    "it-IT": "Tritanopia",
+                    "ja-JP": "3型2色覚",
+                    "ko-KR": "제3색맹",
+                    "zh-CN": "蓝色盲"
                 },
                 "icon": {
                     "emote": "👁️",
@@ -570,7 +675,14 @@
                 "accessibility": true,
                 "translations": {
                     "pt-BR": "Acromatopsia",
-                    "en-US": "Achromatopsia"
+                    "en-US": "Achromatopsia",
+                    "es-ES": "Acromatopsia",
+                    "fr-FR": "Achromatopsie",
+                    "de-DE": "Achromatopsie",
+                    "it-IT": "Acromatopsia",
+                    "ja-JP": "1色覚",
+                    "ko-KR": "전색맹",
+                    "zh-CN": "全色盲"
                 },
                 "icon": {
                     "emote": "👁️",
@@ -610,7 +722,14 @@
                 "accessibility": true,
                 "translations": {
                     "pt-BR": "Fotofobia",
-                    "en-US": "Photophobia"
+                    "en-US": "Photophobia",
+                    "es-ES": "Fotofobia",
+                    "fr-FR": "Photophobie",
+                    "de-DE": "Photophobie",
+                    "it-IT": "Fotofobia",
+                    "ja-JP": "羞明",
+                    "ko-KR": "광과민증",
+                    "zh-CN": "畏光"
                 },
                 "icon": {
                     "emote": "🕶️",
@@ -649,7 +768,14 @@
                 "accessibility": true,
                 "translations": {
                     "pt-BR": "Dislexia",
-                    "en-US": "Dyslexia"
+                    "en-US": "Dyslexia",
+                    "es-ES": "Dislexia",
+                    "fr-FR": "Dyslexie",
+                    "de-DE": "Legasthenie",
+                    "it-IT": "Dislessia",
+                    "ja-JP": "ディスレクシア",
+                    "ko-KR": "난독증",
+                    "zh-CN": "阅读障碍"
                 },
                 "icon": {
                     "emote": "🔤",
