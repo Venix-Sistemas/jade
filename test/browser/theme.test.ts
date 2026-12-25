@@ -247,6 +247,24 @@ describe('theme in a browser', async () => {
     })
   })
 
+  describe('configurações do seletor', () => {
+    const openSettings = async (page: Page) => {
+      await page.goto('/')
+      await page.waitForLoadState('networkidle')
+      await openMenu(page)
+      await page.getByRole('menuitem', { name: 'Settings' }).click()
+      await page.getByRole('menuitemcheckbox').first().waitFor()
+    }
+
+    it('deve alcançar o link do crédito pelas setas', async () => {
+      const page = await (await newContext()).newPage()
+      await openSettings(page)
+
+      await page.keyboard.press('End')
+      expect(await page.evaluate(() => document.activeElement?.getAttribute('href'))).toContain('github.com')
+    })
+  })
+
   describe('theme-color', () => {
     const bar = (page: Page) => page.evaluate(() => [...document.head.querySelectorAll('meta[name="theme-color"]')].map(meta => meta.getAttribute('content')))
 

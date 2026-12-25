@@ -138,7 +138,6 @@
           <a
             class="venix-theme-switcher__credit"
             role="menuitem"
-            tabindex="-1"
             :href="SWITCHER_CREDIT.url"
             target="_blank"
             rel="noopener"
@@ -1191,8 +1190,8 @@ const activeIcon = computed(() => {
 const activeIconKey = computed(() => `${theme.value.value}:${activeIcon.value?.format ?? ''}:${activeIcon.value?.value ?? ''}`)
 
 // In document order: the header's button (settings/back) first.
-const getMenuItems = (): HTMLButtonElement[] => {
-  return Array.from(rootRef.value?.querySelectorAll<HTMLButtonElement>('.venix-theme-switcher__icon-button, .venix-theme-switcher__item, .venix-theme-switcher__season, .venix-theme-switcher__prompt-button') ?? [])
+const getMenuItems = (): HTMLElement[] => {
+  return Array.from(rootRef.value?.querySelectorAll<HTMLElement>('.venix-theme-switcher__icon-button, .venix-theme-switcher__item, .venix-theme-switcher__season, .venix-theme-switcher__prompt-button, .venix-theme-switcher__credit') ?? [])
 }
 
 const focusItemAt = (index: number) => {
@@ -1891,7 +1890,6 @@ onUnmounted(() => {
   justify-content: space-between;
   gap: 0.625rem;
   padding: 0.625rem 0.625rem 0.25rem;
-  line-height: 1.4;
 }
 
 .venix-theme-switcher__season-name {
