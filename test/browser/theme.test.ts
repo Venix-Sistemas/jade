@@ -363,6 +363,29 @@ describe('theme in a browser', async () => {
   })
 
   describe('movimento reduzido', () => {
+  describe('contorno de foco do navegador', () => {
+    it('deve seguir o tema no contorno do navegador, e deixar como está o que o site definiu ou tirou', async () => {
+      const page = await (await newContext()).newPage()
+      await page.goto('/')
+      await page.evaluate(() => {
+        document.head.insertAdjacentHTML('beforeend', '<style>@layer site { .layer:focus-visible { outline: 1px dotted rgb(1, 2, 3); } .reset { outline: none; } }</style>')
+        document.body.insertAdjacentHTML('beforeend', '<button class="plain">a</button><button class="layer">b</button><button class="reset">c</button><button class="area" data-jade-surface="bold">d</button>')
+      })
+      await page.keyboard.press('Shift')
+      const ring = (selector: string) => page.locator(selector).evaluate((element: HTMLElement) => {
+        element.focus()
+        const { outlineStyle, outlineWidth, outlineColor, outlineOffset } = getComputedStyle(element)
+        const probe = element.appendChild(document.createElement('i'))
+        probe.style.color = 'var(--jade-border-focus)'
+        return [outlineStyle, outlineWidth, outlineColor === getComputedStyle(probe).color ? 'token' : outlineColor, outlineOffset]
+      })
+      expect(await ring('.plain')).toEqual(['auto', '2px', 'token', '2px'])
+      expect((await ring('.area')).slice(2)).toEqual(['token', '-4px'])
+      expect((await ring('.layer')).slice(0, 3)).toEqual(['dotted', '1px', 'rgb(1, 2, 3)'])
+      expect((await ring('.reset'))[0]).toBe('none')
+    })
+  })
+
     it.each([['reduce', true], ['no-preference', false]] as const)('com %s, o ícone animado parado deve ser %s', async (reducedMotion, still) => {
       const page = await (await newContext({ reducedMotion })).newPage()
       await page.goto('/')

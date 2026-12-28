@@ -57,19 +57,16 @@ Without axe-core the command stops and says how to install it, so a CI never pas
 
 ### The keyboard
 
-The command presses Tab through the page, as a visitor without a mouse does, then gives the focus to one element of each look and compares the image before and after. So it sees what no style rule tells: an outline cut by `overflow: hidden`, or one with the color of the background. The path is walked once for each page and size; the focus is looked at on every theme on the computer size, and on one theme on the phone, where the colors are the same.
+The command presses Tab through the page, as a visitor without a mouse does, then gives the focus to one element of each look and compares the image before and after. So it sees what no style rule tells. The path is walked once for each page and size; the focus is looked at on every theme on the computer size, and on one theme on the phone, where the colors are the same.
 
-The ring browsers draw by default may be nearly black, which vanishes on a dark theme. Give the site its own:
+Jade gives the browser's own [focus ring](semantic-tokens.md#focus-ring) 2px and a color that shows on every theme. What the check finds is usually an `outline: none` with nothing in its place, a ring cut by `overflow: hidden`, or one with the color of the background.
+
+Vuetify marks the focus of a button with a faint line, which on some light themes is under 3:1 and gives a `focus-contrast` warning. A ring of yours solves it on all of them:
 
 ```css
-:focus-visible {
+.v-btn:focus-visible {
   outline: 2px solid var(--jade-border-focus);
   outline-offset: 2px;
-}
-
-/* A colored area has tokens for its own background, so its ring goes inside */
-[data-jade-surface]:focus-visible {
-  outline-offset: -4px;
 }
 ```
 

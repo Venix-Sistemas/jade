@@ -43,6 +43,7 @@ What to look at on the screen:
 
 - **A light theme of yours without `tokens` changes the most.** It now has [brand areas](semantic-tokens.md#brand-areas) and more colorful cards by default. `neutralTint: false` with `brandAreas: false` keeps plain grays.
 - **Vuetify's cards, menus and dialogs** take `surface` from `bg-subtle`. On the dark Venix they go from `#191919` to `#131313`, on the light one from `#F0F0F0` to `#FEF2F0`. Text on them comes from the `text` token.
+- **The browser's focus ring** has 2px and the [theme's color](semantic-tokens.md#focus-ring), where you have no `outline` of your own.
 - **Vuetify's `background2` and `background3`** colors are gone: use `color="surface"`.
 
 With UnoCSS, `bg-primary`, `text-primary`, `bg-background` and `inverse` stay as they were. `bg-background2` and `bg-background3` are now `jade-bg-subtle` and `jade-bg-muted`.

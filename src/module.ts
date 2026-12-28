@@ -21,7 +21,7 @@ import { registerPublicAssets } from './setup/register-assets'
 import { registerThemeComponents } from './setup/register-components'
 import { registerLabPrefetch } from './setup/lab-prefetch'
 import { registerThemePlugins } from './setup/register-plugins'
-import { registerThemeCSS } from './setup/register-css'
+import { registerFocusCSS, registerThemeCSS } from './setup/register-css'
 import { registerThemeTypes } from './setup/register-types'
 import { registerFontPreloads } from './setup/register-fonts'
 import { registerOverlayScrollbars } from './setup/register-scrollbar'
@@ -156,6 +156,7 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     const critical = shouldApplyColors && colorOptions.splitStyles && !nuxt.options.dev ? criticalThemes(colorOptions) : undefined
     const themeStyles = critical && await registerThemeFiles(nuxt, assetTheme, critical)
     registerThemeCSS(nuxt, assetTheme, themeStyles ? id => themeStyles.critical.includes(id) : undefined)
+    if (shouldApplyColors) registerFocusCSS(nuxt)
     registerThemeTypes(theme)
     registerFontPreloads(nuxt, assetTheme)
 

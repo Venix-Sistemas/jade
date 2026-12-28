@@ -28,11 +28,11 @@ export const KEYBOARD_TEXTS: Record<KeyboardRule, { message: string, fix: string
   },
   'focus-visible': {
     message: 'Nothing on screen shows that it has the focus.',
-    fix: 'Add `:focus-visible { outline: 2px solid var(--jade-border-focus); outline-offset: 2px; }`. If it has an outline already, look for `outline: none`, an `overflow: hidden` that cuts it, or a color equal to the background. When the element is itself a `data-jade-surface`, draw it inside (`outline-offset: -4px`): its tokens are for its own background.',
+    fix: 'Look for what takes the browser\'s ring away: an `outline: none` with nothing in its place, an `overflow: hidden` that cuts it, or a color equal to the background. Your own is `outline: 2px solid var(--jade-border-focus)` in `:focus-visible`. When the element is itself a `data-jade-surface`, draw it inside (`outline-offset: -4px`): its tokens are for its own background.',
   },
   'focus-contrast': {
     message: 'Its look barely changes with the focus: less than 3:1 between before and after.',
-    fix: 'Add `:focus-visible { outline: 2px solid var(--jade-border-focus); outline-offset: 2px; }`.',
+    fix: 'Give it a ring: `outline: 2px solid var(--jade-border-focus)` in `:focus-visible`, instead of `outline: none`.',
   },
 }
 

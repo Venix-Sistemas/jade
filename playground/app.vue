@@ -1217,15 +1217,10 @@ body {
   transition: all 0.3s ease;
 }
 
-/* The browser's own ring is nearly black in some browsers, and vanishes on a dark theme */
-:focus-visible {
+/* Vuetify's own focus line on a button has a quarter of its color's strength */
+.v-btn:focus-visible {
   outline: 2px solid var(--jade-border-focus);
   outline-offset: 2px;
-}
-
-/* A colored area has tokens for its own background, so its ring goes inside */
-[data-jade-surface]:focus-visible {
-  outline-offset: -4px;
 }
 
 code {

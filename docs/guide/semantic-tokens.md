@@ -59,6 +59,8 @@ The colors as you wrote them are there too: `--jade-fill-primary` is `primary` a
 
 Outlines are `border` (a divider, decoration), `border-strong` (a form field) and `border-focus` (the focus ring).
 
+<a id="focus-ring"></a>**The browser's focus ring follows the theme.** The one it draws on what has no `outline` of its own may be thin and nearly black, and vanish on a dark theme, so Jade gives it 2px and the color of `border-focus`. It never adds one: what has an `outline` in your styles keeps it, and what had it taken away (`outline: none`) needs one from you, such as `outline: 2px solid var(--jade-border-focus)` in `:focus-visible`.
+
 Two rules cover the rest:
 
 - **Any text reads on any neutral background.** `text`, `text-muted` and every `text-<role>` reach the contrast level on `bg`, `bg-subtle`, `bg-muted`, `bg-hover` and `bg-active`, on the page and inside the [brand areas](#brand-areas) and the [side menu](#side-menu). (`text-disabled` doesn't: it is only for disabled controls.)
