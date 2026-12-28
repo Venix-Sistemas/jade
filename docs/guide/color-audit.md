@@ -46,10 +46,36 @@ Each page is checked at two sizes, a computer (1280 × 900) and a phone (390 × 
 | `heading-order` and the other good practices of axe-core | A heading that skips a level, content outside the landmarks | warning |
 | `target-size` | Something to touch smaller than 24 × 24 px, with no space around it | warning |
 | `placeholder-label` | A field named only by its placeholder | warning |
+| `keyboard-unreachable` | Something to click that the Tab key never gets to | error |
+| `keyboard-trap` | The focus gets stuck: Tab doesn't leave a field, or goes round part of the page (a modal dialog may hold it) | error |
+| `focus-visible` | Nothing on screen changes when the element gets the focus, on each theme | error |
+| `focus-contrast` | The change is there, but under 3:1, or a field shows only the text cursor | warning |
 
 Only an error makes the command exit with 1. What doesn't depend on the color runs once for each page and size, not on every theme. The contrast rule of axe-core is off, since Jade measures it on all of them. What axe-core can't decide by itself, such as whether a video has captions, is listed at the end, for a person to look at.
 
-Without axe-core the command stops and says how to install it, so a CI never passes without checking. `--no-a11y` checks only the contrast.
+Without axe-core the command stops and says how to install it, so a CI never passes without checking. `--no-a11y` checks only the contrast, with no axe-core rules and no keyboard.
+
+### The keyboard
+
+The command presses Tab through the page, as a visitor without a mouse does, then gives the focus to one element of each look and compares the image before and after. So it sees what no style rule tells: an outline cut by `overflow: hidden`, or one with the color of the background. The path is walked once for each page and size; the focus is looked at on every theme on the computer size, and on one theme on the phone, where the colors are the same.
+
+The ring browsers draw by default may be nearly black, which vanishes on a dark theme. Give the site its own:
+
+```css
+:focus-visible {
+  outline: 2px solid var(--jade-border-focus);
+  outline-offset: 2px;
+}
+
+/* A colored area has tokens for its own background, so its ring goes inside */
+[data-jade-surface]:focus-visible {
+  outline-offset: -4px;
+}
+```
+
+Tabs, menus and radio buttons that move with the arrow keys are fine with one Tab stop, and so is a button beside a field that only repeats it (`tabindex="-1"`). It can't tell whether the arrow keys, Enter and Escape do what they should: try those by hand. An element with a click listener counts as something to click when its cursor is a pointer.
+
+Most of the time goes here, and grows with the themes: about 45 seconds for a page with 30 theme variants, on a development server.
 
 Each finding says the page, the element, the problem, how to fix it, the screen sizes and the themes it happens on. The same element on several themes is one finding, with the colors of the worst one:
 
@@ -69,7 +95,7 @@ It sees what the page shows when it loads. For a menu, a dialog or a tab, give w
 npx venix-jade audit --url http://localhost:3000 --open "[aria-label='Account']" --open "#new-item"
 ```
 
-What you name may be on one size only, like a phone's menu button. Only what you name is clicked, so choose elements that open something, never ones that save or delete. Hover and focus states aren't measured, and neither is anything over an image or a gradient. Neither check judges taste, like an area that barely stands out from the page.
+What you name may be on one size only, like a phone's menu button. Only what you name is clicked, so choose elements that open something, never ones that save or delete. Hover states aren't measured, and neither is anything over an image or a gradient. Neither check judges taste, like an area that barely stands out from the page.
 
 It exits with `1` on an error, so it can run in CI. For the code, a comment with `jade-audit-ignore` on a line, or the line above, silences the code check there, and `jade-audit-ignore-file` silences a whole file, such as a chart
 with its own palette. `--ignore <path>` leaves a file or folder out, and `--json` prints the

@@ -1,16 +1,18 @@
 // src/shared/audit/screen.ts
 // The audit of the pages on screen (`venix-jade audit --url`): opens each one
 // on every theme and screen size, and puts together what was found. Node only.
-import type { Browser, Page } from 'playwright-core'
+import type { Browser, BrowserContext, Page } from 'playwright-core'
 import { AXE_COLOR_RULES, AXE_OFF, LABEL_IT, axeFix, axeMessage, axeSeverity } from './axe'
 import type { Axe } from './axe'
 import type { Severity } from './code'
 import type { ScreenIgnore } from './config'
-import { asksPassword, auditTheme, auditWithAxe, findBadSelector, findPlaceholderLabels, listThemes } from './page'
+import { KEYBOARD_TEXTS, openKeyboard } from './keyboard'
+import type { Keyboard, KeyboardFinding, KeyboardRule } from './keyboard'
+import { asksPassword, auditTheme, auditWithAxe, findBadSelector, findPlaceholderLabels, leaveFocus, listThemes, settle } from './page'
 import type { PageIssue } from './page'
 
-/** The contrast on each theme, and what axe-core lets through. */
-export type ScreenRule = PageIssue['rule'] | 'placeholder-label'
+/** The contrast on each theme, the keyboard, and what axe-core lets through. */
+export type ScreenRule = PageIssue['rule'] | KeyboardRule | 'placeholder-label'
 
 /** How bad each rule of Jade's is (`axeSeverity` says it for axe-core's). Only an error makes the command exit with 1. */
 export const SCREEN_RULES: Record<ScreenRule, Severity> = {
@@ -18,6 +20,10 @@ export const SCREEN_RULES: Record<ScreenRule, Severity> = {
   'placeholder-contrast': 'error',
   'icon-contrast': 'error',
   'outline-contrast': 'error',
+  'keyboard-unreachable': 'error',
+  'keyboard-trap': 'error',
+  'focus-visible': 'error',
+  'focus-contrast': 'warning',
   'placeholder-label': 'warning',
 }
 
@@ -28,6 +34,9 @@ const VIEWPORTS = {
 }
 export type ScreenSize = keyof typeof VIEWPORTS
 export const SCREEN_SIZES = Object.keys(VIEWPORTS) as ScreenSize[]
+/** How many themes one tab goes through before another one is worth opening, and the most tabs of a size. */
+const THEMES_PER_TAB = 8
+const MAX_TABS = 3
 
 export interface ScreenFinding extends Partial<Omit<PageIssue, 'rule'>> {
   /** One of Jade's (`SCREEN_RULES`) or of axe-core's. */
@@ -73,6 +82,8 @@ export interface ScreenOptions {
   session?: string
   /** The project's axe-core. Without it only the contrast is checked. */
   axe?: Axe
+  /** Also walks the page with the Tab key, and looks at the focus on every theme. */
+  keyboard?: boolean
 }
 
 const NOUNS: Record<PageIssue['rule'], string> = {
@@ -94,7 +105,7 @@ const addressOf = (url: string) => {
 }
 
 /** Checks `urls` on every theme variant and screen size. */
-export async function auditPages(browser: Browser, urls: string[], { open = [], sizes = SCREEN_SIZES, ignore = [], session, axe }: ScreenOptions = {}): Promise<ScreenResult> {
+export async function auditPages(browser: Browser, urls: string[], { open = [], sizes = SCREEN_SIZES, ignore = [], session, axe, keyboard = false }: ScreenOptions = {}): Promise<ScreenResult> {
   const found = new Map<string, ScreenFinding>()
   const themes = new Set<string>()
   const opened = new Set<string>()
@@ -169,41 +180,99 @@ export async function auditPages(browser: Browser, urls: string[], { open = [], 
     redirects.set(url, to)
   }
 
-  const auditSize = async (page: Page, url: string, size: ScreenSize) => {
-    const ids = await page.evaluate(listThemes)
-    if (!ids.length) throw new Error(`No Jade theme on ${url}`)
+  const addKeyboard = (url: string, size: ScreenSize, themes: string[], look: KeyboardFinding[]) => {
+    const kept = look.filter(({ rule, within }) => {
+      const entry = within.find(index => ignore[index]!.rule === rule)
+      if (entry !== undefined) ignored.add(entry)
+      return entry === undefined
+    })
+    for (const theme of themes) {
+      add(url, size, theme, kept.map(({ rule, selector, text }) => ({ rule, severity: SCREEN_RULES[rule], selector, text, ...KEYBOARD_TEXTS[rule] })))
+    }
+  }
+
+  interface Tab { page: Page, keyboard?: Keyboard }
+  const contexts: BrowserContext[] = []
+  // One context for each tab: the tabs of a visitor follow each other's theme
+  const openTab = async (size: ScreenSize): Promise<Tab> => {
+    const context = await browser.newContext({ ...VIEWPORTS[size], ...(session ? { storageState: session } : {}) })
+    contexts.push(context)
+    const page = await context.newPage()
+    // Before the page's own code, where its content security policy doesn't reach
+    if (axe) await page.addInitScript({ content: axe.source })
+    return { page, keyboard: keyboard ? await openKeyboard(page, ignore) : undefined }
+  }
+
+  /** Checks an open page on `some` of its themes. */
+  const auditTab = async ({ page, keyboard }: Tab, url: string, size: ScreenSize, ids: string[], some: string[]) => {
     const looked = new Set<string>()
-    for (const theme of ids) {
-      themes.add(theme)
-      await auditOn(page, url, size, theme, ids, theme === ids[0])
+    for (const theme of some) {
+      // What doesn't depend on the color: once, on the tab that has the first theme
+      const first = theme === ids[0]
+      // The colors are the same on every size, so the focus is looked at on every theme only on one of them
+      const focuses = !!keyboard && (first || size === sizes[0])
+      await auditOn(page, url, size, theme, ids, first)
+      if (focuses) {
+        if (theme === some[0]) {
+          const walked = await keyboard.walk('')
+          if (first) addKeyboard(url, size, ids, walked)
+        }
+        addKeyboard(url, size, [theme], await keyboard.focus(''))
+        await page.evaluate(leaveFocus)
+      }
+
       for (const selector of open) {
         const activator = page.locator(selector).first()
         if (!await activator.isVisible()) continue
+        const close = async () => {
+          await page.keyboard.press('Escape')
+          await page.evaluate(settle)
+        }
         await activator.click()
         opened.add(selector)
-        await auditOn(page, url, size, theme, ids, !looked.has(selector))
+        await auditOn(page, url, size, theme, ids, first && !looked.has(selector))
+        if (focuses) {
+          if (!looked.has(selector)) {
+            const walked = await keyboard.walk(selector)
+            if (first) addKeyboard(url, size, ids, walked)
+            // Tab may have left what was open, and closed it
+            await close()
+            await activator.click()
+            await page.evaluate(settle)
+          }
+          addKeyboard(url, size, [theme], await keyboard.focus(selector))
+        }
         looked.add(selector)
-        await page.keyboard.press('Escape')
-        await page.waitForTimeout(300)
+        await close()
+        if (focuses) await page.evaluate(leaveFocus)
       }
     }
   }
 
-  const pages = await Promise.all(sizes.map(async size => ({ size, page: await browser.newPage({ ...VIEWPORTS[size], ...(session ? { storageState: session } : {}) }) })))
   try {
-    const bad = await pages[0]!.page.evaluate(findBadSelector, ignore.map(({ where }) => where))
+    const tabs = await Promise.all(sizes.map(async size => ({ size, open: [await openTab(size)] })))
+    const bad = await tabs[0]!.open[0]!.page.evaluate(findBadSelector, ignore.map(({ where }) => where))
     if (bad !== undefined) throw new Error(`jade.audit.json: "${bad}" isn't a CSS selector.`)
-    // Before the page's own code, where its content security policy doesn't reach
-    if (axe) await Promise.all(pages.map(({ page }) => page.addInitScript({ content: axe.source })))
     for (const url of urls) {
       // All sizes load before any is measured: a development server may reload
       // the open pages while it prepares one it hadn't served yet
-      await Promise.all(pages.map(({ page }) => visit(page, url)))
-      await Promise.all(pages.map(({ page, size }) => auditSize(page, url, size)))
+      await Promise.all(tabs.map(({ open: [tab] }) => visit(tab!.page, url)))
+      await Promise.all(tabs.map(async ({ size, open: some }) => {
+        const ids = await some[0]!.page.evaluate(listThemes)
+        if (!ids.length) throw new Error(`No Jade theme on ${url}`)
+        ids.forEach(id => themes.add(id))
+        // Only the focus takes long enough to split
+        const count = keyboard && size === sizes[0] ? Math.min(MAX_TABS, Math.ceil(ids.length / THEMES_PER_TAB)) : 1
+        while (some.length < count) some.push(await openTab(size))
+        await Promise.all(some.slice(0, count).map(async (tab, i) => {
+          if (i > 0) await visit(tab.page, url)
+          await auditTab(tab, url, size, ids, ids.filter((_, j) => j % count === i))
+        }))
+      }))
     }
   }
   finally {
-    await Promise.all(pages.map(({ page }) => page.close()))
+    await Promise.all(contexts.map(context => context.close()))
   }
   const missing = open.filter(selector => !opened.has(selector))
   if (missing.length) throw new Error(`Nothing to click for --open ${missing.join(', ')}`)

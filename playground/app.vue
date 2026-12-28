@@ -1217,6 +1217,17 @@ body {
   transition: all 0.3s ease;
 }
 
+/* The browser's own ring is nearly black in some browsers, and vanishes on a dark theme */
+:focus-visible {
+  outline: 2px solid var(--jade-border-focus);
+  outline-offset: 2px;
+}
+
+/* A colored area has tokens for its own background, so its ring goes inside */
+[data-jade-surface]:focus-visible {
+  outline-offset: -4px;
+}
+
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.85em;

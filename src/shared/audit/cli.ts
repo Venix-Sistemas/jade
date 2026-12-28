@@ -21,7 +21,7 @@ const HELP = `venix-jade: checks how a project uses the Jade colors
       --open <selector>           also with this clicked, for menus and dialogs (repeatable)
       --size <desktop|mobile>     only on this screen size (default: both)
       --session <file>            signed in, with a session saved by Playwright
-      --no-a11y                   only the contrast, without the axe-core rules
+      --no-a11y                   only the contrast: no axe-core rules, no keyboard
       --ignore <path>             leaves a file or folder out (repeatable)
       --no-code                       only the pages
       --json                          the findings as JSON
@@ -47,7 +47,8 @@ async function loadBrowser() {
     // Its own browser when installed, else the one on the machine
     for (const channel of [undefined, 'chrome', 'msedge']) {
       try {
-        return await chromium.launch(channel ? { channel } : {})
+        // Without the graphics card: the keyboard check takes many small images, and would wait for whatever else is using it
+        return await chromium.launch({ args: ['--disable-gpu'], ...(channel ? { channel } : {}) })
       }
       catch { /* the next one */ }
     }
@@ -132,7 +133,7 @@ export async function run(argv: string[]): Promise<number> {
       for (const problem of problems) console.error(problem)
       const browser = await loadBrowser()
       try {
-        const result = await auditPages(browser, urls, { open, session, axe, ignore: config.ignore, ...(sizes.length ? { sizes } : {}) })
+        const result = await auditPages(browser, urls, { open, session, axe, keyboard: !!axe, ignore: config.ignore, ...(sizes.length ? { sizes } : {}) })
         screen = result.findings
         kept = { ignored: result.ignored, review: result.review }
         if (!json) console.log(screenReport(result))

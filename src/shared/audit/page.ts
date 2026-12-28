@@ -69,6 +69,23 @@ export function findBadSelector(selectors: string[]): string | undefined {
   })
 }
 
+/** Waits for what a key or a click opened or closed. */
+export async function settle(): Promise<void> {
+  const win = globalThis as any
+  await new Promise(resolve => win.setTimeout(resolve, 300))
+  await new Promise((resolve) => {
+    win.requestAnimationFrame(() => win.requestAnimationFrame(resolve))
+    win.setTimeout(resolve, 5000)
+  })
+}
+
+/** Puts the page as it was before the keyboard check, so a focus style isn't measured as the usual one. */
+export function leaveFocus(): void {
+  const win = globalThis as any
+  win.document.activeElement?.blur()
+  win.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+}
+
 /** Whether the page asks for a password. */
 export function asksPassword(): boolean {
   return Array.from<any>((globalThis as any).document.querySelectorAll('input[type="password"]')).some(field => field.getClientRects().length > 0)
@@ -90,7 +107,15 @@ export async function auditTheme({ theme, ignore }: { theme: string, ignore: Pag
     doc.head.append(style)
   }
   const root = doc.documentElement
-  const pause = () => new Promise(resolve => win.setTimeout(resolve, 300))
+  // Time, and then two frames: with other tabs at work a frame may take longer
+  // than that, and what opens would still be at the start of its transition
+  const pause = async () => {
+    await new Promise(resolve => win.setTimeout(resolve, 300))
+    await new Promise((resolve) => {
+      win.requestAnimationFrame(() => win.requestAnimationFrame(resolve))
+      win.setTimeout(resolve, 5000)
+    })
+  }
   // The app switches itself when it can (a development server), so what follows
   // the theme in JavaScript follows it too; otherwise only the CSS is switched
   doc.startViewTransition = undefined

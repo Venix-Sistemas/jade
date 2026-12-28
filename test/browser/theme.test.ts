@@ -3,7 +3,8 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { setup, url, getBrowser } from '@nuxt/test-utils/e2e'
 import type { BrowserContext, BrowserContextOptions, Page } from 'playwright-core'
 import { AXE_OFF, loadAxe } from '../../src/shared/audit/axe'
-import { auditWithAxe } from '../../src/shared/audit/page'
+import { auditWithAxe, settle } from '../../src/shared/audit/page'
+import { openKeyboard } from '../../src/shared/audit/keyboard'
 import { contrastRatio } from '../../src/shared/utils/contrast'
 
 /**
@@ -300,9 +301,14 @@ describe('theme in a browser', async () => {
   describe('acessibilidade do seletor', () => {
     const axe = loadAxe()
     /** What the audit finds in the switcher as it is now. What belongs to the page around it (its title, its language, the landmark the switcher is in) is not here. */
-    const issuesOf = async (page: Page) => (await page.evaluate(auditWithAxe, { ignore: [], skip: [...AXE_OFF, 'region'] })).issues
-      .map(({ rule, selector }) => [rule, selector])
-      .filter(([, selector]) => !selector!.startsWith('html') && selector!.includes('jade-'))
+    const issuesOf = async (page: Page) => {
+      // The menu grows as it opens, and everything in it is too small until then
+      await page.evaluate(settle)
+      await page.waitForFunction(() => document.getAnimations().every(({ playState, effect }) => playState !== 'running' || effect?.getTiming().iterations === Infinity))
+      return (await page.evaluate(auditWithAxe, { ignore: [], skip: [...AXE_OFF, 'region'] })).issues
+        .map(({ rule, selector }) => [rule, selector])
+        .filter(([, selector]) => !selector!.startsWith('html') && selector!.includes('jade-'))
+    }
 
     it.each([['computador', { width: 1280, height: 900 }], ['celular', { width: 390, height: 844 }]])('deve passar na conferência no %s: menu, temas de acessibilidade, configurações e editor de cores', async (_, viewport) => {
       const context = await newContext({ viewport })
@@ -325,6 +331,34 @@ describe('theme in a browser', async () => {
       await page.locator('.jade-theme-switcher__lab-button').click()
       await page.locator('.jade-theme-lab').waitFor()
       expect(await issuesOf(page)).toEqual([])
+    })
+
+    it.each([
+      ['menu', []],
+      ['temas de acessibilidade', ['.jade-theme-switcher__item--accessibility']],
+      ['configurações', ['.jade-theme-switcher__heading + .jade-theme-switcher__icon-button, .jade-theme-switcher__lab-button + .jade-theme-switcher__icon-button']],
+      ['editor de cores', ['.jade-theme-switcher__lab-button']],
+    ])('deve alcançar tudo com o Tab e mostrar o foco: %s', async (_, clicks) => {
+      const page = await (await newContext({ viewport: { width: 1280, height: 900 } })).newPage()
+      const keyboard = await openKeyboard(page)
+      await page.goto('/')
+      const open = async () => {
+        await openMenu(page)
+        for (const selector of clicks) await page.locator(selector).first().click()
+        await page.evaluate(settle)
+      }
+      await open()
+      const walked = await keyboard.walk('open')
+      // Tab may have left the menu, and closed it
+      await page.keyboard.press('Escape')
+      await page.evaluate(settle)
+      if (await page.locator('.jade-theme-lab').count()) await page.reload()
+      await open()
+      const own = (all: typeof walked) => all.filter(({ selector }) => selector.includes('jade-')).map(({ rule, selector }) => [rule, selector])
+      expect(own([...walked, ...await keyboard.focus('open')])).toEqual([])
+      // And the check does look at them: with no ring there is something to say
+      await page.addStyleTag({ content: '*:focus-visible { outline: none !important; box-shadow: none !important; background: none !important; }' })
+      expect(own(await keyboard.focus('open')).length).toBeGreaterThan(0)
     })
   })
 
