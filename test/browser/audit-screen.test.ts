@@ -41,7 +41,9 @@ const PAGES: Record<string, ServedPage> = {
   privada: ({ headers }) => signedIn(headers.cookie) ? pageOf('<p class="hint">Private</p>', HINT) : '/entrar?token=abc',
   proibida: ({ headers }) => signedIn(headers.cookie) ? pageOf('') : 403,
   entrar: pageOf('<label>Password <input type="password" style="background: var(--jade-bg); color: inherit; border: 1px solid var(--jade-border-strong)"></label>'),
+  titulos: pageOf('<h3>Part</h3>'),
   idioma: () => '/certa',
+  semDescricao: pageOf('<img src="data:,">'),
   menu: pageOf(`
     <button id="desktop-menu" onclick="document.getElementById('panel').hidden = false">Menu</button>
     <div id="panel" hidden><p class="hint">Hint</p></div>
@@ -180,6 +182,11 @@ describe.concurrent('conferência da tela', () => {
       expect(JSON.parse(log.mock.lastCall![0]).screen).toEqual([expect.objectContaining({ rule: 'text-contrast', severity: 'error', sizes: ['desktop'] })])
       expect(await run(['audit', '--no-code', '--size', 'tablet', '--url', server.url('certa')])).toBe(1)
       expect(error).toHaveBeenLastCalledWith('--size is one of: desktop, mobile')
+
+      // A heading out of order is only a warning
+      expect(await run(['audit', '--no-code', '--json', '--size', 'desktop', '--url', server.url('titulos')])).toBe(0)
+      expect(JSON.parse(log.mock.lastCall![0]).screen).toEqual([expect.objectContaining({ rule: 'heading-order', severity: 'warning' })])
+      expect(await run(['audit', '--no-code', '--no-a11y', '--size', 'desktop', '--url', server.url('semDescricao')])).toBe(0)
 
       // The project's `jade.audit.json`: the entry with no reason is reported, and doesn't count
       cwd.mockReturnValue(fileURLToPath(new URL('../fixtures/audit', import.meta.url)))

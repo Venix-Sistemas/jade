@@ -1,5 +1,5 @@
 <template>
-  <aside
+  <div
     v-if="base"
     ref="panelRef"
     class="jade-theme-lab"
@@ -8,7 +8,7 @@
     :aria-busy="pending > 0"
     tabindex="-1"
   >
-    <header class="jade-theme-lab__header">
+    <div class="jade-theme-lab__header">
       <div class="jade-theme-lab__titles">
         <strong
           :id="`${panelId}-title`"
@@ -26,7 +26,7 @@
       >
         ×
       </button>
-    </header>
+    </div>
 
     <div class="jade-theme-lab__body">
       <label class="jade-theme-lab__group">
@@ -169,7 +169,7 @@
         </button>
       </div>
     </footer>
-  </aside>
+  </div>
 </template>
 
 <script setup lang="ts">

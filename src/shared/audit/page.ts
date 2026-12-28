@@ -1,5 +1,5 @@
 // src/shared/audit/page.ts
-// The audit of a page on screen (`venix-jade audit --url`). Both functions are
+// The audit of a page on screen (`venix-jade audit --url`). The functions are
 // sent to the browser as they are: nothing from outside their own body.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -17,6 +17,21 @@ export interface PageIssue {
   colorToken?: string
   backgroundToken?: string
   fix: string
+}
+
+/** What axe-core found on an element. */
+export interface AxeIssue {
+  rule: string
+  selector: string
+  /** The start of its HTML. */
+  text: string
+  /** Whether WCAG A or AA asks for it, or it is a good practice. */
+  wcag: boolean
+  /** The rule in a sentence, and what this element misses. */
+  help: string
+  details: string[]
+  /** The address of the rule's explanation. */
+  guide: string
 }
 
 /** What the project keeps on purpose, by rule and selector (`ignore` in `jade.audit.json`). */
@@ -255,5 +270,71 @@ export async function auditTheme({ theme, ignore }: { theme: string, ignore: Pag
     outline(field, field, null, 'Bottom')
   }
 
+  return { issues, ignored: [...ignored] }
+}
+
+/**
+ * Runs axe-core, already in the page: every rule of WCAG A and AA and the good
+ * practices but `skip`, or only the rules in `only`. `review` has the rules it
+ * couldn't decide by itself.
+ */
+export async function auditWithAxe({ ignore, skip, only }: { ignore: PageIgnore, skip: string[], only?: string[] }): Promise<{ issues: AxeIssue[], ignored: number[], review: Array<{ rule: string, selector: string }> }> {
+  const { axe, document: doc } = globalThis as any
+  const tools = ['#nuxt-devtools-container', 'nuxt-devtools-frame', '#vue-inspector-container']
+  const result = await axe.run({ include: [['html']], exclude: tools.map(tool => [tool]) }, {
+    elementRef: true,
+    iframes: false,
+    resultTypes: ['violations', 'incomplete'],
+    runOnly: only
+      ? { type: 'rule', values: only }
+      : { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
+    // Off by default in axe-core
+    ...(only ? {} : { rules: { 'target-size': { enabled: true }, ...Object.fromEntries(skip.map(rule => [rule, { enabled: false }])) } }),
+  })
+
+  const name = (node: any) => node ? [node.tagName.toLowerCase(), ...Array.from<string>(node.classList).slice(0, 2)].join('.') : ''
+  const selectorOf = (element: any) => [name(element.parentElement), name(element)].filter(Boolean).join(' > ')
+  const issues: AxeIssue[] = []
+  const ignored = new Set<number>()
+  for (const violation of result.violations) {
+    for (const node of violation.nodes) {
+      const element = node.element ?? doc.documentElement
+      const kept = ignore.findIndex(entry => entry.rule === violation.id && element.closest(entry.where))
+      if (kept >= 0) {
+        ignored.add(kept)
+        continue
+      }
+      issues.push({
+        rule: violation.id,
+        selector: selectorOf(element),
+        text: node.html.replace(/\s+/g, ' ').slice(0, 100),
+        wcag: violation.tags.some((tag: string) => /^wcag2\d?aa?$/.test(tag)),
+        help: violation.help,
+        details: [...node.all, ...node.none, ...node.any].map((check: any) => check.message),
+        guide: violation.helpUrl.split('?')[0],
+      })
+    }
+  }
+  const review = result.incomplete.flatMap(({ id, nodes }: any) => nodes
+    .map((node: any) => node.element ?? doc.documentElement)
+    .filter((element: any) => !ignore.some(entry => entry.rule === id && element.closest(entry.where)))
+    .map((element: any) => ({ rule: id, selector: selectorOf(element) })))
+  return { issues, ignored: [...ignored], review }
+}
+
+/** The fields named by their placeholder alone, which axe-core takes for a name. */
+export function findPlaceholderLabels(ignore: PageIgnore): { issues: Array<{ selector: string, text: string }>, ignored: number[] } {
+  const name = (node: any) => node ? [node.tagName.toLowerCase(), ...Array.from<string>(node.classList).slice(0, 2)].join('.') : ''
+  const issues: Array<{ selector: string, text: string }> = []
+  const ignored = new Set<number>()
+  for (const field of Array.from<any>((globalThis as any).document.querySelectorAll('input[placeholder], textarea[placeholder]'))) {
+    if (!field.placeholder.trim() || !field.getClientRects().length || field.closest('[aria-hidden="true"]')) continue
+    const named = ['aria-label', 'aria-labelledby', 'title'].some(attribute => field.getAttribute(attribute)?.trim())
+      || Array.from<any>(field.labels ?? []).some(label => label.textContent.trim())
+    if (named) continue
+    const kept = ignore.findIndex(entry => entry.rule === 'placeholder-label' && field.closest(entry.where))
+    if (kept >= 0) ignored.add(kept)
+    else issues.push({ selector: [name(field.parentElement), name(field)].join(' > '), text: field.placeholder.slice(0, 40) })
+  }
   return { issues, ignored: [...ignored] }
 }

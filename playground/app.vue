@@ -107,9 +107,9 @@
               aria-labelledby="color-tab-theme"
               class="panel panel--compact"
             >
-              <h4 class="demo__label">
+              <h3 class="demo__label">
                 {{ $t('color.mode') }}
-              </h4>
+              </h3>
               <div class="chips">
                 <button
                   v-for="item in modes"
@@ -140,9 +140,9 @@
                 v-for="group in themeGroups"
                 :key="group.key"
               >
-                <h4 class="demo__label">
+                <h3 class="demo__label">
                   {{ group.label }}
-                </h4>
+                </h3>
                 <div class="chips">
                   <button
                     v-for="item in group.items"
@@ -163,9 +163,9 @@
               </template>
 
               <!-- The theme's own colors, what the tokens are made from -->
-              <h4 class="demo__label">
+              <h3 class="demo__label">
                 {{ $t('color.palette') }}
-              </h4>
+              </h3>
               <div class="color-grid">
                 <div
                   v-for="color in colorList"
@@ -466,12 +466,18 @@
             class="demo"
             data-jade-surface="bold"
           >
-            <h3 class="demo__title">
+            <h3
+              id="scroll-vertical-title"
+              class="demo__title"
+            >
               {{ $t('scrollbar.vertical') }}
             </h3>
             <div
               class="scroll-vertical"
               data-jade-scroll
+              tabindex="0"
+              role="region"
+              aria-labelledby="scroll-vertical-title"
             >
               <div
                 v-for="i in 20"
@@ -486,12 +492,18 @@
             class="demo"
             data-jade-surface="bold"
           >
-            <h3 class="demo__title">
+            <h3
+              id="scroll-horizontal-title"
+              class="demo__title"
+            >
               {{ $t('scrollbar.horizontal') }}
             </h3>
             <div
               class="scroll-horizontal"
               data-jade-scroll
+              tabindex="0"
+              role="region"
+              aria-labelledby="scroll-horizontal-title"
             >
               <div
                 v-for="i in 20"
@@ -555,9 +567,9 @@
           class="demo panel--compact"
           data-jade-surface="bold"
         >
-          <h4 class="demo__label">
+          <h3 class="demo__label">
             {{ $t('translation.languageHeading') }}
-          </h4>
+          </h3>
           <div class="chips">
             <button
               v-for="loc in availableLocales"
@@ -572,9 +584,9 @@
           </div>
 
           <client-only>
-            <h4 class="demo__label">
+            <h3 class="demo__label">
               {{ $t('translation.namesHeading') }}
-            </h4>
+            </h3>
             <div class="chips">
               <span
                 v-for="item in [...modes, ...themes]"

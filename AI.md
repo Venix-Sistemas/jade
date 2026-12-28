@@ -106,7 +106,7 @@ custom property that reads a token (`--title: var(--jade-text)`) must be declare
 .card__hint { color: var(--jade-text-muted); }
 .button { background: var(--jade-fill-primary); color: var(--jade-on-primary); }
 .button:hover { background: var(--jade-fill-primary-hover); }
-.link { color: var(--jade-text-primary); }
+.link { color: var(--jade-text-primary); text-decoration: underline; }
 .badge--warning { background: var(--jade-bg-warning); color: var(--jade-text-warning); }
 .menu__item:hover { background: var(--jade-bg-hover); }
 .menu__item[aria-current] { background: var(--jade-bg-active); font-weight: 600; }

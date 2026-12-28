@@ -31,7 +31,7 @@ CSS, Vuetify and UnoCSS are all fine, mixed too. The fix is suggested the way th
 `color="error"` with Vuetify installed, `jade-text-error` with the UnoCSS preset in
 `uno.config.*`, else `var(--jade-text-error)`.
 
-The screen check measures what is on screen against WCAG AA, so it catches mistakes however they are written: text and placeholders (4.5:1, 3:1 for large text), icons (`.v-icon` and Iconify) and field outlines (3:1). Disabled controls are exempt, and `data-jade-audit-skip` leaves out a decorative icon. It needs Playwright (`npm install -D playwright`) and uses the installed Chrome or Edge when there is no browser of its own.
+The screen check measures what is on screen against WCAG AA, so it catches mistakes however they are written: text and placeholders (4.5:1, 3:1 for large text), icons (`.v-icon` and Iconify) and field outlines (3:1). Disabled controls are exempt, and `data-jade-audit-skip` leaves out a decorative icon. It needs Playwright and [axe-core](https://github.com/dequelabs/axe-core) (`npm install -D playwright axe-core`), and uses the installed Chrome or Edge when there is no browser of its own.
 
 Each page is checked at two sizes, a computer (1280 × 900) and a phone (390 × 844); `--size desktop` or `--size mobile` checks only one.
 
@@ -41,6 +41,15 @@ Each page is checked at two sizes, a computer (1280 × 900) and a phone (390 × 
 | `placeholder-contrast` | A field's placeholder, with the same minimums | error |
 | `icon-contrast` | An icon short of 3:1 | error |
 | `outline-contrast` | The outline of a field short of 3:1 | error |
+| `button-name`, `link-name`, `label`, `image-alt`, `html-has-lang`… | The WCAG A and AA rules of axe-core: a button, link or field with no name, an image with no description, a page with no language, a wrong ARIA attribute | error |
+| `link-in-text-block` | A link inside a text that only the color tells from it, on each theme: underline it | error |
+| `heading-order` and the other good practices of axe-core | A heading that skips a level, content outside the landmarks | warning |
+| `target-size` | Something to touch smaller than 24 × 24 px, with no space around it | warning |
+| `placeholder-label` | A field named only by its placeholder | warning |
+
+Only an error makes the command exit with 1. What doesn't depend on the color runs once for each page and size, not on every theme. The contrast rule of axe-core is off, since Jade measures it on all of them. What axe-core can't decide by itself, such as whether a video has captions, is listed at the end, for a person to look at.
+
+Without axe-core the command stops and says how to install it, so a CI never passes without checking. `--no-a11y` checks only the contrast.
 
 Each finding says the page, the element, the problem, how to fix it, the screen sizes and the themes it happens on. The same element on several themes is one finding, with the colors of the worst one:
 
@@ -99,7 +108,7 @@ Write it in `jade.audit.json`, at the project's root, with the reason:
 }
 ```
 
-`where` is a CSS selector, for the element and everything inside it, so keep it narrow. Without a `why` the entry doesn't count, and the command says so. What was ignored is listed at the end of the report, with the reason, and an entry that matched nothing is pointed out. The command reads the file of the folder it runs in.
+`rule` is any name in the report, those of axe-core too. `where` is a CSS selector, for the element and everything inside it, so keep it narrow. Without a `why` the entry doesn't count, and the command says so. What was ignored is listed at the end of the report, with the reason, and an entry that matched nothing is pointed out. The command reads the file of the folder it runs in.
 
 ## Pages with a design of their own
 

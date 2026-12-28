@@ -4,6 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { loadAxe } from './axe'
 import { auditCode } from './code'
 import type { CodeFinding } from './code'
 import { readAuditConfig } from './config'
@@ -20,6 +21,7 @@ const HELP = `venix-jade: checks how a project uses the Jade colors
       --open <selector>           also with this clicked, for menus and dialogs (repeatable)
       --size <desktop|mobile>     only on this screen size (default: both)
       --session <file>            signed in, with a session saved by Playwright
+      --no-a11y                   only the contrast, without the axe-core rules
       --ignore <path>             leaves a file or folder out (repeatable)
       --no-code                       only the pages
       --json                          the findings as JSON
@@ -100,7 +102,7 @@ export async function run(argv: string[]): Promise<number> {
       i++
     }
     else if (!argument.startsWith('--')) paths.push(argument)
-    else if (argument !== '--no-code' && argument !== '--json') {
+    else if (!['--no-code', '--no-a11y', '--json'].includes(argument)) {
       console.error(`Unknown option: ${argument}`)
       return 1
     }
@@ -120,18 +122,19 @@ export async function run(argv: string[]): Promise<number> {
   }
 
   let screen: ScreenFinding[] = []
-  let kept: ScreenResult['ignored'] = []
+  let kept: Pick<ScreenResult, 'ignored' | 'review'> = { ignored: [], review: [] }
   if (urls.length) {
     try {
       const session = sessionFile ? checkSession(sessionFile) : undefined
-      const { config, problems } = readAuditConfig(process.cwd())
+      const axe = rest.includes('--no-a11y') ? undefined : loadAxe()
+      const { config, problems } = readAuditConfig(process.cwd(), axe?.rules)
       // Not on the standard output, which `--json` keeps for the data
       for (const problem of problems) console.error(problem)
       const browser = await loadBrowser()
       try {
-        const result = await auditPages(browser, urls, { open, session, ignore: config.ignore, ...(sizes.length ? { sizes } : {}) })
+        const result = await auditPages(browser, urls, { open, session, axe, ignore: config.ignore, ...(sizes.length ? { sizes } : {}) })
         screen = result.findings
-        kept = result.ignored
+        kept = { ignored: result.ignored, review: result.review }
         if (!json) console.log(screenReport(result))
       }
       finally {
@@ -144,6 +147,6 @@ export async function run(argv: string[]): Promise<number> {
     }
   }
 
-  if (json) console.log(JSON.stringify({ code, screen, ignored: kept }, null, 2))
+  if (json) console.log(JSON.stringify({ code, screen, ...kept }, null, 2))
   return [...code, ...screen].some(finding => finding.severity === 'error') ? 1 : 0
 }

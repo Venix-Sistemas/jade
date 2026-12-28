@@ -3,10 +3,12 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { axeFix, axeMessage, loadAxe } from '../../src/shared/audit/axe'
 import { parseAuditConfig, readAuditConfig } from '../../src/shared/audit/config'
 import { checkSession } from '../../src/shared/audit/session'
 
-const parse = (content: unknown) => parseAuditConfig(JSON.stringify(content))
+const AXE_RULES = ['image-alt', 'target-size']
+const parse = (content: unknown, rules: string[] | undefined = AXE_RULES) => parseAuditConfig(JSON.stringify(content), rules)
 
 describe('jade.audit.json', () => {
   const entry = { rule: 'text-contrast', where: '.map', why: 'The art of the map' }
@@ -30,11 +32,38 @@ describe('jade.audit.json', () => {
     expect(problems[0]).toContain(reason)
   })
 
+  it('aceita as regras do axe-core, e sem ele não reclama delas', () => {
+    const image = { ...entry, rule: 'image-alt' }
+    expect(parse({ ignore: [entry, image] })).toEqual({ config: { ignore: [entry, image] }, problems: [] })
+    expect(parseAuditConfig(JSON.stringify({ ignore: [entry, image] }))).toEqual({ config: { ignore: [entry] }, problems: [] })
+  })
+
   it('avisa de uma chave que não existe, e para num arquivo que não é JSON', () => {
     expect(parse({ ignored: [] }).problems).toEqual([expect.stringContaining('Did you mean `ignore`?')])
     expect(parse({ ignore: entry }).problems).toEqual([expect.stringContaining('has to be a list')])
     expect(() => parseAuditConfig('{ ignore: [] }')).toThrow('jade.audit.json isn\'t valid JSON')
     expect(() => parseAuditConfig('[]')).toThrow('has to be an object')
+  })
+})
+
+describe('axe-core', () => {
+  const issue = { rule: 'x', selector: 'a', text: '', wcag: true, help: 'Things must work', details: ['It is broken'], guide: 'https://example.com/x' }
+
+  it('sem ele instalado, diz como instalar e como dispensar', () => {
+    expect(() => loadAxe(tmpdir())).toThrow(/npm install -D axe-core.*--no-a11y/)
+  })
+
+  it('não traz as regras de contraste, que o Jade mede', () => {
+    const { rules } = loadAxe()
+    expect(rules).toContain('button-name')
+    expect(rules).not.toContain('color-contrast')
+  })
+
+  it('usa a explicação do axe-core na regra que não tem uma do Jade', () => {
+    expect(axeMessage(issue)).toBe('Things must work. It is broken.')
+    expect(axeFix(issue)).toBe('Solve this: It is broken. Guide: https://example.com/x')
+    expect(axeFix({ ...issue, details: ['No text', 'No label'] })).toBe('Solve one of these: No text; No label. Guide: https://example.com/x')
+    expect(axeFix({ ...issue, details: [] })).toBe('See the guide. Guide: https://example.com/x')
   })
 })
 

@@ -2,6 +2,8 @@ import { fileURLToPath } from 'node:url'
 import { describe, it, expect, afterEach } from 'vitest'
 import { setup, url, getBrowser } from '@nuxt/test-utils/e2e'
 import type { BrowserContext, BrowserContextOptions, Page } from 'playwright-core'
+import { AXE_OFF, loadAxe } from '../../src/shared/audit/axe'
+import { auditWithAxe } from '../../src/shared/audit/page'
 import { contrastRatio } from '../../src/shared/utils/contrast'
 
 /**
@@ -292,6 +294,37 @@ describe('theme in a browser', async () => {
       await page.getByRole('menuitemradio', { name: /Christmas/ }).click()
       await page.locator('.jade-theme-switcher__season-name').waitFor()
       expect((await paint('.jade-theme-switcher__season-name')).color).toBe((await paint('.jade-theme-switcher__heading')).color)
+    })
+  })
+
+  describe('acessibilidade do seletor', () => {
+    const axe = loadAxe()
+    /** What the audit finds in the switcher as it is now. What belongs to the page around it (its title, its language, the landmark the switcher is in) is not here. */
+    const issuesOf = async (page: Page) => (await page.evaluate(auditWithAxe, { ignore: [], skip: [...AXE_OFF, 'region'] })).issues
+      .map(({ rule, selector }) => [rule, selector])
+      .filter(([, selector]) => !selector!.startsWith('html') && selector!.includes('jade-'))
+
+    it.each([['computador', { width: 1280, height: 900 }], ['celular', { width: 390, height: 844 }]])('deve passar na conferência no %s: menu, temas de acessibilidade, configurações e editor de cores', async (_, viewport) => {
+      const context = await newContext({ viewport })
+      await context.addInitScript({ content: axe.source })
+      const page = await context.newPage()
+      await page.goto('/')
+      await openMenu(page)
+      expect(await issuesOf(page)).toEqual([])
+
+      await page.locator('.jade-theme-switcher__item--accessibility').click()
+      expect(await issuesOf(page)).toEqual([])
+      await page.keyboard.press('Escape')
+
+      await openMenu(page)
+      await page.locator('.jade-theme-switcher__heading + .jade-theme-switcher__icon-button, .jade-theme-switcher__lab-button + .jade-theme-switcher__icon-button').first().click()
+      expect(await issuesOf(page)).toEqual([])
+      await page.keyboard.press('Escape')
+
+      await openMenu(page)
+      await page.locator('.jade-theme-switcher__lab-button').click()
+      await page.locator('.jade-theme-lab').waitFor()
+      expect(await issuesOf(page)).toEqual([])
     })
   })
 

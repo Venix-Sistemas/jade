@@ -247,6 +247,9 @@ importers:
       '@vuetify/v0':
         specifier: 1.5.0
         version: 1.5.0(@adobe/leonardo-contrast-colors@1.1.0)(@vue/devtools-api@8.2.1)(vue-i18n@11.4.26(vue@3.5.47(typescript@7.1.2)))(vue@3.5.47(typescript@7.1.2))
+      axe-core:
+        specifier: ^4.14.1
+        version: 4.14.1
       changelogen:
         specifier: ^0.6.2
         version: 0.6.2(magicast@0.5.5)
@@ -3062,6 +3065,10 @@ packages:
     hasBin: true
     peerDependencies:
       postcss: ^8.1.0
+
+  axe-core@4.14.1:
+    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
+    engines: {node: '>=4'}
 
   b4a@1.9.1:
     resolution: {integrity: sha512-wQ4kgHP47WD4hWCOU8O5F+uqRpalCJLHxWmuY8KSjg2TttSIe7UP/MRvXHQi7jiV5B6N0aVWnMEZed0rDYtGdg==}
@@ -9324,6 +9331,8 @@ snapshots:
       picocolors: 1.1.1
       postcss: 8.5.34
       postcss-value-parser: 4.2.0
+
+  axe-core@4.14.1: {}
 
   b4a@1.9.1: {}
 
