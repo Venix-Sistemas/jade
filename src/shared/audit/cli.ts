@@ -133,7 +133,7 @@ export async function run(argv: string[]): Promise<number> {
       for (const problem of problems) console.error(problem)
       const browser = await loadBrowser()
       try {
-        const result = await auditPages(browser, urls, { open, session, axe, keyboard: !!axe, ignore: config.ignore, ...(sizes.length ? { sizes } : {}) })
+        const result = await auditPages(browser, urls, { open, session, axe, keyboard: !!axe, ignore: config.ignore, colorRoles: config.colorRoles, ...(sizes.length ? { sizes } : {}) })
         screen = result.findings
         kept = { ignored: result.ignored, review: result.review }
         if (!json) console.log(screenReport(result))

@@ -50,6 +50,7 @@ Each page is checked at two sizes, a computer (1280 × 900) and a phone (390 × 
 | `keyboard-trap` | The focus gets stuck: Tab doesn't leave a field, or goes round part of the page (a modal dialog may hold it) | error |
 | `focus-visible` | Nothing on screen changes when the element gets the focus, on each theme | error |
 | `focus-contrast` | The change is there, but under 3:1, or a field shows only the text cursor | warning |
+| `repeated-color` | Things with [different functions](#one-color-one-function) seen with the same color, or with two that are hard to tell apart. Only when the project declares them | warning |
 
 Only an error makes the command exit with 1. What doesn't depend on the color runs once for each page and size, not on every theme. The contrast rule of axe-core is off, since Jade measures it on all of them. What axe-core can't decide by itself, such as whether a video has captions, is listed at the end, for a person to look at.
 
@@ -117,7 +118,29 @@ npx venix-jade audit --url http://localhost:3000/account --session playwright/.a
 
 The file is as good as your password while the session lasts. Put its folder in `.gitignore`: the command refuses a session that could be committed. Prefer a test account with little access, and delete the file when you are done.
 
-If the page sends the visitor to the sign-in, or answers 401 or 403, the command stops instead of checking the wrong page. A sign-in kept only in `sessionStorage` isn't saved by Playwright. When one address opens another, such as `/` and `/en`, the report says which one was checked.
+If the page sends the visitor to the sign-in, or answers 401 or 403, the command stops instead of checking the wrong page. A sign-in kept only in `sessionStorage` isn't saved by Playwright. When one address opens another, such as `/` and `/en`, the report says which one was checked. A site that shows the sign-in at the same address, with a normal answer, isn't noticed: look at the elements in the report, or at the page with that session, to be sure it is the right one.
+
+## One color, one function
+
+When the main button, a slider and a badge all have the primary color, nothing on the screen says which one matters. Declare in `jade.audit.json`, at the project's root, what each accent color is for and where it goes:
+
+```json
+{
+  "colorRoles": {
+    "main-action": { "color": "primary", "where": [".btn-main"] },
+    "slider": { "color": "secondary", "where": [".v-slider"] },
+    "badge": { "color": "accent", "where": [".badge", ".v-chip"] }
+  }
+}
+```
+
+The names are yours. `color` is a role of the theme (`primary`, `secondary`, `accent`, `error`, `info`, `success`, `warning`) or a fixed color of the project (`fixed-<name>`), and `where` takes CSS selectors. In the HTML, `data-jade-role="slider"` says the same of one element, and wins over the selectors. Things that may share a color are one function: declare them once, with the selectors of all of them.
+
+`repeated-color` is always a warning, given when two functions are on the page with the same color, or with two closer than 8 in CIEDE2000, where the eye starts to take one for the other. The color is the one seen on screen, on each theme: two roles may be far apart on one theme and close on another. It says nothing about the same function repeated, about grays, or about what has no function declared.
+
+What counts as the color of an element is its background, when it stands out from what is behind it; otherwise what covers most of it, such as the track of a slider or the text of a soft badge. A button or a link inside it doesn't count, and neither does what is disabled, or painted with a gradient or an image. Point `where` at the element itself rather than at a large area around it.
+
+`nuxt dev` reads the same file: it warns in the terminal about the page open in the browser, on the theme it is on, one second after it opens or changes. The other themes and the phone size are up to the command. This needs Vite, Nuxt's default builder, and `audit: false` turns it off.
 
 ## Keeping a screen finding on purpose
 

@@ -14,9 +14,9 @@ describe('jade.audit.json', () => {
   const entry = { rule: 'text-contrast', where: '.map', why: 'The art of the map' }
 
   it('lê o que ignorar, e não reclama do que está certo', () => {
-    expect(parse({ $schema: 'x', ignore: [entry] })).toEqual({ config: { ignore: [entry] }, problems: [] })
-    expect(parse({})).toEqual({ config: { ignore: [] }, problems: [] })
-    expect(readAuditConfig(tmpdir())).toEqual({ config: { ignore: [] }, problems: [] })
+    expect(parse({ $schema: 'x', ignore: [entry] })).toEqual({ config: { ignore: [entry], colorRoles: [] }, problems: [] })
+    expect(parse({})).toEqual({ config: { ignore: [], colorRoles: [] }, problems: [] })
+    expect(readAuditConfig(tmpdir())).toEqual({ config: { ignore: [], colorRoles: [] }, problems: [] })
   })
 
   it.each([
@@ -34,8 +34,8 @@ describe('jade.audit.json', () => {
 
   it('aceita as regras do axe-core, e sem ele não reclama delas', () => {
     const image = { ...entry, rule: 'image-alt' }
-    expect(parse({ ignore: [entry, image] })).toEqual({ config: { ignore: [entry, image] }, problems: [] })
-    expect(parseAuditConfig(JSON.stringify({ ignore: [entry, image] }))).toEqual({ config: { ignore: [entry] }, problems: [] })
+    expect(parse({ ignore: [entry, image] })).toEqual({ config: { ignore: [entry, image], colorRoles: [] }, problems: [] })
+    expect(parseAuditConfig(JSON.stringify({ ignore: [entry, image] }))).toEqual({ config: { ignore: [entry], colorRoles: [] }, problems: [] })
   })
 
   it('avisa de uma chave que não existe, e para num arquivo que não é JSON', () => {

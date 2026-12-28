@@ -18,7 +18,7 @@ export function resolveContrast(option: unknown): ContrastLevel | false {
 }
 
 /** Parses `#RGB` or `#RRGGBB` into 0–255 channels. Throws on anything else. */
-function parseHex(hex: string): [number, number, number] {
+export function parseHex(hex: string): [number, number, number] {
   const match = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(hex.trim())
   if (!match) throw new Error(`[jade] Invalid hex color: "${hex}"`)
 

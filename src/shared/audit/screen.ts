@@ -10,9 +10,12 @@ import { KEYBOARD_TEXTS, openKeyboard } from './keyboard'
 import type { Keyboard, KeyboardFinding, KeyboardRule } from './keyboard'
 import { asksPassword, auditTheme, auditWithAxe, findBadSelector, findPlaceholderLabels, leaveFocus, listThemes, settle } from './page'
 import type { PageIssue } from './page'
+import { REPEATED_COLOR, findRepeatedColors } from './roles'
+import { measureRoles } from './roles-page'
+import type { ColorRole } from './roles-page'
 
-/** The contrast on each theme, the keyboard, and what axe-core lets through. */
-export type ScreenRule = PageIssue['rule'] | KeyboardRule | 'placeholder-label'
+/** The contrast on each theme, the keyboard, what axe-core lets through, and one color with two functions. */
+export type ScreenRule = PageIssue['rule'] | KeyboardRule | 'placeholder-label' | typeof REPEATED_COLOR
 
 /** How bad each rule of Jade's is (`axeSeverity` says it for axe-core's). Only an error makes the command exit with 1. */
 export const SCREEN_RULES: Record<ScreenRule, Severity> = {
@@ -25,6 +28,7 @@ export const SCREEN_RULES: Record<ScreenRule, Severity> = {
   'focus-visible': 'error',
   'focus-contrast': 'warning',
   'placeholder-label': 'warning',
+  [REPEATED_COLOR]: 'warning',
 }
 
 const VIEWPORTS = {
@@ -58,6 +62,9 @@ export interface ScreenFinding extends Partial<Omit<PageIssue, 'rule'>> {
   /** What is wrong, in a sentence. */
   message: string
   fix: string
+  /** The two functions with the same color, and how far apart the two colors are (`repeated-color`). */
+  roles?: [string, string]
+  difference?: number
 }
 
 export interface ScreenResult {
@@ -84,6 +91,8 @@ export interface ScreenOptions {
   axe?: Axe
   /** Also walks the page with the Tab key, and looks at the focus on every theme. */
   keyboard?: boolean
+  /** What each accent color is for. The HTML may say it too (`data-jade-role`). */
+  colorRoles?: ColorRole[]
 }
 
 const NOUNS: Record<PageIssue['rule'], string> = {
@@ -105,7 +114,7 @@ const addressOf = (url: string) => {
 }
 
 /** Checks `urls` on every theme variant and screen size. */
-export async function auditPages(browser: Browser, urls: string[], { open = [], sizes = SCREEN_SIZES, ignore = [], session, axe, keyboard = false }: ScreenOptions = {}): Promise<ScreenResult> {
+export async function auditPages(browser: Browser, urls: string[], { open = [], sizes = SCREEN_SIZES, ignore = [], session, axe, keyboard = false, colorRoles = [] }: ScreenOptions = {}): Promise<ScreenResult> {
   const found = new Map<string, ScreenFinding>()
   const themes = new Set<string>()
   const opened = new Set<string>()
@@ -117,7 +126,8 @@ export async function auditPages(browser: Browser, urls: string[], { open = [], 
   const add = (url: string, size: ScreenSize, theme: string, look: Array<Omit<ScreenFinding, 'url' | 'sizes' | 'themes' | 'count'>>) => {
     const counts = new Map<string, number>()
     for (const issue of look) {
-      const key = [url, issue.rule, issue.selector, issue.colorToken, issue.backgroundToken].join(' ')
+      // Two functions are one finding, whichever of their pieces are the closest on each theme
+      const key = [url, issue.rule, ...(issue.roles ?? [issue.selector, issue.colorToken, issue.backgroundToken])].join(' ')
       const count = (counts.get(key) ?? 0) + 1
       counts.set(key, count)
       const known = found.get(key)
@@ -128,7 +138,7 @@ export async function auditPages(browser: Browser, urls: string[], { open = [], 
       known.count = Math.max(known.count, count)
       if (!known.sizes.includes(size)) known.sizes.push(size)
       if (!known.themes.includes(theme)) known.themes.push(theme)
-      if (issue.ratio !== undefined && issue.ratio < known.ratio!) Object.assign(known, issue)
+      if ((issue.ratio ?? Infinity) < known.ratio! || (issue.difference ?? Infinity) < known.difference!) Object.assign(known, issue)
     }
   }
 
@@ -151,6 +161,9 @@ export async function auditPages(browser: Browser, urls: string[], { open = [], 
     const result = await page.evaluate(auditTheme, { theme, ignore })
     result.ignored.forEach(index => ignored.add(index))
     add(url, size, theme, result.issues.map(issue => ({ ...issue, severity: SCREEN_RULES[issue.rule], worstTheme: theme, message: describe(issue) })))
+    const { repeated, ignored: apart } = findRepeatedColors(await page.evaluate(measureRoles, { roles: colorRoles, ignore }), colorRoles, ignore)
+    apart.forEach(index => ignored.add(index))
+    add(url, size, theme, repeated.map(({ roles, selector, text, difference, message, fix }) => ({ rule: REPEATED_COLOR, severity: SCREEN_RULES[REPEATED_COLOR], worstTheme: theme, roles, selector, text, difference, message, fix })))
     if (!axe) return
     add(url, size, theme, await runAxe(page, url, AXE_COLOR_RULES))
     if (!first) return
@@ -251,7 +264,7 @@ export async function auditPages(browser: Browser, urls: string[], { open = [], 
 
   try {
     const tabs = await Promise.all(sizes.map(async size => ({ size, open: [await openTab(size)] })))
-    const bad = await tabs[0]!.open[0]!.page.evaluate(findBadSelector, ignore.map(({ where }) => where))
+    const bad = await tabs[0]!.open[0]!.page.evaluate(findBadSelector, [...ignore, ...colorRoles].flatMap(({ where }) => where))
     if (bad !== undefined) throw new Error(`jade.audit.json: "${bad}" isn't a CSS selector.`)
     for (const url of urls) {
       // All sizes load before any is measured: a development server may reload

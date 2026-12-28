@@ -33,6 +33,8 @@ export const LAB_STYLE_ID = 'jade-theme-lab'
 
 /** Development only: `venix-jade audit` asks the app for a theme variant with it. */
 export const AUDIT_SELECT_EVENT = 'jade:audit-select'
+/** What a page open in `nuxt dev` sends the server: the color of each thing with a function (`colorRoles`). */
+export const COLOR_ROLES_EVENT = 'jade:color-roles'
 
 /** The applied theme variant, on `<html>`: what the generated CSS selects. */
 export const THEME_ATTRIBUTE = 'data-jade-theme'
