@@ -1,0 +1,29 @@
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
+
+/** Two theme variants with the tokens the audit's pages use, in the shape Jade writes them. */
+const THEMES = `
+  [data-jade-theme="light"] { --jade-bg: #ffffff; --jade-text: #1a1a1a; --jade-text-muted: #595959; --jade-border-strong: #767676; --jade-fill-primary: #0b5cad; --jade-on-primary: #ffffff; }
+  [data-jade-theme="dark"] { color-scheme: dark; --jade-bg: #101010; --jade-text: #f2f2f2; --jade-text-muted: #b0b0b0; --jade-border-strong: #8a8a8a; --jade-fill-primary: #7fb8f0; --jade-on-primary: #101010; }
+  body { background: var(--jade-bg); color: var(--jade-text); }
+`
+
+/** A whole page with the test's own `css` and `body`. */
+export const pageOf = (body: string, css = '') => `<!doctype html>
+<html lang="en" data-jade-theme="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page</title><style>${THEMES}${css}</style></head>
+<body><main><h1>Title</h1>${body}</main></body>
+</html>`
+
+/** Serves whatever is in `pages` by path (`/name`), read at each request. */
+export async function servePages(pages: Record<string, string>) {
+  const server = createServer((request, response) => {
+    const page = pages[request.url!.slice(1)]
+    response.writeHead(page ? 200 : 404, { 'content-type': 'text/html' }).end(page)
+  })
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+  return {
+    url: (name: string) => `http://127.0.0.1:${(server.address() as AddressInfo).port}/${name}`,
+    close: () => new Promise(resolve => server.close(resolve)),
+  }
+}

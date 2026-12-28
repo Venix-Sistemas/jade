@@ -7,8 +7,8 @@ import { pathToFileURL } from 'node:url'
 import { auditCode } from './code'
 import type { CodeFinding } from './code'
 import { detectStack, readSources } from './files'
-import { auditTheme, listThemes } from './page'
-import type { PageIssue } from './page'
+import { SCREEN_SIZES, auditPages, plural, screenReport } from './screen'
+import type { ScreenFinding, ScreenSize } from './screen'
 import { withClaudeBlock } from './claude'
 
 const HELP = `venix-jade: checks how a project uses the Jade colors
@@ -16,6 +16,7 @@ const HELP = `venix-jade: checks how a project uses the Jade colors
   venix-jade audit [folders...]       the code (default: the current folder)
   venix-jade audit --url <address>    also the page on screen, on every theme (repeatable)
       --open <selector>           also with this clicked, for menus and dialogs (repeatable)
+      --size <desktop|mobile>     only on this screen size (default: both)
       --ignore <path>             leaves a file or folder out (repeatable)
       --no-code                       only the pages
       --json                          the findings as JSON
@@ -50,57 +51,6 @@ async function loadBrowser() {
   throw new Error('The page audit needs Playwright: npm install -D playwright')
 }
 
-type ScreenIssue = PageIssue & { url: string, themes: string[] }
-
-async function auditPages(urls: string[], open: string[]): Promise<{ issues: ScreenIssue[], themes: number }> {
-  const browser = await loadBrowser()
-  const found = new Map<string, ScreenIssue>()
-  let themes = 0
-  const opened = new Set<string>()
-  const add = (url: string, theme: string, issues: PageIssue[]) => {
-    for (const issue of issues) {
-      const key = `${url} ${issue.kind} ${issue.selector} ${issue.colorToken} ${issue.backgroundToken}`
-      const known = found.get(key)
-      if (known) {
-        if (!known.themes.includes(theme)) known.themes.push(theme)
-        if (issue.ratio < known.ratio) Object.assign(known, issue)
-      }
-      else {
-        found.set(key, { ...issue, url, themes: [theme] })
-      }
-    }
-  }
-  try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
-    for (const url of urls) {
-      await page.goto(url, { waitUntil: 'networkidle', timeout: 120_000 })
-      const ids: string[] = await page.evaluate(listThemes)
-      if (!ids.length) throw new Error(`No Jade theme on ${url}`)
-      themes = Math.max(themes, ids.length)
-      for (const theme of ids) {
-        add(url, theme, await page.evaluate(auditTheme, theme) as PageIssue[])
-        for (const selector of open) {
-          const activator = page.locator(selector).first()
-          if (!await activator.isVisible()) continue
-          await activator.click()
-          opened.add(selector)
-          add(url, theme, await page.evaluate(auditTheme, theme) as PageIssue[])
-          await page.keyboard.press('Escape')
-          await page.waitForTimeout(300)
-        }
-      }
-    }
-    const missing = open.filter(selector => !opened.has(selector))
-    if (missing.length) throw new Error(`Nothing to click for --open ${missing.join(', ')}`)
-  }
-  finally {
-    await browser.close()
-  }
-  return { issues: [...found.values()].sort((a, b) => a.ratio - b.ratio), themes }
-}
-
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
-
 function printCode(findings: CodeFinding[], files: number) {
   let current = ''
   for (const finding of findings) {
@@ -109,14 +59,6 @@ function printCode(findings: CodeFinding[], files: number) {
   }
   const errors = findings.filter(finding => finding.severity === 'error').length
   console.log(`\nCode: ${plural(errors, 'error')}, ${plural(findings.length - errors, 'warning')} in ${plural(files, 'file')}.`)
-}
-
-function printPages(issues: ScreenIssue[], themes: number) {
-  for (const issue of issues) {
-    console.log(`\n${issue.selector}  ${issue.kind} "${issue.text}"\n  ${issue.ratio}:1, needs ${issue.min}:1  ${issue.color}${issue.colorToken ? ` (${issue.colorToken})` : ''} on ${issue.background}${issue.backgroundToken ? ` (${issue.backgroundToken})` : ''}`)
-    console.log(`  ${plural(issue.themes.length, 'theme')}: ${issue.themes.slice(0, 6).join(', ')}${issue.themes.length > 6 ? '…' : ''}  ${issue.url}\n  ${issue.fix}`)
-  }
-  console.log(`\nScreen: ${plural(issues.length, 'element')} short of the contrast, over ${plural(themes, 'theme variant')}.`)
 }
 
 export async function run(argv: string[]): Promise<number> {
@@ -137,11 +79,21 @@ export async function run(argv: string[]): Promise<number> {
   const paths: string[] = []
   const open: string[] = []
   const ignore: string[] = []
+  const sizes: ScreenSize[] = []
   for (let i = 0; i < rest.length; i++) {
     const argument = rest[i]!
     if (argument === '--url' && rest[i + 1]) urls.push(rest[++i]!)
     else if (argument === '--ignore' && rest[i + 1]) ignore.push(rest[++i]!)
     else if (argument === '--open' && rest[i + 1]) open.push(rest[++i]!)
+    else if (argument === '--size') {
+      const size = SCREEN_SIZES.find(known => known === rest[i + 1])
+      if (!size) {
+        console.error(`--size is one of: ${SCREEN_SIZES.join(', ')}`)
+        return 1
+      }
+      if (!sizes.includes(size)) sizes.push(size)
+      i++
+    }
     else if (!argument.startsWith('--')) paths.push(argument)
     else if (argument !== '--no-code' && argument !== '--json') {
       console.error(`Unknown option: ${argument}`)
@@ -162,12 +114,18 @@ export async function run(argv: string[]): Promise<number> {
     if (!json) printCode(code, files.length)
   }
 
-  let screen: ScreenIssue[] = []
+  let screen: ScreenFinding[] = []
   if (urls.length) {
     try {
-      const result = await auditPages(urls, open)
-      screen = result.issues
-      if (!json) printPages(screen, result.themes)
+      const browser = await loadBrowser()
+      try {
+        const result = await auditPages(browser, urls, { open, ...(sizes.length ? { sizes } : {}) })
+        screen = result.findings
+        if (!json) console.log(screenReport(result))
+      }
+      finally {
+        await browser.close()
+      }
     }
     catch (error) {
       console.error((error as Error).message)
@@ -176,5 +134,5 @@ export async function run(argv: string[]): Promise<number> {
   }
 
   if (json) console.log(JSON.stringify({ code, screen }, null, 2))
-  return screen.length || code.some(finding => finding.severity === 'error') ? 1 : 0
+  return [...code, ...screen].some(finding => finding.severity === 'error') ? 1 : 0
 }

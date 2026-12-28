@@ -5,7 +5,7 @@
 
 export interface PageIssue {
   /** What falls short. Icons and field outlines need 3:1. */
-  kind: 'text' | 'icon' | 'placeholder' | 'outline'
+  rule: 'text-contrast' | 'icon-contrast' | 'placeholder-contrast' | 'outline-contrast'
   /** Where: the element and its parent, by tag and classes. */
   selector: string
   text: string
@@ -143,7 +143,7 @@ export async function auditTheme(theme: string): Promise<PageIssue[]> {
   }
 
   /** Measures `paint` at `opacity` against what is behind `behind`, and keeps it when short of `min`. */
-  const measure = (kind: PageIssue['kind'], element: any, behind: any, paint: string, opacity: number, min: number, text: string) => {
+  const measure = (rule: PageIssue['rule'], element: any, behind: any, paint: string, opacity: number, min: number, text: string) => {
     const background = opacity > 0 && behind && backgroundOf(behind)
     if (!background) return
     const ink = rgba(paint)
@@ -159,7 +159,7 @@ export async function auditTheme(theme: string): Promise<PageIssue[]> {
     const colorToken = tokenOf(element, ink, [...TEXTS, 'border-strong', 'border', ...ROLES.flatMap(role => [`fill-${role}`, role])])
     const faded = opacity < 1 || ink[3]! < 1
     issues.push({
-      kind,
+      rule,
       selector: [name(element.parentElement), name(element)].join(' > '),
       text: text.slice(0, 40),
       color: hex(seen),
@@ -168,13 +168,13 @@ export async function auditTheme(theme: string): Promise<PageIssue[]> {
       min,
       colorToken: colorToken && `--jade-${colorToken}`,
       backgroundToken: backgroundToken && `--jade-${backgroundToken}`,
-      fix: kind === 'outline'
+      fix: rule === 'outline-contrast'
         ? 'Outline the field with var(--jade-border-strong), with no opacity.'
         : faded
           ? 'Take the opacity off and use var(--jade-text-muted).'
           : fill
-            ? `Over a ${fill} fill the ${kind === 'icon' ? 'icon' : 'text'} is var(--jade-on-${fill}).`
-            : kind === 'icon'
+            ? `Over a ${fill} fill the ${rule === 'icon-contrast' ? 'icon' : 'text'} is var(--jade-on-${fill}).`
+            : rule === 'icon-contrast'
               ? 'Use var(--jade-text-muted) or var(--jade-text-<role>); mark a decorative icon with data-jade-audit-skip.'
               : 'Use var(--jade-text), var(--jade-text-muted) or var(--jade-text-<role>); on a colored area, mark it with data-jade-surface so the tokens follow.',
     })
@@ -191,19 +191,19 @@ export async function auditTheme(theme: string): Promise<PageIssue[]> {
 
     // Icons are usually `aria-hidden`, with a label elsewhere, and still have to be seen
     if (element.matches(ICONS)) {
-      measure('icon', element, element.parentElement, style.color, shownOpacity(element), 3, Array.from<string>(element.classList).find(c => /^(?:mdi|i)[-:]/.test(c)) ?? 'icon')
+      measure('icon-contrast', element, element.parentElement, style.color, shownOpacity(element), 3, Array.from<string>(element.classList).find(c => /^(?:mdi|i)[-:]/.test(c)) ?? 'icon')
       continue
     }
     if (element.closest('[aria-hidden="true"]') || element.closest(ICONS)) continue
 
     if (element.matches('input[placeholder], textarea[placeholder]') && !element.value) {
       const placeholder = win.getComputedStyle(element, '::placeholder')
-      measure('placeholder', element, element, placeholder.color, shownOpacity(element) * Number(placeholder.opacity), textMin(style), element.placeholder)
+      measure('placeholder-contrast', element, element, placeholder.color, shownOpacity(element) * Number(placeholder.opacity), textMin(style), element.placeholder)
     }
 
     const text = Array.from<any>(element.childNodes).filter(node => node.nodeType === 3).map(node => node.textContent).join('').trim()
     // Only what can be read: letters or numbers, not an emoji or a symbol alone
-    if (/[\p{L}\p{N}]/u.test(text)) measure('text', element, element, style.color, shownOpacity(element), textMin(style), text)
+    if (/[\p{L}\p{N}]/u.test(text)) measure('text-contrast', element, element, style.color, shownOpacity(element), textMin(style), text)
   }
 
   // Field outlines: Vuetify's, which are drawn apart from the input, and native borders
@@ -213,7 +213,7 @@ export async function auditTheme(theme: string): Promise<PageIssue[]> {
     if (style.borderTopStyle === 'none' && style.borderBottomStyle === 'none') return
     if (!Number.parseFloat(style[`border${side}Width`])) return
     const opacity = shownOpacity(field) && shownOpacity(element.parentElement) * Number(style.opacity)
-    measure('outline', element, field.parentElement, style[`border${side}Color`], opacity, 3, field.textContent.trim() || 'field')
+    measure('outline-contrast', element, field.parentElement, style[`border${side}Color`], opacity, 3, field.textContent.trim() || 'field')
   }
   for (const field of Array.from<any>(doc.body.querySelectorAll('.v-field'))) {
     if (field.classList.contains('v-field--variant-outlined')) outline(field.querySelector('.v-field__outline__start'), field, null, 'Top')

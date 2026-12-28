@@ -33,13 +33,34 @@ CSS, Vuetify and UnoCSS are all fine, mixed too. The fix is suggested the way th
 
 The screen check measures what is on screen against WCAG AA, so it catches mistakes however they are written: text and placeholders (4.5:1, 3:1 for large text), icons (`.v-icon` and Iconify) and field outlines (3:1). Disabled controls are exempt, and `data-jade-audit-skip` leaves out a decorative icon. It needs Playwright (`npm install -D playwright`) and uses the installed Chrome or Edge when there is no browser of its own.
 
+Each page is checked at two sizes, a computer (1280 × 900) and a phone (390 × 844); `--size desktop` or `--size mobile` checks only one.
+
+| Screen finding | What it catches | |
+| --- | --- | --- |
+| `text-contrast` | Text short of 4.5:1, or 3:1 when large | error |
+| `placeholder-contrast` | A field's placeholder, with the same minimums | error |
+| `icon-contrast` | An icon short of 3:1 | error |
+| `outline-contrast` | The outline of a field short of 3:1 | error |
+
+Each finding says the page, the element, the problem, how to fix it, the screen sizes and the themes it happens on. The same element on several themes is one finding, with the colors of the worst one:
+
+```
+http://localhost:3000/settings
+  error  text-contrast
+      Element: div.card > p.hint  "Last saved today"
+      Problem: The text has a contrast of 2.16:1 and needs 4.5:1: #B0B0B0 on #FFFFFF (--jade-bg).
+      Fix: Use var(--jade-text), var(--jade-text-muted) or var(--jade-text-<role>); on a colored area, mark it with data-jade-surface so the tokens follow.
+      Screen size: desktop, mobile
+      Themes: 2 of 30, light, oceano-light (worst: light)
+```
+
 It sees what the page shows when it loads. For a menu, a dialog or a tab, give what opens it, and each theme is also checked with it clicked (then `Escape`):
 
 ```bash
 npx venix-jade audit --url http://localhost:3000 --open "[aria-label='Account']" --open "#new-item"
 ```
 
-Only what you name is clicked, so choose elements that open something, never ones that save or delete. Hover and focus states aren't measured, and neither is anything over an image or a gradient. Neither check judges taste, like an area that barely stands out from the page.
+What you name may be on one size only, like a phone's menu button. Only what you name is clicked, so choose elements that open something, never ones that save or delete. Hover and focus states aren't measured, and neither is anything over an image or a gradient. Neither check judges taste, like an area that barely stands out from the page.
 
 It exits with `1` on an error, so it can run in CI. A comment with `jade-audit-ignore` on a line, or the line above, silences the code check there, and `jade-audit-ignore-file` silences a whole file, such as a chart
 with its own palette. `--ignore <path>` leaves a file or folder out, and `--json` prints the
