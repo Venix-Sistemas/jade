@@ -1492,6 +1492,9 @@ onUnmounted(() => {
   background: var(--venix-switcher-button-hover);
   outline: 2px solid var(--venix-switcher-text);
   outline-offset: 2px;
+  /* On both sides of the ring: the button may sit on a color as dark (or as
+     light) as the ring itself, where it would vanish */
+  box-shadow: 0 0 0 6px var(--venix-switcher-bg);
 }
 
 /* Hover only where there is one: on a touch screen, `:hover` sticks to the

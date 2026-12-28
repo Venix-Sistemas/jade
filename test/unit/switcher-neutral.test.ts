@@ -78,6 +78,14 @@ describe.each(MODES)('JadeThemeSwitcher: contraste no modo %s', (_mode, colors) 
     expect(style).toMatch(/@media \(prefers-contrast: more\) \{\s*\.jade-theme-switcher__trigger \{\s*--venix-switcher-button-border: var\(--venix-switcher-border\);/)
   })
 
+  // O botão fica sobre qualquer cor do site, até uma igual à do contorno
+  it('deve ter o contorno de foco do botão visível sobre qualquer fundo, com um halo do próprio seletor', () => {
+    const focus = /\.jade-theme-switcher__trigger:focus-visible \{([^}]*)\}/.exec(style)![1]!
+    expect(focus).toContain('outline: 2px solid var(--venix-switcher-text);')
+    expect(focus).toContain('box-shadow: 0 0 0 6px var(--venix-switcher-bg);')
+    expect(contrastRatio(colors.text!, colors.bg!)).toBeGreaterThanOrEqual(3)
+  })
+
   it('deve ter bordas e chaves em 3:1', () => {
     expect(contrastRatio(colors.border!, colors.bg!)).toBeGreaterThanOrEqual(3)
     expect(contrastRatio(colors['switch-off']!, colors.bg!)).toBeGreaterThanOrEqual(3)
