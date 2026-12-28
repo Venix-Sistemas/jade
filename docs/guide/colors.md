@@ -147,5 +147,5 @@ With or without the animation, the switch is the same: `data-jade-theme` changes
 - [Accessibility themes](accessibility-themes.md): high contrast, color blindness, photophobia and dyslexia.
 - [Semantic tokens](semantic-tokens.md): colors named for where they go, built for WCAG contrast.
 - [Fixed colors](#fixed-colors) (experimental): colors of the art, the same on every theme.
-- [Checking colors](color-audit.md): the `venix-jade audit` command.
+- [Checking colors and accessibility](color-audit.md): the `venix-jade audit` command.
 - [Theme switcher](theme-switcher.md), [theme lab](theme-lab.md), [`useJade()`](use-jade.md) and [saving preferences](saving-preferences.md).

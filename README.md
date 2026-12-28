@@ -134,7 +134,7 @@ Jade is a set of independent modules, each configured under its own key in `veni
 | [Theme lab](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/theme-lab.md) (experimental) | Letting the visitor edit the theme's colors |
 | [`useJade()`](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/use-jade.md) | The composable behind your own controls, typed theme names |
 | [Saving preferences](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/saving-preferences.md) | Cookies and cookie consent |
-| [Checking colors](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/color-audit.md) | `venix-jade audit` and the guide for AI assistants |
+| [Checking colors and accessibility](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/color-audit.md) | `venix-jade audit`: contrast, names, keyboard and focus on every theme; the guide for AI assistants |
 
 ### Integrations and reference
 

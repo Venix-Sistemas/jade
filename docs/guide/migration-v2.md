@@ -97,3 +97,33 @@ The cookies (`venix-theme-preference`, `venix-theme-mode`…), the consent key (
 
 - The fire images are gone, and Venix draws its cursors in its own color, like every theme. To keep image cursors, put yours in `public/` and set `defaultCursors` with `themeCursors: { venix: 'base' }`.
 - `cursor.cursors` is `cursor.defaultCursors`.
+
+## The audit on screen
+
+`npx venix-jade audit --url` now checks accessibility as well as contrast, at a computer and a phone size, so a CI that passed on 1.9 may stop. The check of the code gained only `old-name`. The whole list is in [Checking colors and accessibility](color-audit.md).
+
+| What may happen | What to do |
+| --- | --- |
+| The command stops and asks for axe-core | `npm install -D axe-core`. To leave it for later, `--no-a11y` checks only the contrast, as before |
+| `text-contrast` and the others on `mobile` only | The page has a mistake that only shows on a phone. `--size desktop` checks one size while you fix it |
+| `button-name`, `link-name`, `label`, `image-alt`… | Give the element a name, as the report says for each one |
+| `html-has-lang` | Set the page's language: `app.head.htmlAttrs.lang` in `nuxt.config`, or your i18n module |
+| `link-in-text-block` | Underline the links inside a text |
+| `keyboard-unreachable` | Use a `<button>` or an `<a href>` instead of a click on a `<div>` |
+| `keyboard-trap` | Let the Tab key out, or make it a real dialog (`role="dialog"`, `aria-modal="true"`) |
+| `focus-visible` | An `outline: none` with nothing in its place: `outline: 2px solid var(--jade-border-focus)` in `:focus-visible` |
+| It answers that the page looks like a sign-in | 1.9 checked the sign-in in its place. [Pass a saved session](color-audit.md#pages-behind-a-sign-in) |
+| It takes longer | Most of the time is the focus, on every theme. Check fewer pages in each run, or run them in parallel jobs |
+
+Heading order, small touch areas, a weak focus and [repeated colors](color-audit.md#one-color-one-function) are warnings: they don't stop a CI. To keep a finding on purpose, write it with the reason in [`jade.audit.json`](color-audit.md#keeping-a-screen-finding-on-purpose).
+
+If you read `--json`, what was `kind` in each finding of `screen` is now `rule`, with new names:
+
+| `kind` in 1.x | `rule` in 2.0 |
+| --- | --- |
+| `text` | `text-contrast` |
+| `placeholder` | `placeholder-contrast` |
+| `icon` | `icon-contrast` |
+| `outline` | `outline-contrast` |
+
+Each one also has `severity`, `message`, `sizes` and `count` now, and the colors and the contrast (`color`, `background`, `ratio`, `min`) only come in these four rules. Next to `code` and `screen` there are two new lists: `ignored`, what the project keeps on purpose, and `review`, what a person has to look at.

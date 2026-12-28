@@ -47,6 +47,14 @@ rest of the app still use the tokens.
 Outlines: `--jade-border` (decorative), `--jade-border-strong` (form fields), `--jade-border-focus`
 (focus ring).
 
+## One color, one function
+
+If the project has a `jade.audit.json` with `colorRoles`, it says what each accent color is for (the
+primary only for the main action, say). Read it before choosing an accent color, and paint each
+thing with the color of its function. For something new that has no function there, **ask the user**
+which one it is: don't add or change an entry on your own. In the HTML, `data-jade-role="<name>"`
+gives an element its function.
+
 A workspace with panels floating over it (a map, a board): the workspace is `--jade-bg-canvas`,
 the panels `--jade-bg`. Shadows are `--jade-shadow-raised` (a toolbar, a legend, a note) and
 `--jade-shadow-overlay` (a panel, drawer or dialog), or `--jade-shadow-color` for one of your own.
@@ -84,6 +92,19 @@ inside it is redefined for that background, so the same classes keep working:
 Inside them, still use `--jade-text`, `--jade-bg-hover`, `--jade-fill-primary` and so on. A
 custom property that reads a token (`--title: var(--jade-text)`) must be declared on
 `:root, [data-jade-surface]`, or it keeps the page's value inside the area.
+
+## Names, keyboard and focus
+
+- What is clicked is a `<button>`, or an `<a href>` when it opens a page. Never a `<div>` with a click.
+- A button or link with only an icon has an `aria-label`; the icon has `aria-hidden="true"`.
+- Every field has a `<label>` (in Vuetify, `label`). A placeholder is not one.
+- An `<img>` has an `alt` that says what it shows, or `alt=""` when it is decoration.
+- Headings go down one level at a time, and the page's `<html>` has a `lang`.
+- What is touched is at least 24 × 24 px.
+- Never `outline: none` with nothing in its place. A focus ring of your own is
+  `outline: 2px solid var(--jade-border-focus); outline-offset: 2px` in `:focus-visible`; on an
+  element that is itself a `data-jade-surface`, `outline-offset: -4px`.
+- Only a modal dialog may hold the Tab key, and Escape closes it.
 
 ## Never
 
@@ -141,7 +162,23 @@ npx venix-jade audit                                  # the code
 npx venix-jade audit --url http://localhost:3000      # also the screen, on every theme and mode
 ```
 
-Fix every error and run it again until there are none, including the ones you didn't expect. Pass one `--url` per page you changed
-(the dev server must be running). A `jade-audit-ignore` comment is for what the user asked to
-keep, such as a third-party logo; say why in it. The audit measures contrast; whether an area stands out enough from
-the page is still yours to check.
+The screen check opens each page in a browser, on a computer and a phone size: contrast, names and
+labels, the Tab key and the focus. It needs `playwright` and `axe-core` in the project; if they are
+missing, ask the user before installing them, and don't use `--no-a11y` to get around it. For a menu
+or a dialog you changed, add `--open "<selector of what opens it>"`, never of something that sends,
+saves or deletes.
+
+**A page behind a sign-in:** never ask for a password, type one or save a session yourself. Ask the
+user to save it, with the command in the
+[guide](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/color-audit.md#pages-behind-a-sign-in),
+and pass the file with `--session`. Never read it, show it or commit it.
+
+Each finding says the element, the problem, how to fix it, and the themes and screen sizes it happens
+on. Fix every error and run it again until there are none, including the ones you didn't expect. Read
+the warnings too: fix them, or tell the user why one stays. Pass one `--url` per page you changed
+(the dev server must be running). A `jade-audit-ignore` comment in the code, or an `ignore` entry in
+`jade.audit.json` for the screen, is for what the user asked to keep, such as a third-party logo; say
+why in it.
+
+No findings doesn't mean the page is accessible. Tell the user what is left for a person: whether the
+names make sense, a screen reader, the arrow keys, Enter and Escape, zoom, and text over images.

@@ -1,8 +1,8 @@
 [← Jade documentation](../../README.md#documentation)
 
-# Checking colors
+# Checking colors and accessibility
 
-Themes, modes and the visitor's choices change the colors at runtime, so a color picked by eye can be unreadable on another theme. `venix-jade` checks for that:
+Themes, modes and the visitor's choices change the colors at runtime, so a color picked by eye can be unreadable on another theme. `venix-jade` checks for that, and for the rest of what makes a page usable by everyone: names, labels, the keyboard and the focus. What it can't check is [listed below](#what-a-person-still-has-to-check):
 
 ```bash
 # The code: styles, components and scripts of the project
@@ -156,6 +156,23 @@ Write it in `jade.audit.json`, at the project's root, with the reason:
 
 `rule` is any name in the report, those of axe-core too. `where` is a CSS selector, for the element and everything inside it, so keep it narrow. Without a `why` the entry doesn't count, and the command says so. What was ignored is listed at the end of the report, with the reason, and an entry that matched nothing is pointed out. The command reads the file of the folder it runs in.
 
+## What a person still has to check
+
+An audit with no findings means no known mistake was found, not that the page is accessible. No automatic check, this one included, can tell:
+
+- **Whether a name says the right thing.** A button called "button", or an image described as "photo", has a name and passes.
+- **Whether the page makes sense when it is heard.** Go through the main tasks with a screen reader (NVDA on Windows, VoiceOver on a Mac or iPhone, TalkBack on Android): the order, what is announced when something changes, and whether an error says what to do.
+- **Whether the keyboard does the work.** The check gets to each element and sees its focus. Enter, Space, the arrow keys and Escape, and where the focus goes when a dialog closes, are for you to try.
+- **What only shows after an action** you didn't name with `--open`: error messages, empty lists, loading, a step further in a form. Hover too.
+- **Text over a video, an image or a gradient**, and what is drawn in a `<canvas>`.
+- **Meaning given by color alone**, outside links in a text: a red and a green dot, a chart's lines.
+- **Zoom at 200% and 400%**, larger text, and a phone on its side.
+- **Movement**: whether it can be paused, and whether it stops for who asks the system for less.
+- **Captions and transcripts**, and whether they match what is said.
+- **Whether the words are clear**, and how much time a task gives.
+
+Nothing replaces trying the page with people who use these tools every day.
+
 ## Pages with a design of their own
 
 A landing or institutional page, with video, animation, effects over photos or a game's art, may
@@ -197,7 +214,7 @@ export default defineNuxtConfig({
 
 ## For AI assistants
 
-The package ships [`AI.md`](../../AI.md), a short guide with the color rules, ready combinations and the order to run the audit. For Claude, this adds it to your project's `CLAUDE.md`:
+The package ships [`AI.md`](../../AI.md), a short guide with the color and accessibility rules, ready combinations and the order to run the audit. For Claude, this adds it to your project's `CLAUDE.md`:
 
 ```bash
 npx venix-jade claude
