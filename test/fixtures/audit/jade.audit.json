@@ -1,0 +1,6 @@
+{
+  "ignore": [
+    { "rule": "text-contrast", "where": ".map", "why": "The art of the map" },
+    { "rule": "text-contrast", "where": ".hint" }
+  ]
+}

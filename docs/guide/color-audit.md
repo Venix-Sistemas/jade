@@ -62,7 +62,7 @@ npx venix-jade audit --url http://localhost:3000 --open "[aria-label='Account']"
 
 What you name may be on one size only, like a phone's menu button. Only what you name is clicked, so choose elements that open something, never ones that save or delete. Hover and focus states aren't measured, and neither is anything over an image or a gradient. Neither check judges taste, like an area that barely stands out from the page.
 
-It exits with `1` on an error, so it can run in CI. A comment with `jade-audit-ignore` on a line, or the line above, silences the code check there, and `jade-audit-ignore-file` silences a whole file, such as a chart
+It exits with `1` on an error, so it can run in CI. For the code, a comment with `jade-audit-ignore` on a line, or the line above, silences the code check there, and `jade-audit-ignore-file` silences a whole file, such as a chart
 with its own palette. `--ignore <path>` leaves a file or folder out, and `--json` prints the
 findings as data. Test files, `*.min.*`, `dist` and hidden folders are never read, nor the root's `docs` and the
 scripts in `server` folders (e-mails and documents, where the theme doesn't reach); theme colors
@@ -73,6 +73,33 @@ To run it before your tests:
 ```json
 "scripts": { "pretest": "venix-jade audit" }
 ```
+
+## Pages behind a sign-in
+
+The command never asks for a password. Sign in yourself, once, in the window this opens; closing it saves the session:
+
+```bash
+npx playwright open --save-storage=playwright/.auth/user.json http://localhost:3000/login
+npx venix-jade audit --url http://localhost:3000/account --session playwright/.auth/user.json
+```
+
+The file is as good as your password while the session lasts. Put its folder in `.gitignore`: the command refuses a session that could be committed. Prefer a test account with little access, and delete the file when you are done.
+
+If the page sends the visitor to the sign-in, or answers 401 or 403, the command stops instead of checking the wrong page. A sign-in kept only in `sessionStorage` isn't saved by Playwright. When one address opens another, such as `/` and `/en`, the report says which one was checked.
+
+## Keeping a screen finding on purpose
+
+Write it in `jade.audit.json`, at the project's root, with the reason:
+
+```json
+{
+  "ignore": [
+    { "rule": "text-contrast", "where": ".map-legend", "why": "The game's own map, whose colors can't change" }
+  ]
+}
+```
+
+`where` is a CSS selector, for the element and everything inside it, so keep it narrow. Without a `why` the entry doesn't count, and the command says so. What was ignored is listed at the end of the report, with the reason, and an entry that matched nothing is pointed out. The command reads the file of the folder it runs in.
 
 ## Pages with a design of their own
 

@@ -13,5 +13,8 @@ export default defineConfig({
     // para os `beforeAll` também, que no CI passam dos 10 s padrão.
     testTimeout: 60_000,
     hookTimeout: 60_000,
+    // Só vale para `describe.concurrent`: abas de navegador que passam o tempo
+    // esperando a página assentar
+    maxConcurrency: 10,
   },
 })

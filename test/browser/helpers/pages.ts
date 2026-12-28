@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import type { IncomingMessage } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
 /** Two theme variants with the tokens the audit's pages use, in the shape Jade writes them. */
@@ -15,11 +16,17 @@ export const pageOf = (body: string, css = '') => `<!doctype html>
 <body><main><h1>Title</h1>${body}</main></body>
 </html>`
 
-/** Serves whatever is in `pages` by path (`/name`), read at each request. */
-export async function servePages(pages: Record<string, string>) {
+/** The HTML, or what depends on the visitor: a page, another address (`/name`) or a status. */
+export type ServedPage = string | ((request: IncomingMessage) => string | number)
+
+/** Serves whatever is in `pages` by path (`/name`). */
+export async function servePages(pages: Record<string, ServedPage>) {
   const server = createServer((request, response) => {
-    const page = pages[request.url!.slice(1)]
-    response.writeHead(page ? 200 : 404, { 'content-type': 'text/html' }).end(page)
+    const served = pages[request.url!.slice(1).split('?')[0]!] ?? (() => 404)
+    const page = typeof served === 'function' ? served(request) : served
+    if (typeof page === 'number') response.writeHead(page, { 'content-type': 'text/html' }).end(pageOf(''))
+    else if (page.startsWith('/')) response.writeHead(302, { location: page }).end()
+    else response.writeHead(200, { 'content-type': 'text/html' }).end(page)
   })
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
   return {

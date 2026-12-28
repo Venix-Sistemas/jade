@@ -6,9 +6,11 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { auditCode } from './code'
 import type { CodeFinding } from './code'
+import { readAuditConfig } from './config'
 import { detectStack, readSources } from './files'
 import { SCREEN_SIZES, auditPages, plural, screenReport } from './screen'
-import type { ScreenFinding, ScreenSize } from './screen'
+import type { ScreenFinding, ScreenResult, ScreenSize } from './screen'
+import { checkSession } from './session'
 import { withClaudeBlock } from './claude'
 
 const HELP = `venix-jade: checks how a project uses the Jade colors
@@ -17,6 +19,7 @@ const HELP = `venix-jade: checks how a project uses the Jade colors
   venix-jade audit --url <address>    also the page on screen, on every theme (repeatable)
       --open <selector>           also with this clicked, for menus and dialogs (repeatable)
       --size <desktop|mobile>     only on this screen size (default: both)
+      --session <file>            signed in, with a session saved by Playwright
       --ignore <path>             leaves a file or folder out (repeatable)
       --no-code                       only the pages
       --json                          the findings as JSON
@@ -24,7 +27,7 @@ const HELP = `venix-jade: checks how a project uses the Jade colors
 
 Exits with 1 when there is an error. \`jade-audit-ignore\` in a comment on a line,
 or the line above, keeps the code audit quiet about it; \`jade-audit-ignore-file\`
-about the whole file.`
+about the whole file. What the page audit finds is left out in \`ignore\`, in jade.audit.json.`
 
 /** Playwright, from the project first: it is optional, only the page audit needs it. */
 async function loadBrowser() {
@@ -80,11 +83,13 @@ export async function run(argv: string[]): Promise<number> {
   const open: string[] = []
   const ignore: string[] = []
   const sizes: ScreenSize[] = []
+  let sessionFile = ''
   for (let i = 0; i < rest.length; i++) {
     const argument = rest[i]!
     if (argument === '--url' && rest[i + 1]) urls.push(rest[++i]!)
     else if (argument === '--ignore' && rest[i + 1]) ignore.push(rest[++i]!)
     else if (argument === '--open' && rest[i + 1]) open.push(rest[++i]!)
+    else if (argument === '--session' && rest[i + 1]) sessionFile = rest[++i]!
     else if (argument === '--size') {
       const size = SCREEN_SIZES.find(known => known === rest[i + 1])
       if (!size) {
@@ -115,12 +120,18 @@ export async function run(argv: string[]): Promise<number> {
   }
 
   let screen: ScreenFinding[] = []
+  let kept: ScreenResult['ignored'] = []
   if (urls.length) {
     try {
+      const session = sessionFile ? checkSession(sessionFile) : undefined
+      const { config, problems } = readAuditConfig(process.cwd())
+      // Not on the standard output, which `--json` keeps for the data
+      for (const problem of problems) console.error(problem)
       const browser = await loadBrowser()
       try {
-        const result = await auditPages(browser, urls, { open, ...(sizes.length ? { sizes } : {}) })
+        const result = await auditPages(browser, urls, { open, session, ignore: config.ignore, ...(sizes.length ? { sizes } : {}) })
         screen = result.findings
+        kept = result.ignored
         if (!json) console.log(screenReport(result))
       }
       finally {
@@ -133,6 +144,6 @@ export async function run(argv: string[]): Promise<number> {
     }
   }
 
-  if (json) console.log(JSON.stringify({ code, screen }, null, 2))
+  if (json) console.log(JSON.stringify({ code, screen, ignored: kept }, null, 2))
   return [...code, ...screen].some(finding => finding.severity === 'error') ? 1 : 0
 }

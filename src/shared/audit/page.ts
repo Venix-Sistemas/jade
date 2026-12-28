@@ -19,6 +19,9 @@ export interface PageIssue {
   fix: string
 }
 
+/** What the project keeps on purpose, by rule and selector (`ignore` in `jade.audit.json`). */
+export type PageIgnore = Array<{ rule: string, where: string }>
+
 /** The theme variants the page's stylesheets have rules for. */
 export function listThemes(): string[] {
   const doc = (globalThis as any).document
@@ -38,11 +41,30 @@ export function listThemes(): string[] {
   return [...ids].sort()
 }
 
+/** The first of `selectors` that isn't CSS, if any. */
+export function findBadSelector(selectors: string[]): string | undefined {
+  return selectors.find((selector) => {
+    try {
+      (globalThis as any).document.querySelector(selector)
+      return false
+    }
+    catch {
+      return true
+    }
+  })
+}
+
+/** Whether the page asks for a password. */
+export function asksPassword(): boolean {
+  return Array.from<any>((globalThis as any).document.querySelectorAll('input[type="password"]')).some(field => field.getClientRects().length > 0)
+}
+
 /**
  * Puts the page on a theme variant and returns what falls short of WCAG AA on it:
  * text and placeholders (4.5:1, 3:1 when large), icons and field outlines (3:1).
+ * `ignored` has the positions in `ignore` of what was left out.
  */
-export async function auditTheme(theme: string): Promise<PageIssue[]> {
+export async function auditTheme({ theme, ignore }: { theme: string, ignore: PageIgnore }): Promise<{ issues: PageIssue[], ignored: number[] }> {
   const win = globalThis as any
   const doc = win.document
 
@@ -131,6 +153,7 @@ export async function auditTheme(theme: string): Promise<PageIssue[]> {
   const IGNORED = `script, style, noscript, template, option, #nuxt-devtools-container, nuxt-devtools-frame, #vue-inspector-container, [data-jade-audit-skip], ${DISABLED}`
   const ICONS = '.v-icon, .iconify'
   const issues: PageIssue[] = []
+  const ignored = new Set<number>()
   const name = (node: any) => node ? [node.tagName.toLowerCase(), ...Array.from<string>(node.classList).slice(0, 2)].join('.') : ''
 
   /** The opacity an element ends up with, or 0 when it isn't on screen. */
@@ -153,6 +176,11 @@ export async function auditTheme(theme: string): Promise<PageIssue[]> {
     const [light, dark] = [luminance(seen), luminance(background.color)].sort((a, b) => b - a)
     const ratio = (light! + 0.05) / (dark! + 0.05)
     if (ratio >= min) return
+    const kept = ignore.findIndex(entry => entry.rule === rule && element.closest(entry.where))
+    if (kept >= 0) {
+      ignored.add(kept)
+      return
+    }
 
     const backgroundToken = tokenOf(background.from, background.color, BACKGROUNDS)
     const fill = backgroundToken?.startsWith('fill-') ? backgroundToken.slice(5) : undefined
@@ -227,5 +255,5 @@ export async function auditTheme(theme: string): Promise<PageIssue[]> {
     outline(field, field, null, 'Bottom')
   }
 
-  return issues
+  return { issues, ignored: [...ignored] }
 }
