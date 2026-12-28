@@ -5,6 +5,7 @@ import type { BrowserContext, BrowserContextOptions, Page } from 'playwright-cor
 import { AXE_OFF, loadAxe } from '../../src/shared/audit/axe'
 import { auditWithAxe, settle } from '../../src/shared/audit/page'
 import { openKeyboard } from '../../src/shared/audit/keyboard'
+import { LAUNCH } from './helpers/vuetify'
 import { contrastRatio } from '../../src/shared/utils/contrast'
 
 /**
@@ -17,7 +18,7 @@ describe('theme in a browser', async () => {
   await setup({
     rootDir: fileURLToPath(new URL('../fixtures/browser', import.meta.url)),
     browser: true,
-    browserOptions: { type: 'chromium', launch: { channel: process.env.CI ? undefined : 'msedge' } },
+    browserOptions: { type: 'chromium', launch: LAUNCH },
   })
 
   const COOKIE = { preference: 'venix-theme-preference', mode: 'venix-theme-mode' }
@@ -362,7 +363,6 @@ describe('theme in a browser', async () => {
     })
   })
 
-  describe('movimento reduzido', () => {
   describe('contorno de foco do navegador', () => {
     it('deve seguir o tema no contorno do navegador, e deixar como está o que o site definiu ou tirou', async () => {
       const page = await (await newContext()).newPage()
@@ -386,6 +386,7 @@ describe('theme in a browser', async () => {
     })
   })
 
+  describe('movimento reduzido', () => {
     it.each([['reduce', true], ['no-preference', false]] as const)('com %s, o ícone animado parado deve ser %s', async (reducedMotion, still) => {
       const page = await (await newContext({ reducedMotion })).newPage()
       await page.goto('/')

@@ -36,5 +36,9 @@ export async function loadVuetify() {
   }
 }
 
-/** Locally the Edge that is already installed; CI installs Chromium. */
-export const launchBrowser = (): Promise<Browser> => chromium.launch({ channel: process.env.CI ? undefined : 'msedge' })
+/**
+ * Locally the Edge that is already installed; CI installs Chromium. Without the
+ * graphics card, as the audit does: another program using it makes the pages wait.
+ */
+export const LAUNCH = { channel: process.env.CI ? undefined : 'msedge', args: ['--disable-gpu'] }
+export const launchBrowser = (): Promise<Browser> => chromium.launch(LAUNCH)

@@ -15,6 +15,13 @@ export default defineConfig({
     hookTimeout: 60_000,
     // Só vale para `describe.concurrent`: abas de navegador que passam o tempo
     // esperando a página assentar
-    maxConcurrency: 10,
+    maxConcurrency: 4,
+    // Os de navegador só começam quando os outros acabam, e poucos por vez: ao
+    // lado dos unitários, que ocupam o processador todo, o Windows chegava a
+    // levar 45 s para criar uma aba, e os testes estouravam o tempo
+    projects: [
+      { extends: true, test: { name: 'unit', include: ['test/unit/**/*.test.ts', 'test/*.test.ts'], sequence: { groupOrder: 0 } } },
+      { extends: true, test: { name: 'browser', include: ['test/browser/**/*.test.ts'], maxWorkers: 2, sequence: { groupOrder: 1 } } },
+    ],
   },
 })
