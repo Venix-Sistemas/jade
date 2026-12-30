@@ -13,10 +13,10 @@
   },
   "devDependencies": {
     "@nuxtjs/i18n": "^10.8.0",
-    "@unocss/nuxt": "^66.14.0",
+    "@unocss/nuxt": "^66.15.0",
     "@vuetify/v0": "1.5.0",
-    "unocss": "^66.14.0",
-    "vuetify": "^4.4.1",
+    "unocss": "^66.15.0",
+    "vuetify": "^4.4.2",
     "vuetify-nuxt-module": "1.0.0-rc.9"
   }
 }
