@@ -1,6 +1,65 @@
 # Changelog
 
 
+## v2.0.0
+
+[compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.9.2...v2.0.0)
+
+### 🚀 Enhancements
+
+- **translation:** Name the themes in every switcher language ([56c57a7](https://github.com/Venix-Sistemas/jade/commit/56c57a7))
+- **config:** ⚠️  Remove the options deprecated in 1.x ([21833c4](https://github.com/Venix-Sistemas/jade/commit/21833c4))
+- **cursor:** ⚠️  Draw the Venix cursors and remove the fire images ([46bed85](https://github.com/Venix-Sistemas/jade/commit/46bed85))
+- ⚠️  Remove the venix names and `legacyNames` ([f7cc2b0](https://github.com/Venix-Sistemas/jade/commit/f7cc2b0))
+- **themes:** ⚠️  Name the built-in themes in English ([8aa59f6](https://github.com/Venix-Sistemas/jade/commit/8aa59f6))
+- **tokens:** ⚠️  Make the semantic tokens the only color model ([555a8a2](https://github.com/Venix-Sistemas/jade/commit/555a8a2))
+- **audit:** Report the names removed in 2.0 ([8a3e0d8](https://github.com/Venix-Sistemas/jade/commit/8a3e0d8))
+- **audit:** ⚠️  Give screen findings a rule and check the phone size ([2be488d](https://github.com/Venix-Sistemas/jade/commit/2be488d))
+- **audit:** Check pages behind a sign-in and keep findings on purpose ([10ff678](https://github.com/Venix-Sistemas/jade/commit/10ff678))
+- **audit:** ⚠️  Check the accessibility of the screen with axe-core ([c2244d3](https://github.com/Venix-Sistemas/jade/commit/c2244d3))
+- **audit:** Check the Tab key and the focus on every theme ([7353901](https://github.com/Venix-Sistemas/jade/commit/7353901))
+- **css:** Make the browser's focus ring show on every theme ([b306c41](https://github.com/Venix-Sistemas/jade/commit/b306c41))
+- **audit:** Warn when one color has different functions ([7d4aa62](https://github.com/Venix-Sistemas/jade/commit/7d4aa62))
+- **cursor:** Show the project's own images on every theme ([cdc1606](https://github.com/Venix-Sistemas/jade/commit/cdc1606))
+- **switcher:** Make the button that opens the menu clearer ([5bada16](https://github.com/Venix-Sistemas/jade/commit/5bada16))
+
+### 🩹 Fixes
+
+- **switcher:** Make the credit link reachable by keyboard ([763704c](https://github.com/Venix-Sistemas/jade/commit/763704c))
+- **switcher:** Keep the seasonal name off the page's color ([f9bba16](https://github.com/Venix-Sistemas/jade/commit/f9bba16))
+- **switcher:** Show the switches and selection in forced colors ([d2c2afb](https://github.com/Venix-Sistemas/jade/commit/d2c2afb))
+- **icon:** Keep animated icons still with reduced motion ([ecf4fad](https://github.com/Venix-Sistemas/jade/commit/ecf4fad))
+- **translation:** Read the URL language only from a whole prefix ([e319ac0](https://github.com/Venix-Sistemas/jade/commit/e319ac0))
+- **playground:** Fit phones and set the page language ([10c58f8](https://github.com/Venix-Sistemas/jade/commit/10c58f8))
+- **switcher:** Keep the button's focus ring visible on any color ([6c6d057](https://github.com/Venix-Sistemas/jade/commit/6c6d057))
+- **scripts:** Stop the README recording from hanging ([429f646](https://github.com/Venix-Sistemas/jade/commit/429f646))
+
+### 📖 Documentation
+
+- Add the 2.0 migration guide and update the others ([fa6b5b8](https://github.com/Venix-Sistemas/jade/commit/fa6b5b8))
+- **audit:** Cover accessibility, migration and the full CI check ([16ce92b](https://github.com/Venix-Sistemas/jade/commit/16ce92b))
+- **readme:** Retake the switcher pictures and animation ([46c223f](https://github.com/Venix-Sistemas/jade/commit/46c223f))
+- **readme:** Retake the switcher pictures with the new button ([431d7ae](https://github.com/Venix-Sistemas/jade/commit/431d7ae))
+
+### ✅ Tests
+
+- Run the browser tests after the others, two at a time ([f65eac3](https://github.com/Venix-Sistemas/jade/commit/f65eac3))
+- Look the served pages up in a Map ([8dbb523](https://github.com/Venix-Sistemas/jade/commit/8dbb523))
+
+#### ⚠️ Breaking Changes
+
+- **config:** ⚠️  Remove the options deprecated in 1.x ([21833c4](https://github.com/Venix-Sistemas/jade/commit/21833c4))
+- **cursor:** ⚠️  Draw the Venix cursors and remove the fire images ([46bed85](https://github.com/Venix-Sistemas/jade/commit/46bed85))
+- ⚠️  Remove the venix names and `legacyNames` ([f7cc2b0](https://github.com/Venix-Sistemas/jade/commit/f7cc2b0))
+- **themes:** ⚠️  Name the built-in themes in English ([8aa59f6](https://github.com/Venix-Sistemas/jade/commit/8aa59f6))
+- **tokens:** ⚠️  Make the semantic tokens the only color model ([555a8a2](https://github.com/Venix-Sistemas/jade/commit/555a8a2))
+- **audit:** ⚠️  Give screen findings a rule and check the phone size ([2be488d](https://github.com/Venix-Sistemas/jade/commit/2be488d))
+- **audit:** ⚠️  Check the accessibility of the screen with axe-core ([c2244d3](https://github.com/Venix-Sistemas/jade/commit/c2244d3))
+
+### ❤️ Contributors
+
+- Vinicius ([@VBviniciusVB](https://github.com/VBviniciusVB))
+
 ## v1.9.2
 
 [compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.9.1...v1.9.2)
