@@ -1,6 +1,20 @@
 # Changelog
 
 
+## v2.0.1
+
+[compare changes](https://github.com/Venix-Sistemas/jade/compare/v2.0.0...v2.0.1)
+
+### 🩹 Fixes
+
+- **vuetify:** Follow the visitor's theme on prerendered pages ([af81e40](https://github.com/Venix-Sistemas/jade/commit/af81e40))
+- **translation:** Detect the language again on prerendered pages ([840d325](https://github.com/Venix-Sistemas/jade/commit/840d325))
+- **switcher:** Let the site size the button on touch screens ([58d167e](https://github.com/Venix-Sistemas/jade/commit/58d167e))
+
+### ❤️ Contributors
+
+- Vinicius ([@VBviniciusVB](https://github.com/VBviniciusVB))
+
 ## v2.0.0
 
 [compare changes](https://github.com/Venix-Sistemas/jade/compare/v1.9.2...v2.0.0)
