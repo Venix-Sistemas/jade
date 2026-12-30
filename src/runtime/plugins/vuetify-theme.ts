@@ -1,7 +1,7 @@
 // runtime/plugins/vuetify-theme.ts
-import { defineNuxtPlugin, useRuntimeConfig, useCookie } from '#app'
+import { defineNuxtPlugin, useRuntimeConfig, useCookie, useState } from '#app'
 import type { NuxtApp } from '#app'
-import { THEME_PREFERENCE_COOKIE, THEME_RESOLVED_COOKIE, THEME_MODE_COOKIE, THEME_COOKIE_OPTIONS, THEME_APPLIED_EVENT } from '../../shared/constants'
+import { THEME_ATTRIBUTE, THEME_PREFERENCE_COOKIE, THEME_RESOLVED_COOKIE, THEME_MODE_COOKIE, THEME_COOKIE_OPTIONS, THEME_APPLIED_EVENT } from '../../shared/constants'
 import { buildResolvedTheme } from '../../shared/utils/theme-config'
 import { resolveServerTheme } from '../../shared/utils/theme-resolve'
 
@@ -112,6 +112,10 @@ export default defineNuxtPlugin({
 
     const theme = buildResolvedTheme(themeConfig)
 
+    // The theme the HTML was rendered with. A prerendered or cached page was
+    // rendered without this visitor's cookies, so it may not be the one on screen.
+    const renderedTheme = useState<string | undefined>('jade-vuetify-theme', () => undefined)
+
     // The 'vuetify:*' hooks only exist when vuetify-nuxt-module is installed
     // (optional peer); the cast is safe because they never fire without the
     // module present.
@@ -130,7 +134,15 @@ export default defineNuxtPlugin({
       // Vuetify throws (taking the whole render down) on a theme name it
       // doesn't have — e.g. a theme added after its themes were registered
       // at build time. Keeping Vuetify's own default is the safe fallback.
-      if (themes[resolved]) vuetifyOptions.theme.defaultTheme = resolved
+      if (!themes[resolved]) return
+
+      if (import.meta.server) renderedTheme.value = resolved
+
+      // Hydration doesn't fix a class that differs from the HTML: starting on
+      // the visitor's theme would leave the `v-theme--*` of the other one on
+      // the page. Start on the HTML's, and change once hydrated (below).
+      const rendered = import.meta.client && nuxtApp.payload.serverRendered ? renderedTheme.value : undefined
+      vuetifyOptions.theme.defaultTheme = rendered && themes[rendered] ? rendered : resolved
     })
 
     // 'vuetify:before-create' only decides the theme for the first render —
@@ -148,12 +160,18 @@ export default defineNuxtPlugin({
     // transition's snapshot capture for the same frame — causing a real,
     // noticeable freeze. Reacting to the event (dispatched synchronously
     // inside the transition's own callback) guarantees both mutations are
-    // part of the same transition instead of two competing updates. No
-    // initial sync needed here: the theme already arrives correct on the
-    // first render via 'vuetify:before-create'.
+    // part of the same transition instead of two competing updates.
     if (import.meta.client) {
       hookVuetify('vuetify:ready', (vuetify) => {
         if (!nuxtApp.payload.serverRendered) writeEarlyThemeStylesheet(nuxtApp, vuetify)
+        else {
+          nuxtApp.hooks.hookOnce('app:suspense:resolve', () => {
+            const current = document.documentElement.getAttribute(THEME_ATTRIBUTE)
+            if (!current || current === vuetify.theme.global.name.value) return
+            if (vuetify.theme.themes && !vuetify.theme.themes.value[current]) return
+            applyVuetifyTheme(vuetify, current)
+          })
+        }
 
         window.addEventListener(THEME_APPLIED_EVENT, ((event: CustomEvent<string>) => {
           // Same guard as above: skip names Vuetify doesn't have.

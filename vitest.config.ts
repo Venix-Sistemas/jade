@@ -21,6 +21,8 @@ export default defineConfig({
     // levar 45 s para criar uma aba, e os testes estouravam o tempo
     projects: [
       { extends: true, test: { name: 'unit', include: ['test/unit/**/*.test.ts', 'test/*.test.ts'], sequence: { groupOrder: 0 } } },
+      // O código que o Nuxt só roda no navegador (`import.meta.client`)
+      { extends: true, define: { 'import.meta.client': 'true', 'import.meta.server': 'false' }, test: { name: 'client', include: ['test/client/**/*.test.ts'], sequence: { groupOrder: 0 } } },
       { extends: true, test: { name: 'browser', include: ['test/browser/**/*.test.ts'], maxWorkers: 2, sequence: { groupOrder: 1 } } },
     ],
   },
