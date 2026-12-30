@@ -15,8 +15,9 @@
       ref="triggerRef"
       type="button"
       class="jade-theme-switcher__trigger"
-      :class="{ 'jade-theme-switcher__trigger--visible': visible }"
-      :aria-label="resolvedLabel"
+      :class="{ 'jade-theme-switcher__trigger--visible': visible, 'jade-theme-switcher__trigger--open': open }"
+      :aria-label="triggerName"
+      :title="triggerName"
       :aria-expanded="open"
       aria-haspopup="menu"
       :style="buttonStyle"
@@ -824,7 +825,7 @@ interface ButtonColors {
   icon?: string
   /** The outline. Without it, the standard soft gray one. */
   border?: string
-  /** The fill under the pointer or keyboard focus. Without it, `background`, when set. */
+  /** The fill under the pointer or keyboard focus, and while the menu is open. Without it, `background`, when set. */
   hover?: string
 }
 
@@ -871,6 +872,8 @@ const buttonStyle = computed(() => {
     '--venix-switcher-button-icon': colors.icon,
     '--venix-switcher-button-border': colors.border,
     '--venix-switcher-button-hover': colors.hover ?? colors.background,
+    '--venix-switcher-button-open': colors.hover ?? colors.background,
+    '--venix-switcher-button-open-border': colors.border,
   }
 })
 
@@ -911,6 +914,12 @@ const themeColors = computed(() => {
   return styles
 })
 const triggerLabel = computed(() => [theme.data.value?.name, mode.data.value?.name].filter(Boolean).join(' · '))
+// The button's name, for screen readers and its tooltip: the icon alone doesn't
+// say what it opens. It has the text on the button too, when there is one: voice
+// control looks for what is on the screen (WCAG 2.5.3).
+const triggerName = computed(() => props.showLabel && triggerLabel.value
+  ? `${resolvedLabel.value}: ${triggerLabel.value}`
+  : resolvedLabel.value)
 
 // Today's date, read after mounting: the server's date (and time zone) can
 // differ from the visitor's, and the dates of a season relative to Easter
@@ -1466,6 +1475,8 @@ onUnmounted(() => {
   --venix-switcher-button-icon: var(--venix-switcher-text);
   --venix-switcher-button-border: var(--venix-switcher-button-outline);
   --venix-switcher-button-hover: var(--venix-switcher-hover);
+  --venix-switcher-button-open: var(--venix-switcher-active);
+  --venix-switcher-button-open-border: var(--venix-switcher-border);
   /* Its own background and outline: it may sit on any color of the page. */
   border: 1px solid var(--venix-switcher-button-border);
   border-radius: 999px;
@@ -1475,7 +1486,7 @@ onUnmounted(() => {
   font-size: 1.25rem;
   line-height: 1;
   opacity: 0;
-  transition: opacity 0.3s ease, background-color 0.2s ease;
+  transition: opacity 0.3s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .jade-theme-switcher__trigger--visible {
@@ -1502,6 +1513,21 @@ onUnmounted(() => {
 @media (hover: hover) {
   .jade-theme-switcher__trigger:hover {
     background: var(--venix-switcher-button-hover);
+  }
+}
+
+/* The menu is open: like what is selected in it. Wins over hover and focus. */
+.jade-theme-switcher__trigger.jade-theme-switcher__trigger--open {
+  background: var(--venix-switcher-button-open);
+  border-color: var(--venix-switcher-button-open-border);
+}
+
+/* Touch screens: 44px for a finger, from 38px */
+@media (pointer: coarse) {
+  .jade-theme-switcher__trigger {
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
   }
 }
 
@@ -2137,6 +2163,13 @@ onUnmounted(() => {
     --venix-switcher-button-icon: var(--venix-switcher-text) !important;
     --venix-switcher-button-border: var(--venix-switcher-border) !important;
     --venix-switcher-button-hover: var(--venix-switcher-bg) !important;
+    --venix-switcher-button-open: var(--venix-switcher-text) !important;
+    --venix-switcher-button-open-border: var(--venix-switcher-border) !important;
+  }
+
+  /* Open: the two colors swapped, like what is selected */
+  .jade-theme-switcher__trigger.jade-theme-switcher__trigger--open {
+    --venix-switcher-button-icon: var(--venix-switcher-bg) !important;
   }
 
   /* Over each theme's own color, also inline */

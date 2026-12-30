@@ -36,7 +36,7 @@ It takes these props:
 | `buttonColors` | `{ light?, dark? }` | black, white and grays | Colors of the button that opens the menu — see [Button colors](#button-colors) |
 | `exportConfig` | `boolean` | `false` | With [`color.lab`](theme-lab.md): the editor also offers "Copy configuration" |
 
-<a id="button-colors"></a>**Button colors.** By default the button is white with a dark icon in light mode, and the other way around in dark mode. `buttonColors` changes it, per mode; each takes `background`, `icon` (the icon and the label), `border` (a soft gray when left out) and `hover` (the fill under the pointer or keyboard focus, `background` when left out), as any CSS color:
+<a id="button-colors"></a>**Button colors.** By default the button is white with a dark icon in light mode, and the other way around in dark mode. `buttonColors` changes it, per mode; each takes `background`, `icon` (the icon and the label), `border` (a soft gray when left out) and `hover` (the fill under the pointer or keyboard focus, and while the menu is open; `background` when left out), as any CSS color:
 
 ```vue
 <JadeThemeSwitcher
@@ -48,6 +48,25 @@ It takes these props:
 ```
 
 Only the button changes: the menu stays neutral. A mode or a color you leave out keeps the standard one. The contrast of the colors you pick is yours to check (3:1 or more between the icon and the background, 4.5:1 with `showLabel`). Colored icons, such as emoji, keep their own colors.
+
+<a id="no-background"></a>**On a header whose buttons have no background**, take the button's off too. `currentColor` gives its icon the color of the text around it, like its neighbors:
+
+```vue
+<script setup lang="ts">
+const bare = {
+  background: 'transparent',
+  border: 'transparent',
+  icon: 'currentColor',
+  hover: 'rgb(127 127 127 / 0.25)',
+}
+</script>
+
+<template>
+  <JadeThemeSwitcher :button-colors="{ light: bare, dark: bare }" />
+</template>
+```
+
+The icon is then as legible as the header's own text, so check that text on every theme you offer. If the header sits over a photo or a video, keep the standard button: its background is what makes it legible there. The menu doesn't change, and with Windows contrast themes the button gets its background back.
 
 And emits one event:
 
@@ -77,6 +96,7 @@ Without any of them, the gear isn't shown. At the bottom, in small faint print, 
 
 Since "Save changes" is easy to miss, a change that won't be remembered (a theme, a mode or one of the switches, without consent yet) opens a small reminder at the bottom of the menu: **Remember your choices? · Uses cookies**, with **Save** and **×** (not now). **Save** grants consent right there (`persistence.grant()`) and briefly confirms; **×** hides the reminder for the rest of the visit. Nothing is stored for "not now" (that would itself need consent), so it can come back on the next visit after another change. It never shows with `hideConsent`, once consent is recorded, or after the visitor revoked it on this visit.
 
+- **Clear about what it does:** the button's name shows as a tooltip, and is what screen readers say. With `showLabel` it includes the text on the button, so voice control finds it. While the menu is open the button is darker (lighter in dark mode), with a stronger outline.
 - **Accessible:** arrow keys, Home/End and Esc navigate the menu, focus returns to the button on close, and each change is announced to screen readers.
 - **Always legible:** the button and the menu are black, white and grays, never the theme's colors, so a visitor can always get out of a theme that is hard to read. The only thing they follow is the light or dark mode, and their text reaches WCAG AA (4.5:1) in both. The button's own outline is soft, so it doesn't stand out on your site, and stronger when the system asks for more contrast (`prefers-contrast: more`). The button's colors can be changed on purpose, with [`buttonColors`](#button-colors).
 - **Windows contrast themes:** with `forced-colors` on, the button, the menu and the color editor use only the system's own text and background colors, `buttonColors` included, so the switches and what is selected stay visible.
@@ -84,6 +104,6 @@ Since "Save changes" is easy to miss, a change that won't be remembered (a theme
 - **Seasons at a glance:** each seasonal theme, your project's own too, has a button in a row on the main screen: with its icon in its color (the first letter of its name, without an icon). One click picks it. The row wraps when they don't fit on one line. Under it, the seasonal theme in use, or else the one in season, is named with its dates (e.g. `01/10 a 31/10` in Portuguese, `10/01 – 10/31` in English): the running occurrence, or the next one once this year's is over, so themes relative to Easter show the right year's dates. Every button's name and dates are also its tooltip and what screen readers say.
 - **Lively:** animated icons (e.g. `line-md`) replay on every switch (they stay still with `prefers-reduced-motion: reduce`), and the button fades in on mount. The button shows the mode's icon on the base theme, and the theme's own icon when a seasonal or other theme is in effect.
 - **Quick:** picking a mode or a theme keeps the menu open, so both can be set in one go; it closes on the button, a click or tap outside, or Esc.
-- **Fits on phones:** the menu always stays on screen: it opens upward when there's more room above the button, shifts sideways near an edge, and scrolls inside itself when it's taller than the space left (refitted when the screen rotates). On touch screens its targets are bigger, hover highlights are off, and the custom cursor's switch is hidden, since there's no cursor to show.
+- **Fits on phones:** the menu always stays on screen: it opens upward when there's more room above the button, shifts sideways near an edge, and scrolls inside itself when it's taller than the space left (refitted when the screen rotates). On touch screens its targets are bigger (the button is 44 px, from 38 px), hover highlights are off, and the custom cursor's switch is hidden, since there's no cursor to show.
 
 It ships with minimal CSS of its own. To restyle it, target `.jade-theme-switcher`, `.jade-theme-switcher__trigger`, `.jade-theme-switcher__menu`, `.jade-theme-switcher__subheading`, `.jade-theme-switcher__item` (`--mode` for the mode buttons, `--toggle` for the settings), `.jade-theme-switcher__season` (the seasonal buttons), `.jade-theme-switcher__icon-button` (the gear and back buttons), `.jade-theme-switcher__prompt` (the save reminder) and `.jade-theme-switcher__switch` (see [`JadeThemeSwitcher.vue`](../../src/runtime/components/JadeThemeSwitcher.vue)).

@@ -251,6 +251,75 @@ describe('theme in a browser', async () => {
     })
   })
 
+  describe('botão do seletor', () => {
+    const TRIGGER = '.jade-theme-switcher__trigger'
+    const look = (page: Page) => page.locator(TRIGGER).evaluate((button) => {
+      const { backgroundColor, borderTopColor, color } = getComputedStyle(button)
+      return { background: backgroundColor, border: borderTopColor, color }
+    })
+    const visit = async (path: string, options: BrowserContextOptions = {}) => {
+      // Without transitions, a color is read at its final value
+      const page = await (await newContext({ reducedMotion: 'reduce', ...options })).newPage()
+      await page.goto(path)
+      await page.waitForLoadState('networkidle')
+      await page.addStyleTag({ content: `${TRIGGER} { transition: none !important }` })
+      return page
+    }
+
+    it('deve dizer o que abre em uma dica, com o nome que o leitor de tela lê', async () => {
+      const page = await visit('/')
+      expect(await page.locator(TRIGGER).getAttribute('title')).toBe('Website color')
+    })
+
+    it('com `showLabel`, o nome deve ter o texto que está no botão', async () => {
+      const page = await visit('/?label')
+      const button = page.locator(TRIGGER)
+      const text = (await button.locator('.jade-theme-switcher__trigger-label').textContent())!.trim()
+      expect(text).toMatch(/ · /)
+      expect(await button.getAttribute('aria-label')).toBe(`Website color: ${text}`)
+      expect(await button.getAttribute('title')).toBe(`Website color: ${text}`)
+    })
+
+    it('deve mudar enquanto o menu está aberto, também com o mouse em cima, e voltar ao fechar', async () => {
+      const page = await visit('/')
+      const closed = await look(page)
+      await page.locator(TRIGGER).hover()
+      const hovered = await look(page)
+      await openMenu(page)
+      const open = await look(page)
+      expect(open.background).not.toBe(closed.background)
+      expect(open.background).not.toBe(hovered.background)
+      expect(open.border).not.toBe(closed.border)
+      await page.keyboard.press('Escape')
+      await page.mouse.move(400, 500)
+      await page.evaluate(() => (document.activeElement as HTMLElement).blur())
+      expect(await look(page)).toEqual(closed)
+    })
+
+    it('deve trocar as duas cores do sistema enquanto aberto, com `forced-colors`', async () => {
+      const page = await visit('/', { forcedColors: 'active' })
+      const closed = await look(page)
+      await openMenu(page)
+      const open = await look(page)
+      expect([open.background, open.color]).toEqual([closed.color, closed.background])
+    })
+
+    it.each([[true, 44], [false, 38]])('com toque %s, deve ter %d px', async (hasTouch, size) => {
+      const page = await visit('/', { hasTouch, isMobile: hasTouch })
+      const box = (await page.locator(TRIGGER).boundingBox())!
+      expect([Math.round(box.width), Math.round(box.height)]).toEqual([size, size])
+    })
+
+    it('sem fundo, deve seguir a cor do texto do cabeçalho e ainda mostrar que está aberto', async () => {
+      const page = await visit('/?bare')
+      const header = await page.locator('header').evaluate(element => getComputedStyle(element).color)
+      expect(header).not.toBe((await look(await visit('/'))).color)
+      expect(await look(page)).toEqual({ background: 'rgba(0, 0, 0, 0)', border: 'rgba(0, 0, 0, 0)', color: header })
+      await openMenu(page)
+      expect((await look(page)).background).toBe('rgba(127, 127, 127, 0.25)')
+    })
+  })
+
   describe('configurações do seletor', () => {
     const openSettings = async (page: Page) => {
       await page.goto('/')
