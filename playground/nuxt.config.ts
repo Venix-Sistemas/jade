@@ -41,11 +41,11 @@ export default defineNuxtConfig({
     // Custom cursor
     cursor: {
       enabled: true,
-      // Your own images, for the themes set to 'base'
+      // Your own images, on every theme; the cursors left out are drawn in its color
       // defaultCursors: {
       //   default: { path: '/cursors/default.png', hotspot: '0 0' },
       // },
-      // themeCursors: { venix: 'base' },
+      // themeCursors: { christmas: 'themed' },
     },
 
     // Custom scrollbar

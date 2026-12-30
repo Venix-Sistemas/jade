@@ -117,7 +117,7 @@ Jade is a set of independent modules, each configured under its own key in `veni
 | [Colors](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/colors.md) | `color` | `true` | Color themes (built-in, [seasonal](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/seasonal-themes.md), [accessibility](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/accessibility-themes.md), custom) in light and dark mode, saved per user, as CSS variables and a [UnoCSS preset](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/unocss.md) |
 | [Typography](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/typography.md) | `typography` | `true` | Base font family, font size and `@font-face` rules |
 | [Scrollbar](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/scrollbar.md) | `scrollbar` | `true` | A custom scrollbar that follows the active theme |
-| [Cursor](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/cursor.md) | `cursor` | `true` | Custom cursor images |
+| [Cursor](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/cursor.md) | `cursor` | `true` | Cursors drawn in the theme's color, or your own images |
 | [Translation](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/translation.md) | `translation` | `true` | Detects the user's locale and translates theme names and your own strings |
 | [Icons](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/icons.md) | `icon` | `true` | `<JadeIcon>`: emoji, Iconify (bundled offline) or inline SVG through one component |
 | [Vuetify](https://github.com/Venix-Sistemas/jade/blob/master/docs/guide/vuetify.md) | `vuetify` | `false` | Registers the color themes with Vuetify and keeps it in sync |

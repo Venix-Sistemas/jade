@@ -31,7 +31,6 @@
     },
     "customCursor": {
         "enabled": false,
-        "themed": true,
         "defaultCursors": {},
         "_comment": "defaultCursors: default | pointer | text | grab | grabbing --- themeCursors: <themename>: themed | base | none | { default, pointer, text, grab, grabbing }"
     },

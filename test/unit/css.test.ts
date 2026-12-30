@@ -302,8 +302,7 @@ describe('generateCustomCursorCSS', () => {
   })
 
   it('não deve referir as imagens de um tema em `base` fora dos blocos dele, se o tema inicial for outro', () => {
-    const own = customizeTheme(loadTheme(), { cursor: { defaultCursors: IMAGES, themeCursors: { venix: 'base' } }, color: { defaultColor: 'so', themes: { so: { light: { primary: '#0B3D91' } } } } })
-    expect(own.customCursor.themed).toBe(true)
+    const own = customizeTheme(loadTheme(), { cursor: { themed: true, defaultCursors: IMAGES, themeCursors: { venix: 'base' } }, color: { defaultColor: 'so', themes: { so: { light: { primary: '#0B3D91' } } } } })
     const venix = ['dark', 'light']
     // A folha do app com `color.splitStyles`: sem os blocos do Venix, nenhuma referência
     expect(generateCustomCursorCSS(own, id => !venix.includes(id))).not.toContain('/seta.png')
@@ -319,6 +318,35 @@ describe('generateCustomCursorCSS', () => {
       expect(block(css, 'christmas-dark')).toMatch(new RegExp(`--jade-cursor-${type}: url\\("data:image/svg\\+xml,[^"]+"\\) \\d+ \\d+, ${type};`))
     }
     expect(block(css, 'christmas-dark')).not.toContain('.png')
+  })
+
+  it('deve mostrar as imagens do projeto em todos os temas só com `defaultCursors`, desenhando o que não tem imagem', () => {
+    const css = withCursor({ defaultCursors: { pointer: { path: '/mao.png', hotspot: '4 0' } } })
+    expect(css).toMatch(/:root \{[^}]*--jade-cursor-pointer: url\('\/mao\.png'\) 4 0, pointer;/)
+    for (const id of ['dark', 'light', 'christmas-dark', 'halloween-light']) {
+      // O ponteiro vem do `:root`; os outros continuam desenhados na cor do tema
+      expect(block(css, id)).not.toContain('--jade-cursor-pointer')
+      expect(block(css, id)).toMatch(/--jade-cursor-default: url\("data:image\/svg\+xml,/)
+    }
+  })
+
+  it('deve deixar um tema trocar ou desenhar por cima das imagens do projeto', () => {
+    const css = withCursor({ defaultCursors: IMAGES, themeCursors: { christmas: 'themed', halloween: { pointer: { path: '/abobora.png' } }, carnival: 'none' } })
+    expect(block(css, 'christmas-dark')).toMatch(/--jade-cursor-pointer: url\("data:image\/svg\+xml,/)
+    expect(block(css, 'halloween-dark')).toContain('--jade-cursor-pointer: url(\'/abobora.png\'), pointer;')
+    expect(block(css, 'halloween-dark')).not.toContain('--jade-cursor-default')
+    expect(block(css, 'carnival-dark')).toBe(SYSTEM_CURSORS)
+  })
+
+  it('deve mostrar as imagens nos outros temas quando o tema inicial não as usa', () => {
+    const css = withCursor({ defaultCursors: IMAGES, themeCursors: { venix: 'themed' } })
+    expect(css).toMatch(/:root \{[^}]*--jade-cursor-default: default;/)
+    expect(block(css, 'christmas-dark')).toContain('--jade-cursor-default: url(\'/seta.png\') 4 0, default;')
+  })
+
+  it('deve desenhar em todos os temas com themed: true, mesmo com imagens', () => {
+    const css = withCursor({ themed: true, defaultCursors: IMAGES })
+    expect(css).not.toContain('/seta.png')
   })
 
   it('não deve desenhar cursores com themed: false', () => {

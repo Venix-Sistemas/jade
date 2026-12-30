@@ -23,13 +23,13 @@ export type ThemeCursor = 'themed' | 'base' | 'none' | Partial<Record<CursorType
 export interface CursorConfig {
   enabled: boolean
   /**
-   * Draws each cursor as an SVG in the active color theme's `primary`, so it
-   * changes along with the theme. `false` shows the `defaultCursors` in
-   * every theme without an entry in `themeCursors`. Default: `true`.
+   * What the themes without an entry in `themeCursors` show. Left out: the
+   * `defaultCursors` images, and the cursors without one drawn as an SVG in
+   * the theme's `primary`. `true` draws them all; `false` draws none.
    */
   themed?: boolean
-  /** The images of the themes on `'base'`. Default: none. A drawn cursor falls back to the system's, not to these. */
-  defaultCursors: Record<string, CursorImage>
+  /** The project's own images, for every theme (see `themed`). Default: none. A drawn cursor falls back to the system's, not to these. */
+  defaultCursors: Partial<Record<CursorType, CursorImage>>
   /**
    * Cursor per color theme, by theme name (both its variants, e.g. `venix`)
    * or variant id (just that one, e.g. `carnival-light`), which wins over

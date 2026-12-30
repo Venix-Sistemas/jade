@@ -14,8 +14,31 @@ Replaces the default, pointer and text cursors, and the open and closed hands fo
   <img src="../images/readme/cursor.png" alt="The default, pointer and text cursors, and the open hand for dragging" width="800">
 </p>
 
-- **`defaultCursors`**: your own images, for the themes set to `'base'`, with `themed: false` and for themes without a `primary`. The module has none of its own: a cursor without an image is the system's. They are not the fallback of the drawn cursors: when the browser can't show a drawn one (Chromium may refuse it near the edges of the window), the system's cursor shows.
-- **`themed`** (on by default): draws each cursor as an SVG in the active color theme's `primary`, so it changes along with the theme. Custom themes get one too, with nothing to draw. The fill is a very light tint of that color, close to the system's white arrow, so the cursor is easy to find in both modes; the black outline keeps it visible on a light page.
+With nothing set, each cursor is drawn in the color of the active theme.
+
+## Your own cursors
+
+Put your images in `public/` and list them in `defaultCursors`. They show on every theme, and a cursor you leave out is still drawn in the theme's color:
+
+```typescript
+venixJade: {
+  cursor: {
+    defaultCursors: {
+      // `hotspot` is the click point ("x y")
+      default: { path: '/cursors/default.png', hotspot: '0 0' },
+      pointer: { path: '/cursors/pointer.png', hotspot: '8 0' },
+    },
+  },
+}
+```
+
+The names are `default`, `pointer`, `text`, `grab` and `grabbing`. To choose theme by theme, see the options below.
+
+## Options
+
+- **`defaultCursors`**: your own images, for every theme without an entry in `themeCursors`. The module has none of its own. They are not the fallback of the drawn cursors: when the browser can't show a drawn one (Chromium may refuse it near the edges of the window), the system's cursor shows.
+- **`themed`**: left out, a cursor with an image in `defaultCursors` shows it and the others are drawn. `true` draws them all, so your images only show on the themes set to `'base'`. `false` draws none: a cursor without an image is the system's.
+- **The drawn cursors** are SVGs in the active color theme's `primary`, so they change along with the theme. Custom themes get them too, with nothing to draw. The fill is a very light tint of that color, close to the system's white arrow, so the cursor is easy to find in both modes; the black outline keeps it visible on a light page.
 - **The hands** show over elements marked `draggable="true"` (closed while held), Vuetify's draggable components and the `cursor-grab`/`cursor-grabbing` classes. On a theme set to `'base'` they are drawn in its color, unless you add `grab` and `grabbing` images to `defaultCursors` (or set `themed: false`, for the system's). During a native drag and drop the browser picks the cursor.
 - **`themeCursors`**: the cursor of a single color theme, by theme name (both modes) or variant id (just that one, which wins over the theme name).
 
@@ -33,22 +56,19 @@ Replaces the default, pointer and text cursors, and the open and closed hands fo
 ```typescript
 venixJade: {
   cursor: {
-    // `false` shows the default cursors in every theme without an entry in `themeCursors`
-    themed: true,
-    // Images served from `public/`; `hotspot` is the click point ("x y")
     defaultCursors: {
       default: { path: '/cursors/default.png', hotspot: '0 0' },
       pointer: { path: '/cursors/pointer.png', hotspot: '0 0' },
       text: { path: '/cursors/text.png', hotspot: '0 0' },
     },
     themeCursors: {
-      // Its own pointer; default and text are still drawn in its color
+      // Its own pointer; the others are your images
       'halloween': { pointer: { path: '/cursors/pumpkin.png', hotspot: '8 0' } },
       'christmas': 'none',
-      // Your images, instead of the drawn cursors
-      'venix': 'base',
+      // Drawn in its color, instead of your images
+      'easter': 'themed',
       // Only the light variant of Carnival
-      'carnival-light': 'base',
+      'carnival-light': 'themed',
     },
   },
 }

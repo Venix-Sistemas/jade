@@ -156,6 +156,10 @@ function cursorValues(theme: ThemeConfig): { root: Record<CursorType, string>, v
         if (image) {
           values[type] = imageValue(image, type)
         }
+        else if (typeof entry !== 'string' && cursor.themed === undefined && images[type]) {
+          // The project's image shows on every theme: the `:root` value, or set below
+          continue
+        }
         else if (mode === 'none') {
           values[type] = type
         }
@@ -166,14 +170,14 @@ function cursorValues(theme: ThemeConfig): { root: Record<CursorType, string>, v
           // an image here would show up there, in any theme.
           values[type] = `url("${url}") ${hotspot}, ${type}`
         }
-        // 'base', or no `primary` to draw with: the `:root` value
+        // 'base', or no `primary` to draw with: the `:root` value, too
       }
       variants.push([id, values])
     }
   }
 
-  // `:root` has an image only when the default theme shows it (on `'base'`),
-  // or with no color themes at all. Otherwise the themes on `'base'`
+  // `:root` has an image only when the default theme shows it,
+  // or with no color themes at all. Otherwise the themes that show it
   // carry it themselves, so it stays out of every other theme.
   const chosen = theme.colors?.defaultColor
   const initial = !chosen || chosen === 'system' ? DEFAULT_THEME : chosen

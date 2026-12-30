@@ -95,7 +95,8 @@ The cookies (`venix-theme-preference`, `venix-theme-mode`…), the consent key (
 
 ## Cursors
 
-- The fire images are gone, and Venix draws its cursors in its own color, like every theme. To keep image cursors, put yours in `public/` and set `defaultCursors` with `themeCursors: { venix: 'base' }`.
+- The fire images are gone, and Venix draws its cursors in its own color, like every theme. To have image cursors, put yours in `public/` and list them in [`defaultCursors`](cursor.md#your-own-cursors).
+- Images in `defaultCursors` now show on every theme, not only on Venix. To keep them on Venix alone, as in 1.x, add `themed: true` and `themeCursors: { venix: 'base' }`.
 - `cursor.cursors` is `cursor.defaultCursors`.
 
 ## The audit on screen
