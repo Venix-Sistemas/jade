@@ -310,6 +310,17 @@ describe('theme in a browser', async () => {
       expect([Math.round(box.width), Math.round(box.height)]).toEqual([size, size])
     })
 
+    it('no toque, deve aceitar o tamanho que o site der e crescer com o texto', async () => {
+      const page = await visit('/?label', { hasTouch: true, isMobile: true })
+      const labeled = (await page.locator(TRIGGER).boundingBox())!
+      expect(Math.round(labeled.height)).toBe(44)
+      expect(labeled.width).toBeGreaterThan(60)
+      const own = await visit('/', { hasTouch: true, isMobile: true })
+      await own.addStyleTag({ content: `header ${TRIGGER} { width: 36px; height: 36px }` })
+      const box = (await own.locator(TRIGGER).boundingBox())!
+      expect([Math.round(box.width), Math.round(box.height)]).toEqual([36, 36])
+    })
+
     it('sem fundo, deve seguir a cor do texto do cabeçalho e ainda mostrar que está aberto', async () => {
       const page = await visit('/?bare')
       const header = await page.locator('header').evaluate(element => getComputedStyle(element).color)

@@ -15,7 +15,7 @@
       ref="triggerRef"
       type="button"
       class="jade-theme-switcher__trigger"
-      :class="{ 'jade-theme-switcher__trigger--visible': visible, 'jade-theme-switcher__trigger--open': open }"
+      :class="{ 'jade-theme-switcher__trigger--visible': visible, 'jade-theme-switcher__trigger--open': open, 'jade-theme-switcher__trigger--labeled': showLabel }"
       :aria-label="triggerName"
       :title="triggerName"
       :aria-expanded="open"
@@ -1522,12 +1522,17 @@ onUnmounted(() => {
   border-color: var(--venix-switcher-button-open-border);
 }
 
-/* Touch screens: 44px for a finger, from 38px */
+/* Touch screens: 44px for a finger, from 38px. Not `min-width`/`min-height`:
+   those would win over the size a site gives the button. */
 @media (pointer: coarse) {
   .jade-theme-switcher__trigger {
     justify-content: center;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .jade-theme-switcher__trigger--labeled {
+    width: auto;
   }
 }
 
