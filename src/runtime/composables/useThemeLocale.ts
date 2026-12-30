@@ -1,7 +1,7 @@
 // runtime/composables/useThemeLocale.ts
 import { watch } from 'vue'
 import type { Ref } from 'vue'
-import { useRequestHeaders, useState, useRoute } from '#app'
+import { useNuxtApp, useRequestHeaders, useState, useRoute } from '#app'
 import type { ResolvedTheme } from '../../shared/types'
 import { DEFAULT_LOCALE } from '../../shared/constants'
 import { normalizeLocale, extractFirstLocale } from '../../shared/utils/normalize'
@@ -124,6 +124,23 @@ export const useThemeLocale = (
     }
   }
 
+  // A prerendered page has the language of the build, with no visitor to detect
+  // one from. Detected again in the browser once, after hydration (before it, the
+  // text would differ from the HTML), unless `setLocale()` chose one, at build
+  // time or since.
+  const settled = useState<boolean>('jade-theme-locale-settled', () => false)
+  if (import.meta.client && !settled.value) {
+    const nuxtApp = useNuxtApp()
+    const detectAgain = () => {
+      if (settled.value) return
+      settled.value = true
+      currentLocale.value = detectLocale()
+    }
+    if (!nuxtApp.payload.prerenderedAt) settled.value = true
+    else if (nuxtApp.isHydrating) nuxtApp.hooks.hookOnce('app:suspense:resolve', detectAgain)
+    else detectAgain()
+  }
+
   // Updates the locale when the cookie changes
   watch(localeCookie, (newLocale) => {
     if (enabled && newLocale && !forcedLocale) {
@@ -154,6 +171,7 @@ export const useThemeLocale = (
   const setLocale = (locale: string) => {
     const normalized = normalizeLocale(locale)
     currentLocale.value = normalized
+    settled.value = true
     // Same consent rule as the theme cookies (`useThemeCookies().canPersist`,
     // which honors `color.requireConsent`).
     if (enabled && !forcedLocale && canPersist()) {

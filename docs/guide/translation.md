@@ -27,6 +27,8 @@ The locale is detected in this order:
 4. The `Accept-Language` header (SSR) or `navigator.language` (client)
 5. `translation.defaultLocale`
 
+A prerendered page is built with no visitor to detect a locale from, so it comes in the URL's or `defaultLocale`'s, and the browser detects it again once the page loads. To keep it in the page's own language instead, call `locale.set()` with it.
+
 With `translation: false`, detection is off: theme names and the switcher's strings always use `defaultLocale`, and `locale.set()` never writes the cookie. When it's on, `locale.set()` only writes the cookie after [cookie consent](saving-preferences.md), unless `color.requireConsent` is `false`.
 
 ## Using your own translations
