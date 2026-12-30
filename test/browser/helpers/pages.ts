@@ -21,8 +21,10 @@ export type ServedPage = string | ((request: IncomingMessage) => string | number
 
 /** Serves whatever is in `pages` by path (`/name`). */
 export async function servePages(pages: Record<string, ServedPage>) {
+  // A Map has only the pages: no name from the address reaches what every object inherits (`/constructor`)
+  const byName = new Map(Object.entries(pages))
   const server = createServer((request, response) => {
-    const served = pages[request.url!.slice(1).split('?')[0]!] ?? (() => 404)
+    const served = byName.get(request.url!.slice(1).split('?')[0]!) ?? (() => 404)
     const page = typeof served === 'function' ? served(request) : served
     if (typeof page === 'number') response.writeHead(page, { 'content-type': 'text/html' }).end(pageOf(''))
     else if (page.startsWith('/')) response.writeHead(302, { location: page }).end()
