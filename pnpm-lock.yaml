@@ -187,7 +187,7 @@ overrides:
   mout: '>=1.2.4'
   eslint-plugin-import-x: '>=4.18.1'
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
-  tar@<8.0.2: ^8.0.2
+  tar@<8.1.6: ^8.1.6
   css-select@>=6 <7: ^7.0.0
   css-what@>=7 <8.1.0: ^8.1.0
   domutils@>=3 <4.1.0: ^4.1.0
@@ -5342,8 +5342,8 @@ packages:
   tar-stream@3.3.0:
     resolution: {integrity: sha512-rQZZfW2Q4YDCFJyP8KFDG+gfMzcOHaMYq0gb9jzH2gsK0P5qXVpu+UoKE1qaZcs3/R6QVkJr2228nlZoM1V5PA==}
 
-  tar@8.1.5:
-    resolution: {integrity: sha512-59kJNNa8gqGzB/R+qFijxZx6HY0ItDoEutkEG9BY00b4vbJ9F3QdP4jLg9LkP6sG0fPSBL9wVSCrEhFRHEbjaA==}
+  tar@8.2.3:
+    resolution: {integrity: sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ==}
     engines: {node: '>=22'}
 
   teex@1.0.1:
@@ -6855,7 +6855,7 @@ snapshots:
       node-fetch: 2.7.0
       nopt: 8.1.0
       semver: 7.8.6
-      tar: 8.1.5
+      tar: 8.2.3
     transitivePeerDependencies:
       - encoding
       - supports-color
@@ -12113,7 +12113,7 @@ snapshots:
       - bare-buffer
       - react-native-b4a
 
-  tar@8.1.5: {}
+  tar@8.2.3: {}
 
   teex@1.0.1:
     dependencies:
