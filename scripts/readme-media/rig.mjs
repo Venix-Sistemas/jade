@@ -16,6 +16,16 @@ export const FRAME_MS = 1000 / FPS
 
 export const sleep = ms => new Promise(r => setTimeout(r, ms))
 
+// An answer that never comes would leave the recording waiting forever, without a word
+const ANSWER_LIMIT = 60_000
+function limited(promise, what) {
+  let timer
+  const limit = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`Edge did not answer in ${ANSWER_LIMIT / 1000} s: ${what}`)), ANSWER_LIMIT)
+  })
+  return Promise.race([promise, limit]).finally(() => clearTimeout(timer))
+}
+
 // ---------------------------------------------------------------- browser
 export async function launch({ port = 9333, width = 1383, height = 836, dpr = 2, colorScheme = null } = {}) {
   const userDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jade-edge-'))
@@ -61,12 +71,12 @@ export async function launch({ port = 9333, width = 1383, height = 836, dpr = 2,
     }
   }
 
-  const send = (method, params = {}) => new Promise((resolve, reject) => {
+  const send = (method, params = {}) => limited(new Promise((resolve, reject) => {
     const mid = ++id
     pending.set(mid, { resolve, reject })
     ws.send(JSON.stringify({ id: mid, method, params }))
-  })
-  const once = method => new Promise(resolve => listeners.push({ method, resolve }))
+  }), `${method} ${params.type ?? ''}`)
+  const once = method => limited(new Promise(resolve => listeners.push({ method, resolve })), method)
 
   const cdp = { send, once, port, proc, userDir, width, height, dpr }
   await send('Page.enable')
@@ -114,6 +124,27 @@ export async function shot(cdp, file, clip, format = 'png') {
   const buf = Buffer.from(data, 'base64')
   if (file) fs.writeFileSync(file, buf)
   return buf
+}
+
+/**
+ * A PNG taken while the virtual clock is paused. Now and then Edge waits for a frame the
+ * paused page never draws: when the picture is late, the clock moves on 1 ms to let it out.
+ */
+export async function shotPaused(cdp) {
+  const picture = shot(cdp)
+  picture.catch(() => {}) // reported by the await below
+  for (let nudges = 0; nudges < 10; nudges++) {
+    let timer
+    const late = new Promise((resolve) => {
+      timer = setTimeout(resolve, 2000, null)
+    })
+    const buf = await Promise.race([picture, late])
+    clearTimeout(timer)
+    if (buf) return buf
+    console.log('  late picture, nudging the clock')
+    await advance(cdp, 1)
+  }
+  return picture
 }
 
 /** Bounding box (CSS px, page coordinates) of the union of elements matching the selectors. */

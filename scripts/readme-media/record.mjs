@@ -2,7 +2,7 @@
 // usage: node record.mjs [--limit=<frames>]   (a limit makes a short test run)
 import fs from 'node:fs'
 import path from 'node:path'
-import { BASE_URL, launch, close, open, evaluate, shot, center, installCursor, pauseTime, tick, resumeTime, inspectAnimatedWebP, FPS } from './rig.mjs'
+import { BASE_URL, launch, close, open, evaluate, shotPaused, center, installCursor, pauseTime, tick, resumeTime, inspectAnimatedWebP, FPS } from './rig.mjs'
 import { encodeFrames, muxPartialFrames, verifyDecode } from './encode.mjs'
 
 const URL = BASE_URL
@@ -31,7 +31,8 @@ let pos = { x: 760, y: 520 }
 async function frame(point = pos, type = 'mouseMoved') {
   if (pngs.length >= LIMIT) throw new Stop()
   await tick(cdp, point, type)
-  pngs.push(await shot(cdp, null, null, 'png'))
+  pngs.push(await shotPaused(cdp))
+  if (pngs.length % 48 === 0) console.log('  captured', pngs.length)
 }
 const ticks = seconds => Math.max(1, Math.round(seconds * FPS))
 const hold = async (seconds) => {
@@ -55,6 +56,7 @@ const press = async () => {
 }
 async function clickOn(selector, text, { glideTime = 0.5, after = 1 } = {}) {
   const c = await center(cdp, selector, text)
+  console.log('click', text, 'at tick', pngs.length)
   await glide(c, glideTime)
   await press()
   await hold(after)
