@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v2.1.0
+
+[compare changes](https://github.com/Venix-Sistemas/jade/compare/v2.0.1...v2.1.0)
+
+### 🚀 Enhancements
+
+- **theme:** Change a theme's colors at runtime with customize() ([592a216](https://github.com/Venix-Sistemas/jade/commit/592a216))
+
+### ❤️ Contributors
+
+- Vinicius ([@VBviniciusVB](https://github.com/VBviniciusVB))
+
 ## v2.0.1
 
 [compare changes](https://github.com/Venix-Sistemas/jade/compare/v2.0.0...v2.0.1)
