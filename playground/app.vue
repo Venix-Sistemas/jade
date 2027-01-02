@@ -369,6 +369,127 @@
               </div>
             </div>
 
+            <!-- A brand color given by the site, for this visit: theme.customize() -->
+            <div
+              v-else-if="colorTab === 'customize'"
+              id="color-panel-customize"
+              role="tabpanel"
+              aria-labelledby="color-tab-customize"
+              class="panel"
+            >
+              <h3 class="demo__label">
+                {{ $t('color.customize.samples') }}
+              </h3>
+              <div class="chips">
+                <button
+                  v-for="sample in brandSamples"
+                  :key="sample.key"
+                  type="button"
+                  class="chip"
+                  :class="{ 'chip--active': brand.primary === sample.primary && brand.accent === sample.accent }"
+                  @click="pickSample(sample)"
+                >
+                  <span
+                    class="brand-dot"
+                    :style="{ background: `linear-gradient(90deg, ${sample.primary} 50%, ${sample.accent ?? sample.primary} 50%)` }"
+                  />
+                  {{ $t(`color.customize.sample.${sample.key}`) }}
+                </button>
+              </div>
+
+              <h3 class="demo__label">
+                {{ $t('color.customize.fields') }}
+              </h3>
+              <div class="brand-fields">
+                <div
+                  v-for="field in brandFields"
+                  :key="field.key"
+                  class="brand-field"
+                >
+                  <label>
+                    <input
+                      type="color"
+                      :value="field.value"
+                      @change="setBrand(field.key, ($event.target as HTMLInputElement).value)"
+                    >
+                    <span>
+                      <code>{{ field.name }}</code>
+                      <small>{{ field.note }}</small>
+                    </span>
+                  </label>
+                  <button
+                    v-if="brand[field.key]"
+                    type="button"
+                    class="help"
+                    :aria-label="$t('color.customize.clear', { name: field.key })"
+                    :title="$t('color.customize.clear', { name: field.key })"
+                    @click="setBrand(field.key)"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+              <p class="demo__status">
+                {{ $t('color.customize.fieldsNote') }}
+              </p>
+
+              <div class="chips">
+                <button
+                  type="button"
+                  class="chip chip--outline"
+                  @click="resetBrand"
+                >
+                  {{ $t('color.customize.reset') }}
+                </button>
+              </div>
+
+              <div aria-live="polite">
+                <p
+                  v-if="brandTime"
+                  class="demo__status"
+                >
+                  {{ $t('color.customize.done', { ms: brandTime }) }}
+                </p>
+                <div
+                  v-if="brandRows.length"
+                  class="pairs-wrapper"
+                >
+                  <table class="pairs">
+                    <thead>
+                      <tr>
+                        <th>{{ $t('color.mode') }}</th>
+                        <th>{{ $t('color.customize.color') }}</th>
+                        <th>{{ $t('color.customize.asked') }}</th>
+                        <th>{{ $t('color.customize.used') }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        v-for="row in brandRows"
+                        :key="`${row.mode}-${row.name}`"
+                      >
+                        <td>{{ row.mode }}</td>
+                        <td><code>{{ row.name }}</code></td>
+                        <td>
+                          <span
+                            v-if="row.asked"
+                            class="brand-dot"
+                            :style="{ background: row.asked }"
+                          /> {{ row.asked ?? $t('color.customize.fromPrimary') }}
+                        </td>
+                        <td>
+                          <span
+                            class="brand-dot"
+                            :style="{ background: row.used }"
+                          /> {{ row.used }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
             <!-- Saving the choice (cookie consent) -->
             <div
               v-else
@@ -854,7 +975,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, nextTick, h, defineComponent } from 'vue'
+import { ref, reactive, computed, onMounted, watch, nextTick, h, defineComponent } from 'vue'
 
 import { contrastRatio } from '../src/shared/utils/contrast'
 
@@ -1005,7 +1126,7 @@ const currentThemeName = computed(() => {
 
 // ===== Tabs of the Colors module =====
 
-const colorTabs = ['theme', 'tokens', 'saving'] as const
+const colorTabs = ['theme', 'customize', 'tokens', 'saving'] as const
 type ColorTab = typeof colorTabs[number]
 const colorTab = ref<ColorTab>('theme')
 const colorHelpOpen = ref(false)
@@ -1019,6 +1140,84 @@ const onTabKeydown = (event: KeyboardEvent) => {
   const next = colorTabs[(colorTabs.indexOf(colorTab.value) + step + colorTabs.length) % colorTabs.length]!
   colorTab.value = next
   nextTick(() => document.getElementById(`color-tab-${next}`)?.focus())
+}
+
+// ===== A brand color for this visit =====
+
+// The colors of a business sign. With one color, `secondary` and `accent` come from it.
+interface BrandSample { key: string, primary: string, accent?: string }
+const brandSamples: BrandSample[] = [
+  { key: 'red', primary: '#c8102e' },
+  { key: 'blue', primary: '#1456a0' },
+  { key: 'green', primary: '#1b7a3d' },
+  { key: 'yellow', primary: '#ffd400' },
+  { key: 'pink', primary: '#ff5fa2' },
+  { key: 'black', primary: '#111111' },
+  { key: 'redYellow', primary: '#c8102e', accent: '#ffd400' },
+]
+
+// Every color of a theme; the page has one per mode.
+const BRAND_ROLES = ['primary', 'secondary', 'accent', 'error', 'info', 'success', 'warning'] as const
+type BrandKey = typeof BRAND_ROLES[number] | 'light' | 'dark'
+
+// Only what was picked: the rest comes from the primary or stays the theme's.
+const brand = reactive<Partial<Record<BrandKey, string>>>({})
+const brandApplied = ref<Awaited<ReturnType<typeof theme.customize>>>({})
+const brandTime = ref(0)
+
+const brandFields = computed(() => {
+  const variants = Object.values(theme.colors.groups).find(group => Object.values(group.variants).includes(theme.value.value))?.variants
+  const fieldOf = (key: BrandKey, name: string, side: 'light' | 'dark', role: typeof BRAND_ROLES[number] | 'background') => {
+    const applied = brandApplied.value[side]?.[role]
+    return {
+      key,
+      name,
+      value: (brand[key] ?? applied ?? theme.colors.themes[variants?.[side] ?? '']?.[role] ?? '#808080').toLowerCase(),
+      note: t(`color.customize.${brand[key] ? 'picked' : applied ? 'fromPrimary' : 'fromTheme'}`),
+    }
+  }
+  return [
+    ...BRAND_ROLES.map(role => fieldOf(role, role, mode.value.value, role)),
+    ...(['light', 'dark'] as const).map(side => fieldOf(side, `${side}.background`, side, 'background')),
+  ]
+})
+
+const brandRows = computed(() => (['light', 'dark'] as const).flatMap(side =>
+  ([...BRAND_ROLES, 'background'] as const).flatMap((name) => {
+    const used = brandApplied.value[side]?.[name]
+    return used ? [{ mode: side, name, asked: brand[name === 'background' ? side : name]?.toUpperCase(), used }] : []
+  })))
+
+const applyBrand = async () => {
+  const start = performance.now()
+  const { light, dark, ...colors } = brand
+  brandApplied.value = await theme.customize({
+    ...colors,
+    ...(light && { light: { background: light } }),
+    ...(dark && { dark: { background: dark } }),
+  })
+  brandTime.value = Math.max(1, Math.round(performance.now() - start))
+}
+
+const clearBrand = () => {
+  for (const key of [...BRAND_ROLES, 'light', 'dark'] as const) brand[key] = undefined
+}
+
+const setBrand = (key: BrandKey, color?: string) => {
+  brand[key] = color
+  return applyBrand()
+}
+
+const pickSample = ({ primary, accent }: BrandSample) => {
+  clearBrand()
+  Object.assign(brand, { primary, accent })
+  return applyBrand()
+}
+
+const resetBrand = async () => {
+  clearBrand()
+  brandApplied.value = await theme.customize(null)
+  brandTime.value = 0
 }
 
 // ===== Semantic tokens =====
@@ -1445,6 +1644,46 @@ code {
 .panel--compact .tag {
   padding: 0.2rem 0.6rem;
   font-size: 0.75rem;
+}
+
+/* ===== Brand color tab ===== */
+.brand-dot {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--jade-border-strong);
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.brand-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.brand-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.brand-field small {
+  display: block;
+  color: var(--jade-text-muted);
+}
+
+.brand-fields label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.brand-fields input {
+  width: 2.75rem;
+  height: 2.75rem;
+  cursor: pointer;
 }
 
 /* ===== Chips (buttons and tags) ===== */

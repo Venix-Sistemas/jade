@@ -30,6 +30,8 @@ export const LAB_ATTRIBUTE = 'data-jade-lab'
 export const LAB_COOKIE = 'jade-theme-custom'
 /** The `<style>` that CSS goes in. */
 export const LAB_STYLE_ID = 'jade-theme-lab'
+/** The `<style>` with the colors the site itself changed in the browser (`theme.customize()`). */
+export const CUSTOM_STYLE_ID = 'jade-theme-customized'
 
 /** Development only: `venix-jade audit` asks the app for a theme variant with it. */
 export const AUDIT_SELECT_EVENT = 'jade:audit-select'

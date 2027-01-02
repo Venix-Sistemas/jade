@@ -28,7 +28,7 @@ import { registerFontPreloads } from './setup/register-fonts'
 import { registerOverlayScrollbars } from './setup/register-scrollbar'
 import { registerThemeVuetify } from './setup/register-vuetify'
 import { registerThemeVuetify0 } from './setup/register-vuetify0'
-import { registerThemeLab } from './setup/register-lab'
+import { registerColorEngine, registerThemeLab } from './setup/register-lab'
 import { needsRuntimeTokens } from './setup/runtime-tokens'
 import { criticalThemes, registerThemeFiles } from './setup/split-styles'
 import { registerThemeIcon } from './setup/register-icon'
@@ -184,6 +184,8 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     const vuetify0 = options.vuetify0 === true && colorOptions.enabled
     if (vuetify0) await registerThemeVuetify0(nuxt, resolver)
 
+    if (shouldApplyColors) registerColorEngine(nuxt)
+
     // The visitor's own colors (`color.lab`)
     const lab = colorOptions.enabled && colorOptions.lab ? registerThemeLab(nuxt, resolver, assetTheme) : undefined
 
@@ -207,6 +209,11 @@ const jadeModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       transition: resolveTransitionMode(colorOptions.transition),
       transitionMaxNodes: resolveTransitionMaxNodes(colorOptions.transitionMaxNodes),
       ...(themeColorMeta && { themeColorMeta }),
+      engine: {
+        contrast: colorOptions.contrast || 'AA',
+        highContrast: theme.colors.highContrast === true,
+        vuetify0: theme.vuetify0 === true,
+      },
       ...(lab && { lab }),
       ...(themeStyles && { themeStyles }),
       tokens,

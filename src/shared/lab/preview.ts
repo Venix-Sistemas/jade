@@ -5,13 +5,15 @@ import { generateBoldSurface } from '../css/bold'
 import { generateThemeVars } from '../css/colors'
 import { generateMenuSurface } from '../css/menu'
 import { checkTokenContrast, generateTokens } from '../css/tokens'
-import { applyChoice } from './choice'
+import { LAB_COLORS, applyChoice, asHex, choiceOf } from './choice'
 import { buildVuetifyThemes } from '../vuetify'
 import { LAB_ATTRIBUTE } from '../constants'
+import { deriveSeeds } from '../utils/derive-seeds'
 import { chromaOf, colorWithHue, hexToOklab, oklabToHex } from '../utils/oklab'
 import { contrastRatio } from '../utils/contrast'
 import { TOKEN_ROLES } from '../token-names'
 import type { LabChoice, LabChoices, LabColor } from './choice'
+import type { CustomColors } from '../types/customize'
 
 export interface LabBuildOptions {
   contrast: ContrastLevel
@@ -87,6 +89,63 @@ export function nearestColor(base: ThemeColors, choice: LabChoice, name: LabColo
   return null
 }
 
+/** The order colors are fitted in, one over the other: the page first, then the brand. */
+const FITTING_ORDER: LabColor[] = ['background', ...LAB_COLORS.filter(name => name !== 'background')]
+
+/** The lightness a brand color gets on a dark page (OKLab), about that of the built-in dark themes, and how much livelier. */
+const DARK_LIGHTNESS = 0.72
+const DARK_CHROMA_FACTOR = 1.15
+
+/**
+ * A brand's colors for a dark page. A deep color (the green of a sign) is
+ * legible there but looks dull, and its text comes out washed: it is
+ * lightened, with the same hue. Light ones stay, and so does the background.
+ */
+export function forDarkMode(colors: CustomColors): CustomColors {
+  return Object.fromEntries(Object.entries(colors).map(([name, color]) => {
+    const hex = asHex(color)
+    if (!hex || name === 'background' || hexToOklab(hex)[0] >= DARK_LIGHTNESS) return [name, color]
+    return [name, colorWithHue(DARK_LIGHTNESS, hex, chromaOf(hex) * DARK_CHROMA_FACTOR) ?? oklabToHex(DARK_LIGHTNESS, 0, 0) ?? hex]
+  }))
+}
+
+/**
+ * `theme.customize()` for a variant: the colors asked for as they are when
+ * everything stays legible with them together, else each one, or the closest
+ * tone to it. A color that isn't a hex one, or has no legible tone, is left out.
+ * With a new `primary`, the `secondary` and `accent` left out come from it:
+ * the theme's own belong to another brand.
+ */
+export function customizeVariant(base: ThemeColors, wanted: CustomColors, level: ContrastLevel): { colors: ThemeColors, applied: CustomColors } {
+  const colors = Object.fromEntries(FITTING_ORDER.flatMap((name) => {
+    const hex = asHex(wanted[name])
+    return hex ? [[name, hex]] : []
+  })) as CustomColors
+  let choice: LabChoice = { ...choiceOf(base), colors }
+
+  if (lostContrast(base, applyChoice(base, choice), level).length) {
+    choice = { ...choice, colors: {} }
+    for (const name of FITTING_ORDER) {
+      const tone = colors[name] && nearestColor(base, choice, name, colors[name], level)
+      if (tone) choice = { ...choice, colors: { ...choice.colors, [name]: tone } }
+    }
+  }
+
+  const primary = choice.colors!.primary
+  if (primary) {
+    const derived = deriveSeeds({ primary }, base.dark === true ? 'dark' : 'light')
+    for (const name of ['secondary', 'accent'] as const) {
+      if (colors[name]) continue
+      const tone = nearestColor(base, choice, name, derived[name] ?? primary, level) ?? primary
+      choice = { ...choice, colors: { ...choice.colors, [name]: tone } }
+    }
+  }
+
+  const result = applyChoice(base, choice)
+  const applied = Object.fromEntries(Object.keys(choice.colors!).map(name => [name, result[name as LabColor]])) as CustomColors
+  return { colors: result, applied }
+}
+
 /** `#RRGGBB` as the `r,g,b` Vuetify keeps its colors in. */
 const channels = (hex: string): string => {
   const digits = hex.length === 4 ? hex.slice(1).replace(/./g, '$&$&') : hex.slice(1)
@@ -113,12 +172,10 @@ function vuetifyCss(id: string, colors: ThemeColors, level: ContrastLevel): stri
     .join('')
 }
 
-/** The CSS of the visitor's choices, over the built one. */
-export function choicesCss(themes: Record<string, ThemeColors>, choices: LabChoices, options: LabBuildOptions): string {
-  return Object.entries(choices)
-    .filter(([id]) => themes[id])
-    .map(([id, choice]) => {
-      const colors = applyChoice(themes[id]!, choice)
+/** The CSS of variants changed in the browser, over the built one. */
+export function variantsCss(variants: Record<string, ThemeColors>, options: LabBuildOptions): string {
+  return Object.entries(variants)
+    .map(([id, colors]) => {
       const css = generateThemeVars(id, colors, options.contrast, options.highContrast, {
         vuetify0: options.vuetify0,
         lab: 'preview',
@@ -127,4 +184,11 @@ export function choicesCss(themes: Record<string, ThemeColors>, choices: LabChoi
       return options.vuetify ? css + vuetifyCss(id, colors, options.contrast) : css
     })
     .join('\n')
+}
+
+/** The CSS of the visitor's choices. */
+export function choicesCss(themes: Record<string, ThemeColors>, choices: LabChoices, options: LabBuildOptions): string {
+  return variantsCss(Object.fromEntries(
+    Object.entries(choices).flatMap(([id, choice]) => themes[id] ? [[id, applyChoice(themes[id], choice)]] : []),
+  ), options)
 }

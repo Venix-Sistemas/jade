@@ -17,16 +17,16 @@ export function registerThemeLab(nuxt: Nuxt, resolver: Resolver, theme: ThemeCon
   nuxt.options.app.head.script ||= []
   nuxt.options.app.head.script.push({ innerHTML: labRestoreScript(version) })
 
-  // The color engine is only imported on demand: told to Vite up front, so the
-  // first use doesn't reload the page in development
+  return { version }
+}
+
+/**
+ * The color engine in the browser (`theme.customize()`, `color.lab`) is only
+ * imported on demand: told to Vite up front, so the first use doesn't reload
+ * the page in development.
+ */
+export function registerColorEngine(nuxt: Nuxt): void {
   nuxt.options.vite.optimizeDeps ||= {}
   nuxt.options.vite.optimizeDeps.include ||= []
   nuxt.options.vite.optimizeDeps.include.push('@venix-sistemas/jade > @adobe/leonardo-contrast-colors')
-
-  return {
-    contrast: theme.colors.contrast || 'AA',
-    highContrast: theme.colors.highContrast === true,
-    vuetify0: theme.vuetify0 === true,
-    version,
-  }
 }

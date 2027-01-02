@@ -31,11 +31,14 @@ export interface JadeRuntimeConfig {
   tokens?: Record<string, Record<string, string>>
   /** `color.fixed`, flattened: each fixed color as given (`#RRGGBB`) by name (`rarity-rare`). Absent without any. */
   fixed?: Record<string, string>
-  /** `color.lab`: what the browser needs to build a visitor's colors; absent when off. */
-  lab?: {
+  /** What the browser needs to build a theme's CSS as the build did (`theme.customize()`, `color.lab`). */
+  engine: {
     contrast: 'AA' | 'AAA'
     highContrast: boolean
     vuetify0: boolean
+  }
+  /** `color.lab`: absent when off. */
+  lab?: {
     /** Changes with the built CSS, so a cached custom CSS of another build isn't reused. */
     version: string
   }

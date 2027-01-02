@@ -16,6 +16,8 @@
 <script setup>
 const { theme, mode } = useJade()
 const query = useRequestURL().searchParams
+// For the tests to call `theme.customize()` and the other actions
+if (import.meta.client) window.__jade = { theme, mode }
 const bare = query.has('bare')
 const BARE = { background: 'transparent', border: 'transparent', icon: 'currentColor', hover: 'rgb(127 127 127 / 0.25)' }
 </script>

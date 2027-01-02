@@ -443,6 +443,77 @@ describe('theme in a browser', async () => {
     })
   })
 
+  describe('cor dada pelo site (`theme.customize()`)', () => {
+    type Colors = Record<string, string>
+    const customize = (page: Page, colors: Record<string, unknown> | null, name?: string) => page.evaluate(
+      ([colors, name]) => (window as unknown as { __jade: { theme: { customize: (...args: unknown[]) => Promise<Record<string, Colors>> } } }).__jade.theme.customize(colors, name ?? undefined),
+      [colors, name] as const,
+    )
+    const token = (page: Page, name: string) => page.evaluate(name => getComputedStyle(document.documentElement).getPropertyValue(`--jade-${name}`).trim().toUpperCase(), name)
+    const open = async () => {
+      const page = await (await newContext()).newPage()
+      await page.goto('/')
+      await page.waitForFunction(() => '__jade' in window)
+      return page
+    }
+
+    it('deve pintar os dois modos, trocar com o modo e sair com null', async () => {
+      const page = await open()
+      const before = await token(page, 'bg')
+      const applied = await customize(page, { light: { primary: '#C8102E', background: '#FAF7F2' }, dark: { primary: '#C8102E', background: '#161616' } })
+      expect(applied.light).toMatchObject({ primary: '#C8102E', background: '#FAF7F2' })
+      expect(applied.dark!.background).toBe('#161616')
+      expect(await token(page, 'bg')).toBe('#161616')
+
+      await pickMode(page, 'Light')
+      await expect.poll(() => token(page, 'bg')).toBe('#FAF7F2')
+      await pickMode(page, 'Dark')
+      await expect.poll(() => token(page, 'bg')).toBe('#161616')
+
+      expect(await customize(page, null)).toEqual({})
+      expect(await token(page, 'bg')).toBe(before)
+      expect(await page.evaluate(() => document.documentElement.hasAttribute('data-jade-lab'))).toBe(false)
+    })
+
+    it('a última chamada vale, mesmo sem esperar a anterior', async () => {
+      const page = await open()
+      await Promise.all([customize(page, { background: '#101820' }), customize(page, { background: '#181010' })])
+      expect(await token(page, 'bg')).toBe('#181010')
+    })
+
+    it('não deve salvar nada, nem com consentimento', async () => {
+      const context = await newContext()
+      await grantConsent(context)
+      const page = await context.newPage()
+      await page.goto('/')
+      await page.waitForFunction(() => '__jade' in window)
+      const before = await token(page, 'bg')
+      await customize(page, { background: '#101820' })
+      expect(await token(page, 'bg')).toBe('#101820')
+      expect((await context.cookies()).map(cookie => cookie.name)).not.toContain('jade-theme-custom')
+      await page.reload()
+      await page.waitForFunction(() => '__jade' in window)
+      expect(await token(page, 'bg')).toBe(before)
+    })
+
+    it('a cor da marca vale para os dois modos, mais clara no escuro', async () => {
+      const page = await open()
+      const before = await token(page, 'bg')
+      const applied = await customize(page, { primary: '#1B7A3D', light: { background: '#FAF7F2' } })
+      expect(applied.light).toMatchObject({ primary: '#1B7A3D', background: '#FAF7F2' })
+      expect(applied.dark!.primary).not.toBe('#1B7A3D')
+      expect(await token(page, 'fill-primary')).toBe(applied.dark!.primary)
+      expect(await token(page, 'bg')).toBe(before)
+    })
+
+    it('só muda o tema pedido', async () => {
+      const page = await open()
+      const before = await token(page, 'bg')
+      await customize(page, { background: '#101820' }, 'christmas')
+      expect(await token(page, 'bg')).toBe(before)
+    })
+  })
+
   describe('contorno de foco do navegador', () => {
     it('deve seguir o tema no contorno do navegador, e deixar como está o que o site definiu ou tirou', async () => {
       const page = await (await newContext()).newPage()

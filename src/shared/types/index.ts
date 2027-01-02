@@ -27,5 +27,6 @@ export type { ColorOptions, FixedColorsOption, ThemeColorName, ThemeStyles } fro
 export type { VuetifyOptions } from './vuetify'
 export type { IconOptions } from './icon'
 export type { JadeRuntimeConfig } from './runtime-config'
+export type { AppliedColors, CustomColors, ThemeCustomization } from './customize'
 export type { FixedColorName, FixedColors, FixedTokenName, ThemeName, ThemeOrVariantName } from './theme-names'
 export type { LayerTokenName, TokenName } from '../token-names'

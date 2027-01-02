@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest'
 import { generateThemeVars } from '../../src/shared/css/colors'
 import { applyChoice, choiceOf, decodeChoices, encodeChoices, limitBackground } from '../../src/shared/lab/choice'
 import type { LabChoices } from '../../src/shared/lab/choice'
-import { choicesCss, lostContrast, nearestColor } from '../../src/shared/lab/preview'
+import { choicesCss, customizeVariant, forDarkMode, lostContrast, nearestColor, variantsCss } from '../../src/shared/lab/preview'
 import { labRestoreScript } from '../../src/shared/lab/restore-script'
 import { contrastRatio } from '../../src/shared/utils/contrast'
 import { hexToOklab, hueOf } from '../../src/shared/utils/oklab'
@@ -210,5 +210,66 @@ describe('script que repõe as cores', () => {
     ['de outras escolhas', cookie, { ...stored, key: 'x' }],
   ])('não faz nada %s', (_label, value, cache) => {
     expect(run(value, cache).added).toEqual([])
+  })
+})
+
+describe('cor dada pelo site (`theme.customize()`)', () => {
+  it('usa a cor como foi pedida quando tudo continua legível', () => {
+    const { applied, colors } = customizeVariant(LIGHT, { primary: '#c8102e', accent: '#c8102e', background: '#faf7f2' }, 'AA')
+    expect(applied).toMatchObject({ primary: '#C8102E', accent: '#C8102E', background: '#FAF7F2' })
+    expect(colors.error).toBe(LIGHT.error)
+  })
+
+  it.each(['#C8102E', '#FFD400', '#1456A0', '#1B7A3D', '#FF5FA2', '#FF6A00', '#111111', '#FFFFFF', '#5B3A1E'])('%s não perde contraste no claro nem no escuro', (color) => {
+    for (const [base, background] of [[LIGHT, '#FAF7F2'], [DARK, '#161616']] as const) {
+      const { applied, colors } = customizeVariant(base, { primary: color, accent: color, background }, 'AA')
+      expect(lostContrast(base, colors, 'AA')).toEqual([])
+      expect(applied.primary).toBeDefined()
+    }
+  })
+
+  it('devolve o tom usado, com o mesmo matiz, quando a cor não serve', () => {
+    const { applied } = customizeVariant(LIGHT, { primary: '#FFD400' }, 'AA')
+    expect(applied.primary).not.toBe('#FFD400')
+    expect(Math.abs(hueOf(applied.primary!)! - hueOf('#FFD400')!)).toBeLessThan(8)
+  })
+
+  it('com uma primária nova, `secondary` e `accent` que faltam vêm dela, e não do tema', () => {
+    const { colors, applied } = customizeVariant({ ...DARK, secondary: '#FFB96A', accent: '#82B1FF' }, { primary: '#6FCF7F' }, 'AA')
+    expect(colors.secondary).not.toBe('#FFB96A')
+    expect(colors.accent).not.toBe('#82B1FF')
+    expect(applied).toEqual({ primary: '#6FCF7F', secondary: colors.secondary, accent: colors.accent })
+    // Sem matiz para girar, usam a própria primária
+    expect(customizeVariant(DARK, { primary: '#BBBBBB' }, 'AA').colors.secondary).toBe('#BBBBBB')
+    // Sem primária nova, continuam as do tema
+    expect(customizeVariant(LIGHT, { background: '#FFFFFF' }, 'AA').colors.secondary).toBe(LIGHT.secondary)
+  })
+
+  it('aceita todas as cores do tema, e não preenche a que foi dada', () => {
+    const wanted = { primary: '#1456A0', secondary: '#7A1FA2', accent: '#B3005E', error: '#B00020', info: '#0A5FA8', success: '#1B6B2F', warning: '#8A5A00', background: '#FAFAFA' }
+    const { applied, colors } = customizeVariant(LIGHT, wanted, 'AA')
+    expect(applied).toEqual(wanted)
+    expect(colors).toMatchObject(wanted)
+    expect(customizeVariant(LIGHT, { secondary: '#7A1FA2' }, 'AA').applied).toEqual({ secondary: '#7A1FA2' })
+  })
+
+  it('clareia a cor fechada no modo escuro, com o mesmo matiz, e deixa a clara e o fundo', () => {
+    const { primary, accent, background } = forDarkMode({ primary: '#1B7A3D', accent: '#FFD400', background: '#101010' })
+    expect(hexToOklab(primary!)[0]).toBeCloseTo(0.72, 1)
+    expect(Math.abs(hueOf(primary!)! - hueOf('#1B7A3D')!)).toBeLessThan(3)
+    expect([accent, background]).toEqual(['#FFD400', '#101010'])
+  })
+
+  it('deixa de fora o que não é cor hexadecimal', () => {
+    const { applied, colors } = customizeVariant(LIGHT, { primary: 'red;}body{display:none', accent: '#12' }, 'AA')
+    expect(applied).toEqual({})
+    expect(colors.primary).toBe(LIGHT.primary)
+  })
+
+  it('o CSS vale para a variante e ganha do CSS do build', () => {
+    const { colors } = customizeVariant(LIGHT, { primary: '#C8102E' }, 'AA')
+    const css = variantsCss({ 'sea-light': colors }, OPTIONS)
+    expect(css).toContain(':root[data-jade-theme=\'sea-light\'][data-jade-lab~=\'sea-light\']')
+    expect(css).not.toContain('sea-dark')
   })
 })

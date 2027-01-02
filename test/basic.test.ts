@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { relative, resolve } from 'node:path'
+import { basename, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
 import { setup, $fetch, useTestContext } from '@nuxt/test-utils/e2e'
@@ -68,11 +68,12 @@ describe('jade module', () => {
       expect(html).not.toContain('"fill-primary"')
     })
 
-    it('não manda ao cliente o motor que calcula os tokens', async () => {
-      // O motor de cores (Leonardo, em `utils/scale.ts`) roda só no build do
-      // módulo; o navegador recebe os hex prontos. Nada mais garante isso: um
-      // import errado em `src/runtime/` ou em `utils/index.ts` o levaria ao
-      // bundle sem nenhum aviso.
+    it('só manda ao cliente o motor que calcula os tokens quando alguém pede', async () => {
+      // O motor de cores (Leonardo, em `utils/scale.ts`) roda no build do
+      // módulo; o navegador recebe os hex prontos, e só baixa o motor com
+      // `theme.customize()` ou `color.lab`. Nada mais garante isso: um import
+      // errado em `src/runtime/` ou em `utils/index.ts` o levaria ao que toda
+      // página carrega, sem nenhum aviso.
       const publicDir = resolve(useTestContext().nuxt!.options.nitro.output!.dir!, 'public')
       const files = clientFiles(publicDir)
       expect(files.length, 'achou os arquivos do cliente').toBeGreaterThan(0)
@@ -85,7 +86,14 @@ describe('jade module', () => {
         const source = readFileSync(file, 'utf8')
         return source.includes(sentinel) || /leonardo-contrast-colors|contrastColors|chroma-js/i.test(source)
       })
-      expect(leaked.map(file => relative(publicDir, file))).toEqual([])
+      const html = await $fetch<string>('/')
+      for (const file of leaked) {
+        const name = basename(file)
+        expect(html, 'nem carregado nem pré-carregado pela página').not.toContain(name)
+        const escaped = name.replaceAll('.', '\\.')
+        const importedAtOnce = files.filter(other => !leaked.includes(other) && new RegExp(`(?:from|import)\\s*["'][^"']*${escaped}["']`).test(readFileSync(other, 'utf8')))
+        expect(importedAtOnce.map(other => relative(publicDir, other)), `importam ${name} sem esperar o pedido`).toEqual([])
+      }
     })
 
     it('mantém o script inline do <head> abaixo do limite', async () => {

@@ -6,6 +6,7 @@ import { useThemeCookies } from './useThemeCookies'
 import { useThemeLocale } from './useThemeLocale'
 import { useThemeSeasonal } from './useThemeSeasonal'
 import { useThemeColors } from './useThemeColors'
+import { useThemePaint } from './useThemePaint'
 import { hasCookieConsent } from '../../shared/utils/consent'
 import { themeColorOf } from '../../shared/utils/theme-color'
 import { pendingThemeStyles, themeStylesHref } from '../../shared/utils/theme-styles'
@@ -14,7 +15,7 @@ import { createThemeTransition } from '../../shared/utils/theme-transition'
 import { findVariantOwner, isModePreference, isSelectableGroup, normalizeThemeSelection, resolveMode, resolveThemeSelection } from '../../shared/utils/theme-resolve'
 import type { ThemeSelection } from '../../shared/utils/theme-resolve'
 import type { ThemeIconFormat } from '../../shared/utils/icon'
-import type { FixedColors, FixedTokenName, ThemeMode, ThemeModePreference, ThemeName, ThemeOrVariantName, TokenName, LayerTokenName } from '../../shared/types'
+import type { AppliedColors, ThemeCustomization, FixedColors, FixedTokenName, ThemeMode, ThemeModePreference, ThemeName, ThemeOrVariantName, TokenName, LayerTokenName } from '../../shared/types'
 
 /**
  * State and actions, with no side effects of its own: every `useJade()`
@@ -638,6 +639,7 @@ export const useJade = () => {
   // Typed here, not read off the config: the config's type is inferred from the
   // app's own values, which have no `tokens` unless some theme uses them.
   const tokensByTheme: Record<string, Record<string, string> | undefined> = (core.themeConfig as { tokens?: Record<string, Record<string, string>> } | undefined)?.tokens ?? {}
+  const painter = useThemePaint(core.theme.colors.themes)
   const fixed = ((core.themeConfig as { fixed?: Record<string, string> } | undefined)?.fixed ?? {}) as FixedColors
 
   return {
@@ -647,6 +649,19 @@ export const useJade = () => {
       data: core.data,
       set: core.setTheme,
       toggle: core.toggle,
+      /**
+       * Changes a theme's colors for this visit only (experimental): nothing is
+       * saved. Each color is used as given, or as the closest tone that stays
+       * legible; on dark mode, deep colors are lightened. Every call starts from the theme as the project set it; `null`
+       * takes the changes off. Without `name`, the theme in effect. Returns the
+       * colors applied per mode. Browser only: does nothing on the server.
+       */
+      customize: async (colors: ThemeCustomization | null, name?: ThemeName): Promise<AppliedColors> => {
+        if (!import.meta.client || !core.shouldApplyColors) return {}
+        const { groups } = core.theme.colors
+        const owner = name ?? findVariantOwner(core.theme.colors, core.resolvedTheme.value)?.theme
+        return painter.customize((owner && groups[owner]?.variants) || {}, colors)
+      },
       isSeasonalActive: core.isSeasonalActive,
       activeSeasonalTheme: core.activeSeasonalTheme,
       shouldApplyColors: core.shouldApplyColors,

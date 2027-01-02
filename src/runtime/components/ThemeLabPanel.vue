@@ -215,7 +215,7 @@ const pending = ref(0)
 const refusals = ref(0)
 
 const id = computed(() => theme.value.value)
-const base = computed(() => theme.colors.themes[id.value])
+const base = computed(() => lab.baseOf(id.value))
 const current = computed<LabChoice>(() => lab.choices.value[id.value] ?? choiceOf(base.value!))
 
 // The colors on screen: the theme's with the choice over them. A role the
@@ -270,7 +270,7 @@ const enqueue = (change: (variant: string) => Promise<string>) => {
 }
 
 const update = (change: Partial<LabChoice>) => enqueue(async (variant) => {
-  const current = lab.choices.value[variant] ?? choiceOf(theme.colors.themes[variant]!)
+  const current = lab.choices.value[variant] ?? choiceOf(lab.baseOf(variant)!)
   const lost = await lab.set(variant, { ...current, ...change })
   if (!lost.length) return ''
   refusals.value++
