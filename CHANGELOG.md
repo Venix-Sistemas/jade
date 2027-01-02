@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v2.1.1
+
+[compare changes](https://github.com/Venix-Sistemas/jade/compare/v2.1.0...v2.1.1)
+
+### 🩹 Fixes
+
+- **audit:** Warn when a menu is drawn as the button beside it ([8fb2a17](https://github.com/Venix-Sistemas/jade/commit/8fb2a17))
+
+### ❤️ Contributors
+
+- Vinicius ([@VBviniciusVB](https://github.com/VBviniciusVB))
+
 ## v2.1.0
 
 [compare changes](https://github.com/Venix-Sistemas/jade/compare/v2.0.1...v2.1.0)
