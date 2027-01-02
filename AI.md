@@ -60,6 +60,21 @@ the panels `--jade-bg`. Shadows are `--jade-shadow-raised` (a toolbar, a legend,
 `--jade-shadow-overlay` (a panel, drawer or dialog), or `--jade-shadow-color` for one of your own.
 Never a shadow made of a background token: it is white on a light theme.
 
+## One function, one shape
+
+Things that do different jobs never look alike, and a different color isn't enough. Before you style
+something to click, say which of these it is, and use the shape the project already has for it:
+
+- **Goes somewhere** (a menu): a link in a `<nav>`, as text or inside one bar around all of them.
+  Only the current one is marked, with `aria-current`. Never draw each link as a button.
+- **Does something** (book, buy, save): the filled button, the same on every page. One main action
+  on each part of the screen.
+- **Chooses** (a size, a day): separate pieces, filled when chosen, with `aria-pressed` or `aria-checked`.
+- **Preferences** (language, theme): smaller and discreet, an outline or an icon.
+
+When the user says something doesn't look clickable, change it within its own function: don't give it
+the look of the action button. The audit warns about a menu drawn as the button beside it (`same-shape`).
+
 ## Colors of the art (`color.fixed`)
 
 Some colors mean something by themselves and stay the same on every theme: the rarity of an item,
@@ -163,7 +178,7 @@ npx venix-jade audit --url http://localhost:3000      # also the screen, on ever
 ```
 
 The screen check opens each page in a browser, on a computer and a phone size: contrast, names and
-labels, the Tab key and the focus. It needs `playwright` and `axe-core` in the project; if they are
+labels, the Tab key, the focus, and a menu drawn as a button. It needs `playwright` and `axe-core` in the project; if they are
 missing, ask the user before installing them, and don't use `--no-a11y` to get around it. For a menu
 or a dialog you changed, add `--open "<selector of what opens it>"`, never of something that sends,
 saves or deletes.

@@ -16,7 +16,32 @@ import { launchBrowser } from './helpers/vuetify'
 const HINT = '.hint { color: var(--jade-bg); }'
 const signedIn = (cookie = '') => cookie.includes('user=jane')
 
+// A header with its navigation and its actions, each drawn by the page's own style
+const KEY = 'display: inline-block; padding: 10px 16px; border-radius: 10px; text-decoration: none;'
+const bar = (style: string, { nav = '', actions = '<button class="action">Book</button>' } = {}) => pageOf(`
+  <header>
+    <a class="skip" href="#top">Skip to the content</a>
+    <nav><a class="link" href="#a">Services</a> <a class="link" href="#b">Team</a> <a class="link here" aria-current="true" href="#c">Map</a> ${nav}</nav>
+    ${actions}
+  </header>
+`, `a, button { font: inherit; border: 0; color: var(--jade-text); background: none; } .name { position: absolute; width: 1px; height: 1px; overflow: hidden; } .skip { position: absolute; left: -999px; ${KEY} background: var(--jade-bg-active); } .action { ${KEY} background: var(--jade-fill-primary); color: var(--jade-on-primary); } ${style}`)
+
 const PAGES: Record<string, ServedPage> = {
+  // Only the color tells them apart, and not even that
+  soCor: bar(`.link { ${KEY} background: var(--jade-bg-active); }`),
+  iguais: bar(`.link, .action { ${KEY} background: var(--jade-bg-active); color: var(--jade-text); }`),
+  linkDeAcao: bar(`.link { ${KEY} background: var(--jade-bg-active); }`, { actions: '<a class="action" href="#book">Book</a>' }),
+  botaoNoMenu: bar(`.link { ${KEY} background: var(--jade-bg-active); }`, { nav: '<button class="action">Book</button>', actions: '' }),
+  linkNoMenu: bar(`.link { ${KEY} background: var(--jade-bg-active); }`, { nav: '<a class="action" href="#book">Book</a>', actions: '' }),
+  // Each function has a shape of its own
+  textoEAcao: bar('.link { padding: 10px 16px; }', { nav: '<a class="action" href="#book">Book</a>' }),
+  menuEmTexto: bar('.link { padding: 10px 16px; }'),
+  menuAtual: bar(`.here { ${KEY} background: var(--jade-fill-primary); color: var(--jade-on-primary); }`),
+  trilho: bar(`nav { display: inline-block; border-radius: 99px; background: var(--jade-bg-active); } .link { ${KEY} border-radius: 99px; }`),
+  outraCurva: bar(`.link { ${KEY} border-radius: 99px; background: var(--jade-bg-active); }`),
+  soContorno: bar(`.link { ${KEY} border: 1px solid var(--jade-border-strong); }`),
+  // What only opens more of the menu is navigation too, and an icon alone has no shape to confuse
+  submenu: bar(`.link { ${KEY} background: var(--jade-bg-active); }`, { nav: '<button class="action" aria-expanded="false">More</button>', actions: '<button class="action" aria-label="Theme">☀<span class="name">Theme</span></button>' }),
   certa: pageOf(`
     <p>Text</p>
     <p style="color: var(--jade-text-muted)">Muted</p>
@@ -103,6 +128,32 @@ describe.concurrent('conferência da tela', () => {
     expect((await audit('menu')).findings).toEqual([])
     expect((await audit('menu', { open: ['#desktop-menu'] })).findings).toEqual([expect.objectContaining({ sizes: ['desktop'] })])
     await expect(audit('menu', { open: ['#nada'] })).rejects.toThrow('#nada')
+  })
+
+  describe('navegação e ação com a mesma forma', () => {
+    it.each(['soCor', 'iguais', 'linkDeAcao', 'botaoNoMenu', 'linkNoMenu'])('avisa uma vez por menu: %s', async (name) => {
+      const { findings } = await audit(name)
+      expect(findings).toEqual([expect.objectContaining({ rule: 'same-shape', severity: 'warning', text: 'Services', sizes: ['desktop', 'mobile'], themes: ['dark', 'light'] })])
+      expect(findings[0]!.message).toContain('"Book"')
+    })
+
+    it('diz se a cor é a única diferença', async () => {
+      expect((await audit('soCor')).findings[0]!.message).toContain('only the color')
+      expect((await audit('iguais')).findings[0]!.message).not.toContain('only the color')
+    })
+
+    it.each(['menuEmTexto', 'textoEAcao', 'menuAtual', 'trilho', 'outraCurva', 'soContorno', 'submenu'])('não acusa formas diferentes: %s', async (name) => {
+      expect((await audit(name)).findings).toEqual([])
+    })
+
+    it('fica de fora pelo menu ou pela ação', async () => {
+      for (const where of ['nav', '.action']) {
+        const entry = { rule: 'same-shape', where, why: 'The brand asks for it' }
+        const result = await audit('soCor', { ignore: [entry] })
+        expect(result.findings).toEqual([])
+        expect(result.ignored).toEqual([{ ...entry, found: true }])
+      }
+    })
   })
 
   describe('achados que o projeto mantém', () => {

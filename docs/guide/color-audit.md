@@ -51,6 +51,7 @@ Each page is checked at two sizes, a computer (1280 × 900) and a phone (390 × 
 | `focus-visible` | Nothing on screen changes when the element gets the focus, on each theme | error |
 | `focus-contrast` | The change is there, but under 3:1, or a field shows only the text cursor | warning |
 | `repeated-color` | Things with [different functions](#one-color-one-function) seen with the same color, or with two that are hard to tell apart. Only when the project declares them | warning |
+| `same-shape` | The links of a navigation drawn [as the button beside them](#one-function-one-shape) | warning |
 
 Only an error makes the command exit with 1. What doesn't depend on the color runs once for each page and size, not on every theme. The contrast rule of axe-core is off, since Jade measures it on all of them. What axe-core can't decide by itself, such as whether a video has captions, is listed at the end, for a person to look at.
 
@@ -141,6 +142,21 @@ The names are yours. `color` is a role of the theme (`primary`, `secondary`, `ac
 What counts as the color of an element is its background, when it stands out from what is behind it; otherwise what covers most of it, such as the track of a slider or the text of a soft badge. A button or a link inside it doesn't count, and neither does what is disabled, or painted with a gradient or an image. Point `where` at the element itself rather than at a large area around it.
 
 `nuxt dev` reads the same file: it warns in the terminal about the page open in the browser, on the theme it is on, one second after it opens or changes. The other themes and the phone size are up to the command. This needs Vite, Nuxt's default builder, and `audit: false` turns it off.
+
+## One function, one shape
+
+A menu whose links are drawn as buttons, beside the button that books or buys, leaves the visitor guessing which is which. Color alone doesn't solve it: not everyone sees the difference, and on a theme with soft colors it is small. Give each function a shape of its own:
+
+| Function | Shape that tells it |
+| --- | --- |
+| Go somewhere (a menu, tabs) | Text, or one bar around all the links, with only the current one marked (`aria-current`) |
+| Do something (book, buy, save) | A filled button, the same on the whole site |
+| Choose among options | Separate pieces, filled when chosen (`aria-pressed`, `aria-checked`) |
+| Preferences (language, theme) | Smaller and discreet, such as an outline or an icon |
+
+`same-shape` is always a warning. It compares the links of each `<nav>` with the buttons, and the links outside a `<nav>`, in the same header, footer or side area. A link that the `<nav>` itself paints apart from the others counts as an action too. Two of them have the same shape when both are filled, or both only outlined, with about the same height and corners. Each `<nav>` gives one warning.
+
+It says nothing about links drawn as plain text, the current page's link, a button that only opens more of the menu (`aria-expanded`, `aria-haspopup`) or one with only an icon. It can't see a menu that isn't in a `<nav>`, nor tell a choice from an action: the rest of the table is for you to check.
 
 ## Keeping a screen finding on purpose
 

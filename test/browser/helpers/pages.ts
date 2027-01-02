@@ -4,8 +4,8 @@ import type { AddressInfo } from 'node:net'
 
 /** Two theme variants with the tokens the audit's pages use, in the shape Jade writes them. */
 const THEMES = `
-  [data-jade-theme="light"] { --jade-bg: #ffffff; --jade-text: #1a1a1a; --jade-text-muted: #595959; --jade-border-strong: #767676; --jade-fill-primary: #0b5cad; --jade-on-primary: #ffffff; }
-  [data-jade-theme="dark"] { color-scheme: dark; --jade-bg: #101010; --jade-text: #f2f2f2; --jade-text-muted: #b0b0b0; --jade-border-strong: #8a8a8a; --jade-fill-primary: #7fb8f0; --jade-on-primary: #101010; }
+  [data-jade-theme="light"] { --jade-bg: #ffffff; --jade-bg-active: #dedede; --jade-text: #1a1a1a; --jade-text-muted: #595959; --jade-border-strong: #767676; --jade-fill-primary: #0b5cad; --jade-on-primary: #ffffff; }
+  [data-jade-theme="dark"] { color-scheme: dark; --jade-bg: #101010; --jade-bg-active: #333333; --jade-text: #f2f2f2; --jade-text-muted: #b0b0b0; --jade-border-strong: #8a8a8a; --jade-fill-primary: #7fb8f0; --jade-on-primary: #101010; }
   body { background: var(--jade-bg); color: var(--jade-text); }
 `
 

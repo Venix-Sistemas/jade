@@ -13,9 +13,11 @@ import type { PageIssue } from './page'
 import { REPEATED_COLOR, findRepeatedColors } from './roles'
 import { measureRoles } from './roles-page'
 import type { ColorRole } from './roles-page'
+import { SAME_SHAPE, findSameShapes } from './shapes-page'
+import type { SameShape } from './shapes-page'
 
-/** The contrast on each theme, the keyboard, what axe-core lets through, and one color with two functions. */
-export type ScreenRule = PageIssue['rule'] | KeyboardRule | 'placeholder-label' | typeof REPEATED_COLOR
+/** The contrast on each theme, the keyboard, what axe-core lets through, and one color or shape with two functions. */
+export type ScreenRule = PageIssue['rule'] | KeyboardRule | 'placeholder-label' | typeof REPEATED_COLOR | typeof SAME_SHAPE
 
 /** How bad each rule of Jade's is (`axeSeverity` says it for axe-core's). Only an error makes the command exit with 1. */
 export const SCREEN_RULES: Record<ScreenRule, Severity> = {
@@ -29,6 +31,7 @@ export const SCREEN_RULES: Record<ScreenRule, Severity> = {
   'focus-contrast': 'warning',
   'placeholder-label': 'warning',
   [REPEATED_COLOR]: 'warning',
+  [SAME_SHAPE]: 'warning',
 }
 
 const VIEWPORTS = {
@@ -107,6 +110,17 @@ function describe(issue: PageIssue): string {
   return `The ${NOUNS[issue.rule]} has a contrast of ${issue.ratio}:1 and needs ${issue.min}:1: ${named(issue.color, issue.colorToken)} on ${named(issue.background, issue.backgroundToken)}.`
 }
 
+function describeShape({ text, selector, otherText, otherSelector, onlyColor }: SameShape) {
+  return {
+    rule: SAME_SHAPE,
+    severity: SCREEN_RULES[SAME_SHAPE],
+    selector,
+    text,
+    message: `This link goes somewhere and "${otherText}" (${otherSelector}) does something, but they have the same shape${onlyColor ? ': only the color tells them apart' : ' and the same colors'}.`,
+    fix: 'Keep the filled button for the action. Draw the navigation as text, or as one bar around all its links, with only the current one marked. A link painted apart because it is the current page needs aria-current.',
+  }
+}
+
 /** Without the query and the last slash, which a site may add on its own. */
 const addressOf = (url: string) => {
   const { origin, pathname } = new URL(url)
@@ -164,6 +178,9 @@ export async function auditPages(browser: Browser, urls: string[], { open = [], 
     const { repeated, ignored: apart } = findRepeatedColors(await page.evaluate(measureRoles, { roles: colorRoles, ignore }), colorRoles, ignore)
     apart.forEach(index => ignored.add(index))
     add(url, size, theme, repeated.map(({ roles, selector, text, difference, message, fix }) => ({ rule: REPEATED_COLOR, severity: SCREEN_RULES[REPEATED_COLOR], worstTheme: theme, roles, selector, text, difference, message, fix })))
+    const shapes = await page.evaluate(findSameShapes, ignore)
+    shapes.ignored.forEach(index => ignored.add(index))
+    add(url, size, theme, shapes.issues.map(describeShape))
     if (!axe) return
     add(url, size, theme, await runAxe(page, url, AXE_COLOR_RULES))
     if (!first) return
